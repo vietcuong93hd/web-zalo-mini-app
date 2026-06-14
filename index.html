@@ -1106,6 +1106,31 @@ ul{list-style:none}
   </div>
 </section>
 
+<!-- FAQ SECTION -->
+<section class="section" id="faq">
+  <div class="container" style="max-width:800px">
+    <div style="text-align:center;margin-bottom:40px">
+      <div style="display:inline-flex;align-items:center;gap:8px;background:var(--gold-light);color:#92400E;font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">❓ Câu hỏi thường gặp</div>
+      <h2 style="font-size:clamp(22px,2.8vw,34px);font-weight:800;color:var(--navy);margin-bottom:8px">FAQ — Zalo Mini App & Zalo OA</h2>
+      <p style="font-size:15px;color:var(--text-m)">Những câu hỏi tôi nhận nhiều nhất từ doanh nghiệp</p>
+    </div>
+    <div id="faq-list" style="display:flex;flex-direction:column;gap:0"></div>
+  </div>
+</section>
+
+<style>
+.faq-item{border:1px solid var(--border);border-radius:12px;overflow:hidden;margin-bottom:10px;background:#fff}
+.faq-q{width:100%;text-align:left;padding:18px 22px;background:#fff;border:none;cursor:pointer;font-family:inherit;font-size:15.5px;font-weight:700;color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:12px;transition:background .2s}
+.faq-q:hover{background:var(--bg)}
+.faq-q.open{background:var(--navy);color:#fff}
+.faq-icon{font-size:18px;flex-shrink:0;transition:transform .25s}
+.faq-q.open .faq-icon{transform:rotate(45deg)}
+.faq-a{display:none;padding:0 22px 18px;font-size:14.5px;color:var(--text-m);line-height:1.75;border-top:1px solid var(--border)}
+.faq-a.open{display:block}
+.faq-a strong{color:var(--navy)}
+.faq-a a{color:var(--blue);font-weight:600}
+</style>
+
 <!-- BLOG SECTION -->
 <section class="section" id="blog" style="background:var(--bg)">
   <div class="container">
@@ -1573,6 +1598,112 @@ async function submitExitLead() {
     <h3>Đã nhận!</h3>
     <p>Tôi sẽ gọi lại cho bạn trong hôm nay.<br>Cảm ơn bạn đã quan tâm!</p>`;
   setTimeout(closeExitPopup, 2500);
+}
+
+// ── FAQ ──
+const faqs = [
+  {
+    q: "Zalo Mini App là gì và tại sao doanh nghiệp cần?",
+    a: `<strong>Zalo Mini App</strong> là ứng dụng chạy trực tiếp trong Zalo — người dùng không cần tải về, chỉ cần mở Zalo là dùng ngay.<br><br>Với 75 triệu người dùng Zalo tại Việt Nam, đây là kênh tiếp cận khách hàng trực tiếp mà không tốn phí quảng cáo mỗi lần remarketing. Doanh nghiệp có thể tích hợp loyalty, đặt hàng, đặt lịch, ZNS và marketing automation trong một hệ thống duy nhất.`
+  },
+  {
+    q: "Chi phí làm Zalo Mini App hết bao nhiêu tiền?",
+    a: `Có 2 hướng chính:<br><br>
+    <strong>• Tự build (agency/lập trình viên):</strong> 110 – 320 triệu, mất 3–6 tháng, không có sẵn loyalty & automation.<br>
+    <strong>• Dùng nền tảng SaaS như CNV CDP:</strong> từ <strong>10,8 triệu/năm</strong> (Basic) đến 50 triệu/năm (Enterprise), triển khai trong 21 ngày, bao gồm loyalty, ZNS, broadcast tự động.<br><br>
+    Với 95% doanh nghiệp vừa và nhỏ, gói SaaS là lựa chọn tối ưu về chi phí và tốc độ. <a href="/blog/chi-phi-lam-zalo-mini-app">Xem bảng giá chi tiết →</a>`
+  },
+  {
+    q: "Triển khai Zalo Mini App mất bao lâu?",
+    a: `Với nền tảng CNV CDP, thời gian chuẩn là <strong>21 ngày làm việc</strong>:<br><br>
+    • Tuần 1: Setup OA, cấu hình Mini App, tích hợp POS/CRM<br>
+    • Tuần 2: Cài đặt loyalty, flow automation, ZNS template<br>
+    • Tuần 3: Test, training nhân sự, go-live<br><br>
+    Tự build từ đầu thường mất 3–6 tháng.`
+  },
+  {
+    q: "Zalo OA khác gì tài khoản Zalo cá nhân?",
+    a: `Zalo OA (Official Account) là tài khoản Zalo chính thức dành cho doanh nghiệp với các khác biệt cốt lõi:<br><br>
+    • <strong>Không giới hạn người follow</strong> (Zalo cá nhân giới hạn 2.000 kết bạn)<br>
+    • <strong>Gửi Broadcast miễn phí</strong> 4 tin/follower/tháng<br>
+    • <strong>Kết nối Zalo Mini App</strong> — tạo hành trình khách hàng hoàn chỉnh<br>
+    • <strong>Chạy Zalo Ads</strong> và phân tích dữ liệu chi tiết<br><br>
+    <a href="/blog/zalo-oa-la-gi-huong-dan-setup">Hướng dẫn tạo Zalo OA từng bước →</a>`
+  },
+  {
+    q: "ZNS là gì? Có bắt buộc phải dùng không?",
+    a: `<strong>ZNS (Zalo Notification Service)</strong> là dịch vụ gửi tin nhắn thông báo chính thức đến SĐT khách hàng — kể cả khi họ chưa follow OA.<br><br>
+    ZNS không bắt buộc nhưng rất quan trọng với:<br>
+    • Xác nhận đơn hàng, nhắc lịch hẹn<br>
+    • Nhắc gia hạn, nhắc bảo dưỡng<br>
+    • OTP xác thực tài khoản<br><br>
+    Giá ~100–350đ/tin, tỷ lệ mở đạt 85–95%. <a href="/blog/zns-zalo-la-gi-gia-2025">Xem bảng giá ZNS 2025 →</a>`
+  },
+  {
+    q: "CNV CDP là đối tác gì của Zalo?",
+    a: `CNV CDP là <strong>đối tác Kim Cương DUY NHẤT</strong> của Zalo về mảng Zalo OA và Zalo Mini App tại Việt Nam — cấp độ cao nhất trong hệ sinh thái đối tác Zalo.<br><br>
+    Điều này có nghĩa: doanh nghiệp triển khai qua CNV CDP được hưởng quy trình xét duyệt OA ưu tiên, hỗ trợ kỹ thuật trực tiếp từ Zalo, và template ZNS được duyệt nhanh hơn.`
+  },
+  {
+    q: "Doanh nghiệp nào phù hợp với Zalo Mini App?",
+    a: `Zalo Mini App phù hợp khi doanh nghiệp có <strong>ít nhất một</strong> trong các điều kiện:<br><br>
+    ✅ Có từ 500+ khách hàng quay lại mỗi tháng<br>
+    ✅ Đang dùng thẻ tích điểm giấy hoặc app rời rạc<br>
+    ✅ Chi phí quảng cáo Facebook/TikTok chiếm trên 15% doanh thu<br>
+    ✅ Có từ 2 chi nhánh trở lên, cần thống nhất data<br>
+    ✅ Muốn gửi khuyến mãi đúng người, đúng thời điểm<br><br>
+    Ngành phổ biến nhất: F&B, Retail, Spa & Beauty, Gym, Nha khoa, Bất động sản.`
+  },
+  {
+    q: "Tôi có thể xem demo trước khi quyết định không?",
+    a: `Có. Tôi cung cấp <strong>buổi tư vấn 1:1 miễn phí 30 phút</strong> — trong đó sẽ demo trực tiếp Mini App đang chạy thực tế tại các chuỗi F&B, Spa, Retail.<br><br>
+    Bạn sẽ thấy được giao diện người dùng, flow loyalty, cách ZNS hoạt động và dashboard phân tích dữ liệu. Không cam kết, không phí.<br><br>
+    <a href="javascript:openConsultModal()">Đặt lịch demo ngay →</a>`
+  }
+];
+
+const faqList = document.getElementById('faq-list');
+if (faqList) {
+  faqList.innerHTML = faqs.map((f,i) => `
+    <div class="faq-item">
+      <button class="faq-q" onclick="toggleFaq(${i},this)" aria-expanded="false">
+        <span>${f.q}</span>
+        <span class="faq-icon">+</span>
+      </button>
+      <div class="faq-a" id="faq-a-${i}">${f.a}</div>
+    </div>`).join('');
+
+  // Schema FAQPage
+  const schema = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": faqs.map(f => ({
+      "@type": "Question",
+      "name": f.q,
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": f.a.replace(/<[^>]+>/g, '')
+      }
+    }))
+  };
+  const s = document.createElement('script');
+  s.type = 'application/ld+json';
+  s.textContent = JSON.stringify(schema);
+  document.head.appendChild(s);
+}
+
+function toggleFaq(i, btn) {
+  const ans = document.getElementById('faq-a-' + i);
+  const isOpen = ans.classList.contains('open');
+  // Đóng tất cả
+  document.querySelectorAll('.faq-a').forEach(a => a.classList.remove('open'));
+  document.querySelectorAll('.faq-q').forEach(b => { b.classList.remove('open'); b.setAttribute('aria-expanded','false'); });
+  // Mở cái được click (nếu chưa open)
+  if (!isOpen) {
+    ans.classList.add('open');
+    btn.classList.add('open');
+    btn.setAttribute('aria-expanded','true');
+  }
 }
 
 // ── BLOG PREVIEW ──
