@@ -3,13 +3,77 @@ ZaloMiniApp.vn — Backend (Flask)
 Quản lý: bài viết, leads, SEO keywords, AI phân tích nội dung
 """
 
-from flask import Flask, request, jsonify, send_from_directory, render_template_string
-import sqlite3, json, os, re
+from flask import Flask, request, jsonify, send_from_directory, render_template_string, session, redirect
+import sqlite3, json, os, re, functools
 from datetime import datetime, timedelta
 import random  # dùng cho mock data SEO (trước khi tích hợp GSC thật)
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__, static_folder='.')
+app.secret_key = os.environ.get('SECRET_KEY', 'zma-dev-key-change-in-prod-2025')
+
+ADMIN_USER = os.environ.get('ADMIN_USERNAME', 'admin')
+ADMIN_PASS = os.environ.get('ADMIN_PASSWORD', 'cnv@2025')
+
+# ──────────────────────────────────────────
+# AUTH HELPERS
+# ──────────────────────────────────────────
+
+def require_admin(f):
+    @functools.wraps(f)
+    def decorated(*args, **kwargs):
+        if not session.get('admin_logged_in'):
+            if request.is_json or request.path.startswith('/api/'):
+                return jsonify({'error': 'Unauthorized'}), 401
+            return redirect('/admin/login')
+        return f(*args, **kwargs)
+    return decorated
+
+_LOGIN_HTML = """<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin Login — ZaloMiniApp</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:#0d1b3e;min-height:100vh;display:flex;align-items:center;justify-content:center}
+.card{background:#fff;border-radius:16px;padding:40px 36px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.logo{text-align:center;margin-bottom:28px}
+.logo h1{font-size:20px;color:#0d1b3e;font-weight:800}
+.logo p{font-size:13px;color:#64748b;margin-top:4px}
+label{display:block;font-size:13px;font-weight:600;color:#374151;margin-bottom:6px}
+input{width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:8px;
+  font-size:14px;outline:none;transition:border-color .2s}
+input:focus{border-color:#0d1b3e}
+.field{margin-bottom:18px}
+.btn{width:100%;padding:12px;background:#0d1b3e;color:#fff;border:none;border-radius:8px;
+  font-size:15px;font-weight:700;cursor:pointer;margin-top:8px;transition:background .2s}
+.btn:hover{background:#1a2f5e}
+.error{background:#fef2f2;color:#dc2626;border:1px solid #fecaca;border-radius:8px;
+  padding:10px 14px;font-size:13px;margin-bottom:16px}
+.robot{text-align:center;font-size:32px;margin-bottom:12px}
+</style></head>
+<body>
+<div class="card">
+  <div class="logo">
+    <div class="robot">🔐</div>
+    <h1>ZaloMiniApp Admin</h1>
+    <p>Khu vực quản trị — chỉ dành cho quản trị viên</p>
+  </div>
+  {% if error %}<div class="error">⚠️ {{ error }}</div>{% endif %}
+  <form method="POST">
+    <div class="field">
+      <label>Tên đăng nhập</label>
+      <input type="text" name="username" placeholder="admin" autofocus required>
+    </div>
+    <div class="field">
+      <label>Mật khẩu</label>
+      <input type="password" name="password" placeholder="••••••••" required>
+    </div>
+    <button type="submit" class="btn">Đăng nhập →</button>
+  </form>
+</div>
+</body></html>"""
 _DATA_DIR = '/data' if os.path.isdir('/data') else '.'
 DB = os.path.join(_DATA_DIR, 'zalominiapp.db')
 
@@ -272,8 +336,27 @@ def analyze_content_ai(title, content, focus_kw, word_count):
 def public_site():
     return send_from_directory('.', 'index.html')
 
+@app.route('/admin/login', methods=['GET', 'POST'])
+def admin_login():
+    if session.get('admin_logged_in'):
+        return redirect('/admin')
+    error = ''
+    if request.method == 'POST':
+        if (request.form.get('username') == ADMIN_USER and
+                request.form.get('password') == ADMIN_PASS):
+            session['admin_logged_in'] = True
+            return redirect('/admin')
+        error = 'Sai tên đăng nhập hoặc mật khẩu'
+    return render_template_string(_LOGIN_HTML, error=error)
+
+@app.route('/admin/logout')
+def admin_logout():
+    session.pop('admin_logged_in', None)
+    return redirect('/admin/login')
+
 @app.route('/admin')
 @app.route('/admin/')
+@require_admin
 def admin_dashboard():
     return send_from_directory('.', 'admin.html')
 
@@ -294,6 +377,7 @@ def static_files(filename):
 # API — IMAGE UPLOAD
 # ──────────────────────────────────────────
 
+@require_admin
 @app.route('/api/upload', methods=['POST'])
 def upload_image():
     if 'file' not in request.files:
@@ -322,6 +406,7 @@ def upload_image():
     return jsonify({'ok': True, 'url': url, 'filename': safe_name}), 201
 
 
+@require_admin
 @app.route('/api/images', methods=['GET'])
 def list_images():
     """Trả về danh sách toàn bộ ảnh đã upload"""
@@ -340,6 +425,7 @@ def list_images():
     return jsonify(files)
 
 
+@require_admin
 @app.route('/api/images/<path:filename>', methods=['DELETE'])
 def delete_image(filename):
     """Xóa ảnh khỏi thư mục uploads"""
@@ -408,6 +494,7 @@ def get_post(post_id):
     if not post: return jsonify({'error': 'Not found'}), 404
     return jsonify(dict(post))
 
+@require_admin
 @app.route('/api/posts', methods=['POST'])
 def create_post():
     d = request.json
@@ -436,6 +523,7 @@ def create_post():
         conn.close()
     return jsonify({'id': post_id, 'slug': slug, 'seo_score': seo_score}), 201
 
+@require_admin
 @app.route('/api/posts/<int:post_id>', methods=['PUT'])
 def update_post(post_id):
     d = request.json
@@ -468,6 +556,7 @@ def update_post(post_id):
     conn.close()
     return jsonify({'ok': True, 'seo_score': seo_score})
 
+@require_admin
 @app.route('/api/posts/<int:post_id>', methods=['DELETE'])
 def delete_post(post_id):
     conn = get_db()
@@ -481,6 +570,7 @@ def delete_post(post_id):
 # API — AI ANALYSIS
 # ──────────────────────────────────────────
 
+@require_admin
 @app.route('/api/posts/<int:post_id>/analyze', methods=['POST'])
 def analyze_post(post_id):
     conn = get_db()
@@ -503,6 +593,7 @@ def analyze_post(post_id):
 # API — LEADS
 # ──────────────────────────────────────────
 
+@require_admin
 @app.route('/api/leads', methods=['GET'])
 def get_leads():
     status = request.args.get('status', '')
@@ -515,6 +606,7 @@ def get_leads():
     conn.close()
     return jsonify(leads)
 
+@require_admin
 @app.route('/api/leads', methods=['POST'])
 def create_lead():
     d = request.json
@@ -526,6 +618,7 @@ def create_lead():
     conn.close()
     return jsonify({'id': lead_id}), 201
 
+@require_admin
 @app.route('/api/leads/<int:lead_id>', methods=['PUT'])
 def update_lead(lead_id):
     d = request.json
@@ -541,6 +634,7 @@ def update_lead(lead_id):
 # API — KEYWORDS / SEO
 # ──────────────────────────────────────────
 
+@require_admin
 @app.route('/api/keywords', methods=['GET'])
 def get_keywords():
     conn = get_db()
@@ -562,6 +656,7 @@ def add_keyword():
     conn.close()
     return jsonify({'id': c.lastrowid}), 201
 
+@require_admin
 @app.route('/api/keywords/<int:kw_id>', methods=['DELETE'])
 def delete_keyword(kw_id):
     conn = get_db()
@@ -575,6 +670,7 @@ def delete_keyword(kw_id):
 # API — TRAFFIC & DASHBOARD
 # ──────────────────────────────────────────
 
+@require_admin
 @app.route('/api/traffic', methods=['GET'])
 def get_traffic():
     days = int(request.args.get('days', 30))
@@ -585,6 +681,7 @@ def get_traffic():
     conn.close()
     return jsonify([dict(r) for r in reversed(rows)])
 
+@require_admin
 @app.route('/api/dashboard/stats', methods=['GET'])
 def dashboard_stats():
     conn = get_db()
@@ -628,20 +725,72 @@ def contact_form():
     phone = d.get('phone', '').strip()
     if not phone:
         return jsonify({'error': 'Phone required'}), 400
+    # Gộp brand + service + note vào trường notes
+    note_parts = []
+    if d.get('brand'): note_parts.append(f"Thương hiệu: {d['brand']}")
+    if d.get('note'):  note_parts.append(f"Ghi chú: {d['note']}")
+    notes = ' | '.join(note_parts)
     conn = get_db()
-    conn.execute("INSERT INTO leads (phone,name,email,industry,source) VALUES (?,?,?,?,?)",
-        (phone, d.get('name',''), d.get('email',''), d.get('industry',''), 'zalominiapp.vn'))
+    conn.execute(
+        "INSERT INTO leads (phone,name,email,industry,source,notes) VALUES (?,?,?,?,?,?)",
+        (phone, d.get('name',''), d.get('email',''), d.get('industry',''), 'zalominiapp.com', notes)
+    )
     conn.commit()
     conn.close()
-    return jsonify({'ok': True, 'message': 'Lead đã được lưu. Chuyên gia sẽ gọi lại trong 30 phút.'})
+    return jsonify({'ok': True, 'message': 'Đã nhận! Chuyên gia sẽ liên hệ Zalo trong vòng 4 giờ.'})
 
+
+
+# ──────────────────────────────────────────
+# SEO — SITEMAP + ROBOTS
+# ──────────────────────────────────────────
+
+@app.route('/sitemap.xml')
+def sitemap():
+    from flask import Response
+    conn = get_db()
+    posts = conn.execute(
+        "SELECT slug, post_type, updated_at FROM posts WHERE status='published' ORDER BY updated_at DESC"
+    ).fetchall()
+    conn.close()
+    base = 'https://www.zalominiapp.com'
+    urls = [
+        f'<url><loc>{base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>',
+        f'<url><loc>{base}/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>',
+    ]
+    for p in posts:
+        prefix = 'case-study' if p['post_type'] == 'casestudy' else 'blog'
+        urls.append(
+            f'<url><loc>{base}/{prefix}/{p["slug"]}</loc>' +
+            f'<lastmod>{p["updated_at"][:10]}</lastmod>' +
+            f'<changefreq>monthly</changefreq><priority>0.7</priority></url>'
+        )
+    xml = '<?xml version="1.0" encoding="UTF-8"?>' + '\n'
+    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '\n'
+    xml += '\n'.join(urls)
+    xml += '\n</urlset>'
+    return Response(xml, mimetype='application/xml')
+
+
+@app.route('/robots.txt')
+def robots():
+    from flask import Response
+    txt = """User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://www.zalominiapp.com/sitemap.xml
+"""
+    return Response(txt, mimetype='text/plain')
 
 if __name__ == '__main__':
     init_db()
     print("✅ DB initialized")
-    print("🌐 Public site: http://localhost:5000")
-    print("⚙️  Admin:       http://localhost:5000/admin")
-    print("📡 API:          http://localhost:5000/api/...")
+    print("Public site: http://localhost:5000")
+    print("Admin:       http://localhost:5000/admin")
+    print("API:         http://localhost:5000/api/...")
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('FLASK_ENV') != 'production'
     app.run(debug=debug, host='0.0.0.0', port=port)

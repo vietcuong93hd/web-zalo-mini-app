@@ -4,6 +4,66 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Nguyễn Viết Cường | Chuyên gia Tư vấn Zalo Marketing & Mini App</title>
+<!-- Canonical -->
+<link rel="canonical" href="https://www.zalominiapp.com/">
+
+<!-- Open Graph / Zalo / Facebook -->
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.zalominiapp.com/">
+<meta property="og:title" content="Nguyễn Viết Cường | Chuyên gia Tư vấn Zalo Marketing & Mini App">
+<meta property="og:description" content="Tư vấn Zalo OA, Zalo Mini App cho 3.000+ doanh nghiệp Việt Nam. 11 năm thực chiến. Đối tác Kim Cương Zalo duy nhất.">
+<meta property="og:image" content="https://www.zalominiapp.com/og-image.png">
+<meta property="og:locale" content="vi_VN">
+<meta property="og:site_name" content="ZaloMiniApp.com">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Nguyễn Viết Cường | Chuyên gia Zalo Marketing">
+<meta name="twitter:description" content="Tư vấn Zalo OA, Zalo Mini App cho 3.000+ doanh nghiệp. Đối tác Kim Cương Zalo.">
+
+<!-- Schema: Person + LocalBusiness -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Nguyễn Viết Cường",
+  "jobTitle": "Giám đốc Kinh doanh Miền Bắc",
+  "worksFor": {
+    "@type": "Organization",
+    "name": "CNV CDP",
+    "url": "https://cnv.vn"
+  },
+  "description": "Chuyên gia tư vấn Zalo Marketing, Zalo OA và Zalo Mini App với 11 năm kinh nghiệm. Đã đồng hành cùng 3.000+ doanh nghiệp Việt Nam.",
+  "url": "https://www.zalominiapp.com",
+  "telephone": "+840826990868",
+  "email": "cuongnv@cnv.vn",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Hà Nội",
+    "addressCountry": "VN"
+  },
+  "knowsAbout": ["Zalo Mini App", "Zalo OA", "Zalo Marketing", "CDP", "Marketing Automation", "B2B Sales"],
+  "sameAs": []
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ProfessionalService",
+  "name": "Tư vấn Zalo Marketing – Nguyễn Viết Cường",
+  "url": "https://www.zalominiapp.com",
+  "telephone": "+840826990868",
+  "address": {
+    "@type": "PostalAddress",
+    "addressLocality": "Hà Nội",
+    "addressCountry": "VN"
+  },
+  "description": "Dịch vụ tư vấn Zalo OA, Zalo Mini App, CDP Marketing Automation cho doanh nghiệp Việt Nam.",
+  "priceRange": "Liên hệ",
+  "areaServed": "VN",
+  "serviceType": ["Tư vấn Zalo OA", "Triển khai Zalo Mini App", "CDP Marketing Automation"]
+}
+</script>
 <meta name="description" content="Tư vấn Zalo OA, Zalo Mini App, chiến lược Marketing tự động từ chuyên gia 11 năm thực chiến — đã đồng hành cùng 3.000+ doanh nghiệp Việt Nam.">
 <meta name="keywords" content="tư vấn Zalo Mini App, soi khám Zalo OA, chuyên gia Zalo Marketing, Nguyễn Viết Cường">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1105,7 +1165,7 @@ document.getElementById('leadForm').addEventListener('submit',async function(e){
   };
   const msg=document.getElementById('formMsg');
   try{
-    const res=await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
+    const res=await fetch('/api/contact',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});
     if(res.ok){
       msg.className='success';
       msg.textContent='✅ Đã nhận! Anh/chị Cường sẽ liên hệ Zalo trong vòng 4 giờ để xác nhận lịch.';
@@ -1241,293 +1301,10 @@ sections.forEach(s=>new IntersectionObserver(entries=>{
 .btn-gold{box-shadow:0 4px 16px rgba(232,160,32,.3);letter-spacing:.2px}
 .btn-gold:hover{box-shadow:0 8px 28px rgba(232,160,32,.42)}
 
-/* ══════════════════════════════
-   EDIT MODE
-═══════════════════════════════ */
-.em-toolbar{position:fixed;bottom:24px;left:24px;z-index:9999;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
-.em-btn-toggle{
-  display:flex;align-items:center;gap:8px;
-  padding:10px 20px;border-radius:40px;
-  font-family:inherit;font-size:13px;font-weight:700;
-  border:none;cursor:pointer;transition:.25s;
-  background:var(--navy);color:#fff;
-  box-shadow:0 4px 18px rgba(13,33,83,.3);
-  white-space:nowrap;
-}
-.em-btn-toggle:hover{background:var(--navy-d);box-shadow:0 6px 24px rgba(13,33,83,.4)}
-.em-btn-toggle.active{background:var(--gold);color:var(--navy)}
-.em-panel{
-  display:none;flex-direction:column;gap:4px;
-  background:#fff;border-radius:16px;padding:12px;
-  box-shadow:0 8px 32px rgba(0,0,0,.15);
-  border:1px solid var(--border);min-width:210px;
-}
-.em-panel.show{display:flex}
-.em-panel-title{font-size:11px;font-weight:700;color:var(--text-s);padding:2px 6px 6px;letter-spacing:.5px;text-transform:uppercase}
-.em-action-btn{
-  display:flex;align-items:center;gap:9px;
-  padding:9px 12px;border-radius:8px;
-  font-family:inherit;font-size:13px;font-weight:600;
-  border:none;cursor:pointer;background:var(--bg);color:var(--text);
-  transition:.15s;text-align:left;width:100%;
-}
-.em-action-btn:hover{background:var(--navy);color:#fff}
-.em-action-btn.danger:hover{background:#DC2626;color:#fff}
-.em-divider{height:1px;background:var(--border);margin:4px 0}
-.em-indicator{
-  position:fixed;top:68px;left:0;right:0;z-index:9998;
-  background:var(--gold);color:var(--navy);
-  text-align:center;font-size:13px;font-weight:700;
-  padding:8px 16px;display:none;letter-spacing:.2px;
-  box-shadow:0 2px 8px rgba(0,0,0,.1);
-}
-.em-indicator.show{display:block}
-
-/* Edit hints on text */
-body.em-active [data-editable]{
-  outline:2px dashed rgba(232,160,32,0) !important;
-  outline-offset:3px;border-radius:4px;
-  transition:outline-color .15s,background-color .15s;
-}
-body.em-active [data-editable]:hover{outline-color:rgba(232,160,32,.7)!important;cursor:text}
-body.em-active [data-editable]:focus{outline-color:var(--gold)!important;outline-style:solid!important;background:rgba(255,255,255,.95)!important}
-
-/* Image targets in edit mode */
-body.em-active .em-img{
-  cursor:pointer!important;
-  outline:3px solid transparent;
-  outline-offset:4px;
-  transition:filter .2s,outline-color .2s;
-  position:relative;
-}
-body.em-active .em-img:hover{filter:brightness(.65);outline-color:var(--gold)}
-body.em-active .em-img::after{
-  content:'📷 Click để thay ảnh';
-  position:absolute;inset:0;
-  display:flex;align-items:center;justify-content:center;
-  color:#fff;font-size:13px;font-weight:700;
-  background:rgba(0,0,0,.25);
-  border-radius:inherit;
-  pointer-events:none;
-  opacity:0;transition:opacity .2s;
-}
-body.em-active .em-img:hover::after{opacity:1}
-
-/* Toast */
-.em-toast{
-  position:fixed;bottom:90px;left:50%;transform:translateX(-50%);
-  background:#1F2937;color:#fff;padding:10px 22px;border-radius:10px;
-  font-family:inherit;font-size:13px;font-weight:700;
-  z-index:10000;opacity:0;transition:opacity .3s;pointer-events:none;
-  white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.2);
-}
 </style>
 
 <script>
-/* ── EDIT MODE ENGINE ─────────────────────────────────── */
-(function(){
-  const EDITABLE_SEL=[
-    'h1','h2','h3','h4',
-    '.hero-desc','.hero-sub','.hero-card-name','.hero-card-title','.hero-card-company',
-    '.hcs-num','.hcs-lbl',
-    '.svc-card h3','.svc-tagline','.svc-card p','.svc-point','.svc-price-val',
-    '.section-title','.section-desc',
-    '.about-num .val','.about-num .lbl',
-    '.result-name','.result-desc','.result-kpi','.result-brands',
-    '.t-text','.t-name','.t-role',
-    '.timeline-role','.timeline-company','.timeline-period',
-    '.process-step h3','.process-step p','.process-tag',
-    '.brand-pill','.hero-tag','.badge-gold',
-    '.spk-title','.spk-detail',
-    '.footer-brand-name','.footer-brand-title','.footer-desc',
-  ];
-  /* Photo/avatar divs — will inject <img> on upload */
-  const IMG_SEL=['.hero-photo','.about-photo','.nav-avatar'];
-  const STORAGE_KEY='nvc_edits_v2';
-  let active=false, uploadTarget=null;
 
-  /* Build toolbar */
-  const toolbar=document.createElement('div');
-  toolbar.className='em-toolbar';
-  toolbar.innerHTML=`
-    <div class="em-panel" id="em-panel">
-      <div class="em-panel-title">✏️ Chế độ chỉnh sửa</div>
-      <button class="em-action-btn" id="em-save">💾 Lưu thay đổi (Ctrl+S)</button>
-      <button class="em-action-btn" id="em-export">📤 Tải xuống HTML</button>
-      <div class="em-divider"></div>
-      <button class="em-action-btn danger" id="em-reset">🔄 Khôi phục nội dung gốc</button>
-      <button class="em-action-btn" id="em-close">✖ Thoát chỉnh sửa</button>
-    </div>
-    <button class="em-btn-toggle" id="em-toggle">✏️ Chỉnh sửa trang</button>`;
-
-  const indicator=document.createElement('div');
-  indicator.className='em-indicator';
-  indicator.id='em-indicator';
-  indicator.innerHTML='✏️ <strong>Chế độ chỉnh sửa đang bật</strong> — Click vào văn bản để sửa &nbsp;|&nbsp; Click vào ảnh/avatar để thay &nbsp;|&nbsp; <span style="opacity:.8">Ctrl+S = lưu</span>';
-
-  const uploadInput=document.createElement('input');
-  uploadInput.type='file'; uploadInput.accept='image/*'; uploadInput.style.display='none';
-
-  document.body.append(toolbar,indicator,uploadInput);
-
-  /* Assign editable IDs */
-  function tagAll(){
-    let i=0;
-    EDITABLE_SEL.forEach(sel=>{
-      document.querySelectorAll(sel).forEach(el=>{
-        if(el.closest('.em-toolbar,.em-indicator')) return;
-        el.setAttribute('data-editable','1');
-        if(!el.dataset.eid) el.dataset.eid='e'+(i++);
-      });
-    });
-  }
-
-  function enable(){
-    active=true;
-    document.body.classList.add('em-active');
-    indicator.classList.add('show');
-    document.getElementById('em-toggle').textContent='⚙️ Tùy chọn lưu';
-    document.getElementById('em-toggle').classList.add('active');
-    document.getElementById('em-panel').classList.add('show');
-    document.querySelectorAll('[data-editable]').forEach(el=>el.contentEditable='true');
-    document.querySelectorAll(IMG_SEL.join(',')).forEach(el=>{
-      el.classList.add('em-img');
-      el.style.position='relative';
-      el.addEventListener('click',imgClick);
-    });
-  }
-
-  function disable(){
-    active=false;
-    document.body.classList.remove('em-active');
-    indicator.classList.remove('show');
-    document.getElementById('em-toggle').textContent='✏️ Chỉnh sửa trang';
-    document.getElementById('em-toggle').classList.remove('active');
-    document.getElementById('em-panel').classList.remove('show');
-    document.querySelectorAll('[data-editable]').forEach(el=>el.contentEditable='false');
-    document.querySelectorAll('.em-img').forEach(el=>{
-      el.classList.remove('em-img');
-      el.removeEventListener('click',imgClick);
-    });
-  }
-
-  /* IMAGE UPLOAD — inject <img> tag for div elements */
-  function imgClick(e){
-    if(!active)return;
-    e.preventDefault();e.stopPropagation();
-    uploadTarget=e.currentTarget;
-    uploadInput.value='';
-    uploadInput.click();
-  }
-
-  uploadInput.onchange=ev=>{
-    const file=ev.target.files[0];
-    if(!file||!uploadTarget)return;
-    const el=uploadTarget;
-    const reader=new FileReader();
-    reader.onload=re=>{
-      const dataUrl=re.result;
-      // === setProperty priority='important' — guaranteed override ===
-      el.style.setProperty('background-image','url("'+dataUrl+'")', 'important');
-      el.style.setProperty('background-size','cover','important');
-      el.style.setProperty('background-position','top center','important');
-      el.style.setProperty('background-repeat','no-repeat','important');
-      el.style.setProperty('font-size','0','important');
-      el.style.setProperty('color','transparent','important');
-      el.style.position='relative';
-      el.style.overflow='hidden';
-      // Also update pre-placed <img> as backup
-      const idMap={'hero-photo':'ph-hero','about-photo':'ph-about','nav-avatar':'ph-nav'};
-      let img=null;
-      for(const cls of el.className.split(' ')){if(idMap[cls]){img=document.getElementById(idMap[cls]);break;}}
-      if(!img) img=el.querySelector('img');
-      if(img){img.src=dataUrl;img.style.display='block';}
-      el.dataset.photoData=dataUrl;
-      showToast('✅ Ảnh đã cập nhật! Nhớ Ctrl+S để lưu.');
-    };
-    reader.readAsDataURL(file);
-  };
-
-  /* Save to localStorage */
-  function save(){
-    try{
-      const data={};
-      document.querySelectorAll('[data-eid]').forEach(el=>{
-        data[el.dataset.eid]=el.innerHTML;
-      });
-      /* Save images (stored in dataset.photoData) */
-      document.querySelectorAll(IMG_SEL.join(',')).forEach(el=>{
-        if(el.dataset.photoData)data['__img__'+el.className.split(' ')[0]]=el.dataset.photoData;
-      });
-      localStorage.setItem(STORAGE_KEY,JSON.stringify(data));
-      showToast('✅ Đã lưu thay đổi!');
-    }catch(e){showToast('⚠️ Lưu thất bại — ảnh có thể quá nặng')}
-  }
-
-  function loadSaved(){
-    try{
-      const data=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
-      document.querySelectorAll('[data-eid]').forEach(el=>{
-        if(data[el.dataset.eid]!==undefined)el.innerHTML=data[el.dataset.eid];
-      });
-      /* Restore images using pre-placed <img> tags */
-      IMG_SEL.forEach(sel=>{
-        const key='__img__'+sel.replace('.','');
-        if(data[key]){
-          const el=document.querySelector(sel);
-          if(!el)return;
-          let img=el.querySelector('img[id^="ph-"]');
-          if(!img){img=document.createElement('img');el.appendChild(img);}
-          img.src=data[key];
-          img.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top center;border-radius:inherit;z-index:1;display:block;';
-          el.style.position='relative';el.style.overflow='hidden';
-          el.style.fontSize='0';el.style.color='transparent';
-        }
-      });
-    }catch(e){}
-  }
-
-  function exportHTML(){
-    disable();
-    setTimeout(()=>{
-      toolbar.remove();indicator.remove();uploadInput.remove();
-      const html='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
-      document.body.append(toolbar,indicator,uploadInput);
-      const blob=new Blob([html],{type:'text/html;charset=utf-8'});
-      const url=URL.createObjectURL(blob);
-      const a=document.createElement('a');a.href=url;a.download='index-custom.html';a.click();
-      URL.revokeObjectURL(url);
-    },200);
-  }
-
-  function showToast(msg){
-    let t=document.getElementById('em-toast-el');
-    if(!t){t=document.createElement('div');t.className='em-toast';t.id='em-toast-el';document.body.appendChild(t);}
-    t.textContent=msg;t.style.opacity='1';
-    clearTimeout(t._tid);
-    t._tid=setTimeout(()=>{t.style.opacity='0'},2200);
-  }
-
-  document.getElementById('em-toggle').addEventListener('click',()=>{
-    if(!active)enable();
-    else document.getElementById('em-panel').classList.toggle('show');
-  });
-  document.getElementById('em-close').addEventListener('click',disable);
-  document.getElementById('em-save').addEventListener('click',save);
-  document.getElementById('em-export').addEventListener('click',exportHTML);
-  document.getElementById('em-reset').addEventListener('click',()=>{
-    if(confirm('Xoá tất cả chỉnh sửa và tải lại trang gốc?')){
-      localStorage.removeItem(STORAGE_KEY);location.reload();
-    }
-  });
-
-  document.addEventListener('keydown',e=>{
-    if(e.ctrlKey&&e.key==='e'){e.preventDefault();active?disable():enable();}
-    if(e.ctrlKey&&e.key==='s'&&active){e.preventDefault();save();}
-  });
-
-  document.addEventListener('DOMContentLoaded',()=>{tagAll();loadSaved();});
-})();
 
   function switchInd(id){
     document.querySelectorAll('.ind-tab').forEach((t,i)=>{
@@ -1541,4 +1318,4 @@ body.em-active .em-img:hover::after{opacity:1}
 
 </script>
 </body>
-</html>
+</htm
