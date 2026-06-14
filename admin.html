@@ -95,6 +95,10 @@ input[type=text]:focus,select:focus,textarea:focus{border-color:var(--blue)}
 textarea{resize:vertical;min-height:120px}
 .form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .form-hint{font-size:11px;color:var(--text-s);margin-top:4px}
+.tbtn{padding:4px 9px;border:1.5px solid var(--border);border-radius:6px;background:white;font-size:12px;font-weight:600;cursor:pointer;color:var(--text);transition:all .15s}
+.tbtn:hover{background:var(--blue);color:white;border-color:var(--blue)}
+.tbtn-img{background:#EEF4FF;border-color:var(--blue);color:var(--blue)}
+.tbtn-img:hover{background:var(--blue);color:white}
 
 /* AI PANEL */
 .ai-panel{background:linear-gradient(135deg,#EEF4FF,#F0FFF4);border:1.5px solid #C7D9FF;border-radius:10px;padding:16px;margin-top:16px}
@@ -247,8 +251,45 @@ textarea{resize:vertical;min-height:120px}
       </div>
       <div class="form-group">
         <label>Nội dung bài viết</label>
-        <textarea id="p-content" rows="14" style="font-family:monospace;font-size:13px" placeholder="Viết nội dung ở đây. Hỗ trợ HTML:&#10;&lt;h2&gt;Tiêu đề&lt;/h2&gt;&#10;&lt;p&gt;Đoạn văn&lt;/p&gt;&#10;&lt;ul&gt;&lt;li&gt;Danh sách&lt;/li&gt;&lt;/ul&gt;&#10;&lt;strong&gt;In đậm&lt;/strong&gt;&#10;&lt;blockquote&gt;Trích dẫn&lt;/blockquote&gt;&#10;&lt;img src=&quot;/uploads/anh.jpg&quot; style=&quot;max-width:100%&quot;&gt;"></textarea>
-        <div class="form-hint">💡 Hỗ trợ HTML đầy đủ: &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;img&gt;, &lt;blockquote&gt;, &lt;strong&gt;... Ảnh dùng URL từ Thư viện ảnh.</div>
+        <!-- Editor Toolbar -->
+        <div id="editor-toolbar" style="display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;background:#f4f6f9;border:1.5px solid var(--border);border-bottom:none;border-radius:8px 8px 0 0">
+          <button type="button" class="tbtn" onclick="editorWrap('<h2>','</h2>')" title="Tiêu đề H2">H2</button>
+          <button type="button" class="tbtn" onclick="editorWrap('<h3>','</h3>')" title="Tiêu đề H3">H3</button>
+          <button type="button" class="tbtn" onclick="editorWrap('<p>','</p>')" title="Đoạn văn">P</button>
+          <button type="button" class="tbtn" onclick="editorWrap('<strong>','</strong>')" title="In đậm"><b>B</b></button>
+          <button type="button" class="tbtn" onclick="editorWrap('<em>','</em>')" title="In nghiêng"><i>I</i></button>
+          <div style="width:1px;background:var(--border);margin:2px 4px"></div>
+          <button type="button" class="tbtn" onclick="editorInsertList()" title="Danh sách">≡ List</button>
+          <button type="button" class="tbtn" onclick="editorWrap('<blockquote>','</blockquote>')" title="Trích dẫn">❝ Quote</button>
+          <button type="button" class="tbtn" onclick="editorInsertTable()" title="Bảng">⊞ Bảng</button>
+          <div style="width:1px;background:var(--border);margin:2px 4px"></div>
+          <button type="button" class="tbtn tbtn-img" onclick="openInlineImagePicker()" title="Chèn ảnh vào nội dung">🖼 Chèn ảnh</button>
+          <button type="button" class="tbtn" onclick="editorInsertHr()" title="Đường kẻ ngang">— HR</button>
+          <div style="margin-left:auto;font-size:11px;color:var(--text-s);display:flex;align-items:center;gap:4px">
+            <span id="content-word-count">0 từ</span>
+          </div>
+        </div>
+        <textarea id="p-content" rows="18" style="font-family:monospace;font-size:13px;border-radius:0 0 8px 8px;border-top:none" placeholder="Viết nội dung HTML ở đây..." oninput="updateWordCount()"></textarea>
+        <div class="form-hint">💡 Dùng toolbar hoặc gõ HTML: &lt;h2&gt;, &lt;p&gt;, &lt;ul&gt;, &lt;strong&gt;. Bấm "🖼 Chèn ảnh" để chèn ảnh <strong>vào giữa bài</strong> — hỗ trợ nhiều ảnh.</div>
+      </div>
+
+      <!-- Inline Image Picker Modal -->
+      <div id="inline-img-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9999;overflow-y:auto">
+        <div style="background:white;margin:60px auto;max-width:760px;border-radius:12px;padding:24px">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+            <h3 style="font-size:16px;font-weight:700">Chọn ảnh để chèn vào bài</h3>
+            <button onclick="document.getElementById('inline-img-modal').style.display='none'" style="background:none;border:none;font-size:20px;cursor:pointer">×</button>
+          </div>
+          <div style="margin-bottom:12px;display:flex;gap:8px">
+            <input type="text" id="inline-img-url-manual" placeholder="Hoặc dán URL ảnh trực tiếp..." style="flex:1;padding:8px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px">
+            <button class="btn btn-primary btn-sm" onclick="insertImageFromUrl()">Chèn URL</button>
+          </div>
+          <div style="margin-bottom:8px;font-size:12px;font-weight:600;color:var(--text-s);text-transform:uppercase">Thư viện ảnh đã upload</div>
+          <div id="inline-img-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;max-height:380px;overflow-y:auto">
+            <div style="text-align:center;color:var(--text-s);grid-column:1/-1;padding:20px">Đang tải...</div>
+          </div>
+          <div style="margin-top:12px;font-size:12px;color:var(--text-s)">Upload ảnh mới: vào <strong>Thư viện ảnh</strong> → upload → quay lại đây chọn.</div>
+        </div>
       </div>
       <div class="form-group">
         <label>Tags (phân cách bằng dấu phẩy)</label>
