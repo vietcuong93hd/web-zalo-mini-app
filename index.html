@@ -1325,5 +1325,232 @@ sections.forEach(s=>new IntersectionObserver(entries=>{
   }
 
 </script>
+
+<!-- ── FLOATING BUTTON + MODAL TƯ VẤN ── -->
+<style>
+/* Floating Button */
+#fab-consult {
+  position: fixed; bottom: 28px; right: 28px; z-index: 9000;
+  background: linear-gradient(135deg, #0d1b3e, #1a3a6e);
+  color: #fff; border: none; border-radius: 50px;
+  padding: 14px 22px; font-size: 15px; font-weight: 700;
+  cursor: pointer; box-shadow: 0 6px 24px rgba(13,27,62,.45);
+  display: flex; align-items: center; gap: 8px;
+  transition: transform .2s, box-shadow .2s;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+#fab-consult:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(13,27,62,.55); }
+#fab-consult .fab-icon { font-size: 18px; }
+
+/* Modal Overlay */
+#modal-consult {
+  display: none; position: fixed; inset: 0; z-index: 9999;
+  background: rgba(0,0,0,.55); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 16px;
+}
+#modal-consult.open { display: flex; }
+.modal-box {
+  background: #fff; border-radius: 20px; width: 100%; max-width: 480px;
+  padding: 36px 32px; position: relative;
+  box-shadow: 0 24px 80px rgba(0,0,0,.25);
+  animation: slideUp .25s ease;
+}
+@keyframes slideUp { from { opacity:0; transform:translateY(20px); } to { opacity:1; transform:translateY(0); } }
+.modal-close {
+  position: absolute; top: 14px; right: 18px; background: none;
+  border: none; font-size: 22px; cursor: pointer; color: #94a3b8;
+}
+.modal-close:hover { color: #0d1b3e; }
+.modal-box h3 { font-size: 20px; font-weight: 800; color: #0d1b3e; margin-bottom: 6px; }
+.modal-box p { font-size: 13px; color: #64748b; margin-bottom: 22px; }
+.modal-field { margin-bottom: 14px; }
+.modal-field label { display: block; font-size: 12px; font-weight: 700; color: #374151; margin-bottom: 5px; text-transform: uppercase; letter-spacing: .4px; }
+.modal-field input, .modal-field select, .modal-field textarea {
+  width: 100%; padding: 10px 14px; border: 1.5px solid #e5e7eb;
+  border-radius: 10px; font-size: 14px; outline: none;
+  font-family: inherit; transition: border-color .2s; box-sizing: border-box;
+}
+.modal-field input:focus, .modal-field select:focus, .modal-field textarea:focus { border-color: #0d1b3e; }
+.modal-field textarea { resize: vertical; min-height: 72px; }
+.modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.modal-submit {
+  width: 100%; padding: 13px; background: linear-gradient(135deg,#0d1b3e,#1a3a6e);
+  color: #fff; border: none; border-radius: 10px; font-size: 15px;
+  font-weight: 700; cursor: pointer; margin-top: 6px; font-family: inherit;
+  transition: opacity .2s;
+}
+.modal-submit:hover { opacity: .88; }
+.modal-submit:disabled { opacity: .5; cursor: default; }
+.modal-success { text-align: center; padding: 20px 0; }
+.modal-success .modal-check { font-size: 48px; margin-bottom: 12px; }
+.modal-success h4 { font-size: 18px; font-weight: 800; color: #0d1b3e; margin-bottom: 8px; }
+.modal-success p { font-size: 14px; color: #64748b; }
+
+/* Exit popup */
+#exit-popup {
+  display: none; position: fixed; inset: 0; z-index: 10000;
+  background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
+  align-items: center; justify-content: center; padding: 16px;
+}
+#exit-popup.open { display: flex; }
+.exit-box {
+  background: #fff; border-radius: 20px; max-width: 420px; width: 100%;
+  padding: 36px 32px; text-align: center; position: relative;
+  box-shadow: 0 24px 80px rgba(0,0,0,.3);
+  animation: slideUp .25s ease;
+}
+.exit-box .exit-emoji { font-size: 48px; margin-bottom: 12px; }
+.exit-box h3 { font-size: 20px; font-weight: 800; color: #0d1b3e; margin-bottom: 10px; }
+.exit-box p { font-size: 14px; color: #64748b; margin-bottom: 24px; line-height: 1.6; }
+.exit-cta {
+  display: block; width: 100%; padding: 13px;
+  background: linear-gradient(135deg,#0d1b3e,#1a3a6e);
+  color: #fff; border: none; border-radius: 10px; font-size: 15px;
+  font-weight: 700; cursor: pointer; font-family: inherit; margin-bottom: 10px;
+}
+.exit-skip { background: none; border: none; color: #94a3b8; font-size: 13px; cursor: pointer; font-family: inherit; }
+.exit-skip:hover { color: #475569; }
+</style>
+
+<!-- Floating Button -->
+<button id="fab-consult" onclick="openConsultModal()">
+  <span class="fab-icon">📅</span> Đặt lịch tư vấn
+</button>
+
+<!-- Modal Đặt lịch -->
+<div id="modal-consult" onclick="closeConsultModal(event)">
+  <div class="modal-box">
+    <button class="modal-close" onclick="closeConsultModal()">×</button>
+    <h3>Đặt lịch tư vấn miễn phí</h3>
+    <p>Tư vấn 1:1 về Zalo OA, Mini App và CDP phù hợp với ngành của bạn</p>
+    <div id="consult-form">
+      <div class="modal-row">
+        <div class="modal-field">
+          <label>Họ tên *</label>
+          <input type="text" id="c-name" placeholder="Nguyễn Văn A">
+        </div>
+        <div class="modal-field">
+          <label>Số điện thoại *</label>
+          <input type="tel" id="c-phone" placeholder="0901234567">
+        </div>
+      </div>
+      <div class="modal-field">
+        <label>Email</label>
+        <input type="email" id="c-email" placeholder="email@company.vn">
+      </div>
+      <div class="modal-field">
+        <label>Ngành kinh doanh</label>
+        <select id="c-industry">
+          <option value="">-- Chọn ngành --</option>
+          <option>F&B</option>
+          <option>Bán lẻ / Retail</option>
+          <option>Beauty & Spa</option>
+          <option>Fitness / Gym</option>
+          <option>Bất động sản</option>
+          <option>Giáo dục</option>
+          <option>Y tế / Nha khoa</option>
+          <option>Ô tô / Xe máy</option>
+          <option>FMCG / Phân phối</option>
+          <option>Khác</option>
+        </select>
+      </div>
+      <div class="modal-field">
+        <label>Bạn đang cần giải quyết vấn đề gì?</label>
+        <textarea id="c-notes" placeholder="VD: Muốn triển khai loyalty app trên Zalo cho chuỗi 5 cửa hàng..."></textarea>
+      </div>
+      <button class="modal-submit" id="c-submit" onclick="submitConsult()">Gửi yêu cầu tư vấn →</button>
+    </div>
+    <div class="modal-success" id="consult-success" style="display:none">
+      <div class="modal-check">✅</div>
+      <h4>Đã nhận thông tin!</h4>
+      <p>Tôi sẽ liên hệ lại trong vòng <strong>2 giờ làm việc</strong>.<br>Cảm ơn bạn đã tin tưởng!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Exit Intent Popup -->
+<div id="exit-popup">
+  <div class="exit-box">
+    <div class="exit-emoji">🎯</div>
+    <h3>Chờ một chút!</h3>
+    <p>Bạn đang tìm giải pháp Zalo cho doanh nghiệp?<br>
+    Để lại số điện thoại — tôi sẽ gọi tư vấn <strong>miễn phí 30 phút</strong> trong hôm nay.</p>
+    <div style="display:flex;gap:10px;margin-bottom:16px">
+      <input type="tel" id="exit-phone" placeholder="Số điện thoại của bạn"
+        style="flex:1;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;outline:none;font-family:inherit">
+    </div>
+    <button class="exit-cta" onclick="submitExitLead()">Nhận tư vấn miễn phí →</button>
+    <button class="exit-skip" onclick="closeExitPopup()">Không cảm ơn, tôi tự nghiên cứu</button>
+  </div>
+</div>
+
+<script>
+// ── Modal ──
+function openConsultModal() {
+  document.getElementById('modal-consult').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeConsultModal(e) {
+  if (e && e.target !== document.getElementById('modal-consult')) return;
+  document.getElementById('modal-consult').classList.remove('open');
+  document.body.style.overflow = '';
+}
+async function submitConsult() {
+  const name = document.getElementById('c-name').value.trim();
+  const phone = document.getElementById('c-phone').value.trim();
+  if (!name || !phone) { alert('Vui lòng điền họ tên và số điện thoại'); return; }
+  const btn = document.getElementById('c-submit');
+  btn.disabled = true; btn.textContent = 'Đang gửi...';
+  try {
+    await fetch('/api/leads', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name, phone,
+        email: document.getElementById('c-email').value,
+        industry: document.getElementById('c-industry').value,
+        notes: document.getElementById('c-notes').value,
+        source: 'popup-tuvan'
+      })
+    });
+    document.getElementById('consult-form').style.display = 'none';
+    document.getElementById('consult-success').style.display = 'block';
+    if (typeof gtag !== 'undefined') gtag('event', 'lead_submit', {event_category: 'consult_popup'});
+  } catch(e) {
+    btn.disabled = false; btn.textContent = 'Gửi yêu cầu tư vấn →';
+    alert('Có lỗi xảy ra, vui lòng thử lại');
+  }
+}
+
+// ── Exit Intent ──
+let exitShown = false;
+document.addEventListener('mouseleave', function(e) {
+  if (e.clientY <= 5 && !exitShown && !sessionStorage.getItem('exitShown')) {
+    exitShown = true;
+    sessionStorage.setItem('exitShown', '1');
+    document.getElementById('exit-popup').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+});
+function closeExitPopup() {
+  document.getElementById('exit-popup').classList.remove('open');
+  document.body.style.overflow = '';
+}
+async function submitExitLead() {
+  const phone = document.getElementById('exit-phone').value.trim();
+  if (!phone) { document.getElementById('exit-phone').focus(); return; }
+  try {
+    await fetch('/api/leads', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ phone, source: 'exit-popup', notes: 'Exit intent popup' })
+    });
+    if (typeof gtag !== 'undefined') gtag('event', 'lead_submit', {event_category: 'exit_popup'});
+  } catch(e) {}
+  document.querySelector('.exit-box').innerHTML = `
+    <div class="exit-emoji">✅</div>
+    <h3>Đã nhận!</h3>
+    <p>Tôi sẽ gọi lại cho bạn trong hôm nay.<br>Cảm ơn bạn đã quan tâm!</p>`;
+  setTimeout(closeExitPopup, 2500);
+}
+</script>
 </body>
 </htm
