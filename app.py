@@ -15,6 +15,7 @@ app.secret_key = os.environ.get('SECRET_KEY', 'zma-dev-key-change-in-prod-2025')
 ADMIN_USER = os.environ.get('ADMIN_USERNAME', 'admin')
 ADMIN_PASS = os.environ.get('ADMIN_PASSWORD', 'cnv@2025')
 
+
 # ──────────────────────────────────────────
 # AUTH HELPERS
 # ──────────────────────────────────────────
@@ -785,12 +786,12 @@ Sitemap: https://www.zalominiapp.com/sitemap.xml
 """
     return Response(txt, mimetype='text/plain')
 
+# Gọi init_db() ở module level — chạy cho cả gunicorn và local
+init_db()
+
 if __name__ == '__main__':
-    init_db()
-    print("✅ DB initialized")
     print("Public site: http://localhost:5000")
     print("Admin:       http://localhost:5000/admin")
-    print("API:         http://localhost:5000/api/...")
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('FLASK_ENV') != 'production'
     app.run(debug=debug, host='0.0.0.0', port=port)
