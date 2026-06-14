@@ -1106,6 +1106,29 @@ ul{list-style:none}
   </div>
 </section>
 
+<!-- BLOG SECTION -->
+<section class="section" id="blog" style="background:var(--bg)">
+  <div class="container">
+    <div style="display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:40px;flex-wrap:wrap">
+      <div>
+        <div style="display:inline-flex;align-items:center;gap:8px;background:var(--blue-light);color:var(--blue);font-size:12px;font-weight:700;padding:5px 14px;border-radius:20px;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">✍️ Kiến thức thực chiến</div>
+        <h2 style="font-size:clamp(22px,2.8vw,34px);font-weight:800;color:var(--navy);margin-bottom:8px">Blog Zalo Marketing</h2>
+        <p style="font-size:15px;color:var(--text-m)">Phân tích chuyên sâu — không lý thuyết, có số liệu thực tế</p>
+      </div>
+      <a href="/blog" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:700;color:var(--blue);white-space:nowrap">Xem tất cả bài viết →</a>
+    </div>
+    <div id="home-blog-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px">
+      <!-- skeleton -->
+      <div style="background:#fff;border-radius:14px;height:280px;border:1px solid var(--border)"></div>
+      <div style="background:#fff;border-radius:14px;height:280px;border:1px solid var(--border)"></div>
+      <div style="background:#fff;border-radius:14px;height:280px;border:1px solid var(--border)"></div>
+    </div>
+    <div style="text-align:center;margin-top:32px">
+      <a href="/blog" style="display:inline-block;padding:12px 32px;border:2px solid var(--navy);border-radius:10px;font-size:14px;font-weight:700;color:var(--navy);transition:.2s" onmouseover="this.style.background='var(--navy)';this.style.color='#fff'" onmouseout="this.style.background='';this.style.color='var(--navy)'">Xem tất cả bài viết →</a>
+    </div>
+  </div>
+</section>
+
 <!-- FOOTER -->
 <footer class="footer">
   <div class="container">
@@ -1551,6 +1574,37 @@ async function submitExitLead() {
     <p>Tôi sẽ gọi lại cho bạn trong hôm nay.<br>Cảm ơn bạn đã quan tâm!</p>`;
   setTimeout(closeExitPopup, 2500);
 }
+
+// ── BLOG PREVIEW ──
+(async function loadHomeBlog(){
+  try {
+    const r = await fetch('/api/posts?status=published&limit=3');
+    const posts = await r.json();
+    const list = Array.isArray(posts) ? posts : (posts.posts || []);
+    const grid = document.getElementById('home-blog-grid');
+    if (!grid) return;
+    if (!list.length) { grid.innerHTML = '<p style="color:#9CA3AF;font-size:14px;grid-column:1/-1">Chưa có bài viết nào. Hãy publish bài đầu tiên trong Admin.</p>'; return; }
+    const tagColor = ind => ind === 'F&B' ? 'background:#FEF3C7;color:#92400E' : 'background:#EFF6FF;color:#1A56DB';
+    const readMin = wc => Math.max(1, Math.round((wc||500)/200));
+    const fmtDate = s => { try { return new Date(s).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}); } catch(e){ return ''; } };
+    grid.innerHTML = list.map(p => `
+      <a href="/blog/${p.slug}" style="display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;transition:box-shadow .2s,transform .2s;text-decoration:none;color:inherit" onmouseover="this.style.boxShadow='0 8px 28px rgba(0,0,0,.1)';this.style.transform='translateY(-3px)'" onmouseout="this.style.boxShadow='';this.style.transform=''">
+        <div style="height:160px;background:linear-gradient(135deg,var(--navy),#1A56DB);display:flex;align-items:center;justify-content:center;font-size:40px;overflow:hidden">
+          ${p.image_url ? `<img src="${p.image_url}" alt="${p.title}" style="width:100%;height:100%;object-fit:cover">` : '📝'}
+        </div>
+        <div style="padding:20px;flex:1;display:flex;flex-direction:column">
+          <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+            <span style="font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;${tagColor(p.industry)}">${p.industry||'Zalo'}</span>
+            <span style="font-size:12px;color:var(--text-s)">${fmtDate(p.published_at||p.created_at)}</span>
+            <span style="font-size:12px;color:var(--text-s);margin-left:auto">${readMin(p.word_count)} phút</span>
+          </div>
+          <div style="font-size:16px;font-weight:800;color:var(--navy);line-height:1.35;margin-bottom:8px">${p.title}</div>
+          <div style="font-size:13.5px;color:var(--text-m);line-height:1.6;flex:1;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${p.excerpt||p.seo_description||''}</div>
+          <div style="margin-top:14px;font-size:13px;font-weight:700;color:#1A56DB">Đọc tiếp →</div>
+        </div>
+      </a>`).join('');
+  } catch(e) {}
+})();
 </script>
 </body>
 </htm
