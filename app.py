@@ -4,7 +4,7 @@ Quản lý: bài viết, leads, SEO keywords, AI phân tích nội dung
 """
 
 from flask import Flask, request, jsonify, send_from_directory, render_template_string, session, redirect
-import sqlite3, json, os, re, functools
+import json, os, re, functools
 from datetime import datetime, timedelta
 import random  # dùng cho mock data SEO (trước khi tích hợp GSC thật)
 from werkzeug.utils import secure_filename
@@ -76,8 +76,6 @@ input:focus{border-color:#0d1b3e}
 </div>
 </body></html>"""
 _DATA_DIR = '/data' if os.path.isdir('/data') else '.'
-DB = os.path.join(_DATA_DIR, 'zalominiapp.db')
-
 UPLOAD_FOLDER = os.path.join(_DATA_DIR, 'uploads')
 ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif', 'webp'}
 MAX_FILE_SIZE = 5 * 1024 * 1024  # 5MB
@@ -88,101 +86,204 @@ def allowed_file(filename):
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 # ──────────────────────────────────────────
-# DATABASE SETUP
+# DATABASE ABSTRACTION — SQLite (local) + PostgreSQL (Railway)
 # ──────────────────────────────────────────
 
+DATABASE_URL = os.environ.get('DATABASE_URL')
+PG_MODE = bool(DATABASE_URL)
+
+if PG_MODE:
+    import psycopg2, psycopg2.extras
+else:
+    import sqlite3
+    _DB_PATH = os.path.join(_DATA_DIR, 'zalominiapp.db')
+
+
+class _Cur:
+    """Cursor wrapper — unified interface for SQLite + PostgreSQL"""
+    def __init__(self, raw, pg):
+        self._raw = raw
+        self._pg = pg
+        self.lastrowid = None
+
+    def execute(self, sql, params=None):
+        if self._pg:
+            sql = sql.replace('?', '%s')
+            is_insert = sql.strip().upper().startswith('INSERT')
+            if is_insert and 'RETURNING' not in sql.upper():
+                sql = sql.rstrip('; \n') + ' RETURNING id'
+            self._raw.execute(sql, params or ())
+            if is_insert:
+                row = self._raw.fetchone()
+                self.lastrowid = row[0] if row else None
+        else:
+            self._raw.execute(sql, params or ())
+            self.lastrowid = self._raw.lastrowid
+        return self
+
+    def fetchone(self):
+        return self._raw.fetchone()
+
+    def fetchall(self):
+        return self._raw.fetchall()
+
+    def __iter__(self):
+        return iter(self._raw.fetchall())
+
+
+class _Conn:
+    """Connection wrapper — unified interface for SQLite + PostgreSQL"""
+    def __init__(self):
+        if PG_MODE:
+            self._conn = psycopg2.connect(DATABASE_URL)
+        else:
+            self._conn = sqlite3.connect(_DB_PATH)
+            self._conn.row_factory = sqlite3.Row
+
+    def cursor(self):
+        if PG_MODE:
+            return _Cur(self._conn.cursor(cursor_factory=psycopg2.extras.DictCursor), True)
+        return _Cur(self._conn.cursor(), False)
+
+    def execute(self, sql, params=None):
+        return self.cursor().execute(sql, params)
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
+
+
 def get_db():
-    conn = sqlite3.connect(DB)
-    conn.row_factory = sqlite3.Row
-    return conn
+    return _Conn()
 
 def init_db():
     conn = get_db()
     c = conn.cursor()
 
-    c.executescript("""
-    CREATE TABLE IF NOT EXISTS posts (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        title TEXT NOT NULL,
-        slug TEXT UNIQUE NOT NULL,
-        content TEXT,
-        excerpt TEXT,
-        industry TEXT,
-        tags TEXT,
-        status TEXT DEFAULT 'draft',
-        post_type TEXT DEFAULT 'blog',
-        kpi_data TEXT,
-        focus_keyword TEXT,
-        seo_title TEXT,
-        seo_description TEXT,
-        seo_score INTEGER DEFAULT 0,
-        word_count INTEGER DEFAULT 0,
-        views INTEGER DEFAULT 0,
-        image_url TEXT,
-        created_at TEXT DEFAULT (datetime('now','localtime')),
-        updated_at TEXT DEFAULT (datetime('now','localtime')),
-        published_at TEXT
-    );
-
-    CREATE TABLE IF NOT EXISTS leads (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        phone TEXT,
-        name TEXT,
-        email TEXT,
-        industry TEXT,
-        source TEXT,
-        status TEXT DEFAULT 'new',
-        notes TEXT,
-        created_at TEXT DEFAULT (datetime('now','localtime'))
-    );
-
-    CREATE TABLE IF NOT EXISTS keywords (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        keyword TEXT NOT NULL,
-        position INTEGER,
-        prev_position INTEGER,
-        search_volume INTEGER DEFAULT 0,
-        difficulty TEXT DEFAULT 'medium',
-        post_id INTEGER,
-        last_checked TEXT DEFAULT (datetime('now','localtime')),
-        FOREIGN KEY (post_id) REFERENCES posts(id)
-    );
-
-    CREATE TABLE IF NOT EXISTS traffic_daily (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        date TEXT NOT NULL,
-        sessions INTEGER DEFAULT 0,
-        pageviews INTEGER DEFAULT 0,
-        new_users INTEGER DEFAULT 0,
-        bounce_rate REAL DEFAULT 0,
-        avg_duration INTEGER DEFAULT 0
-    );
-
-    CREATE TABLE IF NOT EXISTS ai_analyses (
-        id INTEGER PRIMARY KEY AUTOINCREMENT,
-        post_id INTEGER,
-        analysis TEXT,
-        suggestions TEXT,
-        score INTEGER,
-        created_at TEXT DEFAULT (datetime('now','localtime')),
-        FOREIGN KEY (post_id) REFERENCES posts(id)
-    );
-    """)
+    if PG_MODE:
+        # PostgreSQL DDL
+        tables = [
+            """CREATE TABLE IF NOT EXISTS posts (
+                id SERIAL PRIMARY KEY,
+                title TEXT NOT NULL,
+                slug TEXT UNIQUE NOT NULL,
+                content TEXT,
+                excerpt TEXT,
+                industry TEXT,
+                tags TEXT,
+                status TEXT DEFAULT 'draft',
+                post_type TEXT DEFAULT 'blog',
+                kpi_data TEXT,
+                focus_keyword TEXT,
+                seo_title TEXT,
+                seo_description TEXT,
+                seo_score INTEGER DEFAULT 0,
+                word_count INTEGER DEFAULT 0,
+                views INTEGER DEFAULT 0,
+                image_url TEXT,
+                created_at TIMESTAMPTZ DEFAULT NOW(),
+                updated_at TIMESTAMPTZ DEFAULT NOW(),
+                published_at TIMESTAMPTZ
+            )""",
+            """CREATE TABLE IF NOT EXISTS leads (
+                id SERIAL PRIMARY KEY,
+                phone TEXT,
+                name TEXT,
+                email TEXT,
+                industry TEXT,
+                source TEXT,
+                status TEXT DEFAULT 'new',
+                notes TEXT,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )""",
+            """CREATE TABLE IF NOT EXISTS keywords (
+                id SERIAL PRIMARY KEY,
+                keyword TEXT NOT NULL,
+                position INTEGER,
+                prev_position INTEGER,
+                search_volume INTEGER DEFAULT 0,
+                difficulty TEXT DEFAULT 'medium',
+                post_id INTEGER REFERENCES posts(id),
+                last_checked TIMESTAMPTZ DEFAULT NOW()
+            )""",
+            """CREATE TABLE IF NOT EXISTS traffic_daily (
+                id SERIAL PRIMARY KEY,
+                date TEXT NOT NULL,
+                sessions INTEGER DEFAULT 0,
+                pageviews INTEGER DEFAULT 0,
+                new_users INTEGER DEFAULT 0,
+                bounce_rate REAL DEFAULT 0,
+                avg_duration INTEGER DEFAULT 0
+            )""",
+            """CREATE TABLE IF NOT EXISTS ai_analyses (
+                id SERIAL PRIMARY KEY,
+                post_id INTEGER REFERENCES posts(id),
+                analysis TEXT,
+                suggestions TEXT,
+                score INTEGER,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )""",
+        ]
+        for sql in tables:
+            c._raw.execute(sql)
+    else:
+        # SQLite DDL
+        c._raw.executescript("""
+        CREATE TABLE IF NOT EXISTS posts (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            slug TEXT UNIQUE NOT NULL,
+            content TEXT, excerpt TEXT, industry TEXT, tags TEXT,
+            status TEXT DEFAULT 'draft', post_type TEXT DEFAULT 'blog',
+            kpi_data TEXT, focus_keyword TEXT, seo_title TEXT, seo_description TEXT,
+            seo_score INTEGER DEFAULT 0, word_count INTEGER DEFAULT 0,
+            views INTEGER DEFAULT 0, image_url TEXT,
+            created_at TEXT DEFAULT (datetime('now','localtime')),
+            updated_at TEXT DEFAULT (datetime('now','localtime')), published_at TEXT
+        );
+        CREATE TABLE IF NOT EXISTS leads (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            phone TEXT, name TEXT, email TEXT, industry TEXT, source TEXT,
+            status TEXT DEFAULT 'new', notes TEXT,
+            created_at TEXT DEFAULT (datetime('now','localtime'))
+        );
+        CREATE TABLE IF NOT EXISTS keywords (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            keyword TEXT NOT NULL, position INTEGER, prev_position INTEGER,
+            search_volume INTEGER DEFAULT 0, difficulty TEXT DEFAULT 'medium',
+            post_id INTEGER, last_checked TEXT DEFAULT (datetime('now','localtime')),
+            FOREIGN KEY (post_id) REFERENCES posts(id)
+        );
+        CREATE TABLE IF NOT EXISTS traffic_daily (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            date TEXT NOT NULL, sessions INTEGER DEFAULT 0, pageviews INTEGER DEFAULT 0,
+            new_users INTEGER DEFAULT 0, bounce_rate REAL DEFAULT 0, avg_duration INTEGER DEFAULT 0
+        );
+        CREATE TABLE IF NOT EXISTS ai_analyses (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            post_id INTEGER, analysis TEXT, suggestions TEXT, score INTEGER,
+            created_at TEXT DEFAULT (datetime('now','localtime')),
+            FOREIGN KEY (post_id) REFERENCES posts(id)
+        );
+        """)
 
     # Seed dữ liệu mẫu nếu chưa có
     existing = c.execute("SELECT COUNT(*) FROM posts").fetchone()[0]
     if existing == 0:
         _seed_data(c)
 
-    # Migrate existing DB — thêm cột mới nếu chưa có
-    for migration in [
-        "ALTER TABLE posts ADD COLUMN post_type TEXT DEFAULT 'blog'",
-        "ALTER TABLE posts ADD COLUMN kpi_data TEXT",
-    ]:
-        try:
-            c.execute(migration)
-        except Exception:
-            pass
+    # Migrate: thêm cột mới nếu chưa có (SQLite only)
+    if not PG_MODE:
+        for migration in [
+            "ALTER TABLE posts ADD COLUMN post_type TEXT DEFAULT 'blog'",
+            "ALTER TABLE posts ADD COLUMN kpi_data TEXT",
+        ]:
+            try:
+                c._raw.execute(migration)
+            except Exception:
+                pass
 
     conn.commit()
     conn.close()
@@ -518,8 +619,10 @@ def create_post():
              d.get('seo_title',''), d.get('seo_description',''), seo_score, word_count, published_at))
         conn.commit()
         post_id = c.lastrowid
-    except sqlite3.IntegrityError:
-        return jsonify({'error': 'Slug đã tồn tại'}), 409
+    except Exception as e:
+        if 'unique' in str(e).lower() or 'duplicate' in str(e).lower():
+            return jsonify({'error': 'Slug đã tồn tại'}), 409
+        raise
     finally:
         conn.close()
     return jsonify({'id': post_id, 'slug': slug, 'seo_score': seo_score}), 201
@@ -689,19 +792,17 @@ def dashboard_stats():
     total_posts = conn.execute("SELECT COUNT(*) FROM posts").fetchone()[0]
     published_posts = conn.execute("SELECT COUNT(*) FROM posts WHERE status='published'").fetchone()[0]
     total_leads = conn.execute("SELECT COUNT(*) FROM leads").fetchone()[0]
-    new_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE status='new'").fetchone()[0]
-    converted_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE status='converted'").fetchone()[0]
-    avg_seo = conn.execute("SELECT AVG(seo_score) FROM posts WHERE status='published'").fetchone()[0] or 0
+    new_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE status=?", ('new',)).fetchone()[0]
+    converted_leads = conn.execute("SELECT COUNT(*) FROM leads WHERE status=?", ('converted',)).fetchone()[0]
+    avg_seo = conn.execute("SELECT AVG(seo_score) FROM posts WHERE status=?", ('published',)).fetchone()[0] or 0
     top_kws = conn.execute("SELECT COUNT(*) FROM keywords WHERE position <= 10").fetchone()[0]
-    traffic_7d = conn.execute("""
-        SELECT SUM(sessions) FROM traffic_daily
-        WHERE date >= date('now','-7 days')
-    """).fetchone()[0] or 0
-    traffic_prev_7d = conn.execute("""
-        SELECT SUM(sessions) FROM traffic_daily
-        WHERE date >= date('now','-14 days') AND date < date('now','-7 days')
-    """).fetchone()[0] or 1
-    traffic_growth = round((traffic_7d - traffic_prev_7d) / max(traffic_prev_7d, 1) * 100, 1)
+    from datetime import date, timedelta
+    today = date.today()
+    d7  = (today - timedelta(days=7)).isoformat()
+    d14 = (today - timedelta(days=14)).isoformat()
+    traffic_7d   = conn.execute("SELECT COALESCE(SUM(sessions),0) FROM traffic_daily WHERE date >= ?", (d7,)).fetchone()[0] or 0
+    traffic_prev = conn.execute("SELECT COALESCE(SUM(sessions),0) FROM traffic_daily WHERE date >= ? AND date < ?", (d14, d7)).fetchone()[0] or 0
+    traffic_growth = round((traffic_7d - traffic_prev) / max(traffic_prev, 1) * 100, 1)
     conn.close()
     return jsonify({
         'total_posts': total_posts,
@@ -710,83 +811,34 @@ def dashboard_stats():
         'total_leads': total_leads,
         'new_leads': new_leads,
         'converted_leads': converted_leads,
-        'avg_seo_score': round(avg_seo, 1),
+        'avg_seo_score': round(avg_seo),
         'top10_keywords': top_kws,
         'traffic_7d': traffic_7d,
         'traffic_growth': traffic_growth,
     })
 
-# ──────────────────────────────────────────
-# LEAD FORM (từ trang public)
-# ──────────────────────────────────────────
-
-@app.route('/api/contact', methods=['POST'])
-def contact_form():
-    d = request.json or {}
-    phone = d.get('phone', '').strip()
-    if not phone:
-        return jsonify({'error': 'Phone required'}), 400
-    # Gộp brand + service + note vào trường notes
-    note_parts = []
-    if d.get('brand'): note_parts.append(f"Thương hiệu: {d['brand']}")
-    if d.get('note'):  note_parts.append(f"Ghi chú: {d['note']}")
-    notes = ' | '.join(note_parts)
-    conn = get_db()
-    conn.execute(
-        "INSERT INTO leads (phone,name,email,industry,source,notes) VALUES (?,?,?,?,?,?)",
-        (phone, d.get('name',''), d.get('email',''), d.get('industry',''), 'zalominiapp.com', notes)
-    )
-    conn.commit()
-    conn.close()
-    return jsonify({'ok': True, 'message': 'Đã nhận! Chuyên gia sẽ liên hệ Zalo trong vòng 4 giờ.'})
-
-
-
-# ──────────────────────────────────────────
-# SEO — SITEMAP + ROBOTS
-# ──────────────────────────────────────────
 
 @app.route('/sitemap.xml')
 def sitemap():
     from flask import Response
     conn = get_db()
-    posts = conn.execute(
-        "SELECT slug, post_type, updated_at FROM posts WHERE status='published' ORDER BY updated_at DESC"
-    ).fetchall()
+    posts = conn.execute("SELECT slug, updated_at FROM posts WHERE status=?", ('published',)).fetchall()
     conn.close()
-    base = 'https://www.zalominiapp.com'
-    urls = [
-        f'<url><loc>{base}/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>',
-        f'<url><loc>{base}/blog</loc><changefreq>weekly</changefreq><priority>0.8</priority></url>',
-    ]
+    urls = ['<url><loc>https://www.zalominiapp.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>']
     for p in posts:
-        prefix = 'case-study' if p['post_type'] == 'casestudy' else 'blog'
-        urls.append(
-            f'<url><loc>{base}/{prefix}/{p["slug"]}</loc>' +
-            f'<lastmod>{p["updated_at"][:10]}</lastmod>' +
-            f'<changefreq>monthly</changefreq><priority>0.7</priority></url>'
-        )
-    xml = '<?xml version="1.0" encoding="UTF-8"?>' + '\n'
-    xml += '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + '\n'
-    xml += '\n'.join(urls)
-    xml += '\n</urlset>'
+        urls.append('<url><loc>https://www.zalominiapp.com/blog/' + p['slug'] + '</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>')
+    xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(urls) + '</urlset>'
     return Response(xml, mimetype='application/xml')
 
 
 @app.route('/robots.txt')
 def robots():
     from flask import Response
-    txt = """User-agent: *
-Allow: /
-Disallow: /admin
-Disallow: /admin/
-Disallow: /api/
-
-Sitemap: https://www.zalominiapp.com/sitemap.xml
-"""
+    txt = "User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: https://www.zalominiapp.com/sitemap.xml\n"
     return Response(txt, mimetype='text/plain')
 
-# Gọi init_db() ở module level — chạy cho cả gunicorn và local
+
+# Khoi tao DB khi module load (cho gunicorn/Railway)
 init_db()
 
 if __name__ == '__main__':
