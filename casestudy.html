@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Case Study — Nguyễn Viết Cường</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#1F2937;--blue:#2563EB;--gold:#F59E0B;--light:#F8FAFC;
+  --border:#E5E7EB;--text-s:#6B7280;--white:#fff;
+  --radius:16px;--shadow:0 4px 24px rgba(0,0,0,.08);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--navy);background:var(--white);line-height:1.65;-webkit-font-smoothing:antialiased}
+
+/* ── TOPBAR ── */
+.topbar{background:var(--navy);color:#fff;font-size:12px;padding:8px 0;display:none}
+@media(min-width:768px){.topbar{display:block}}
+.topbar-inner{max-width:1200px;margin:0 auto;padding:0 24px;display:flex;justify-content:space-between;align-items:center}
+.topbar a{color:#fff;text-decoration:none;opacity:.85}
+.topbar a:hover{opacity:1}
+.topbar-right{display:flex;gap:20px}
+
+/* ── NAVBAR ── */
+.navbar{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.06)}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 24px;height:64px;display:flex;align-items:center;justify-content:space-between}
+.nav-brand{display:flex;align-items:center;gap:12px;text-decoration:none}
+.nav-brand img{width:40px;height:40px;border-radius:50%;object-fit:cover}
+.nav-brand-text .name{font-weight:800;font-size:15px;color:var(--navy)}
+.nav-brand-text .role{font-size:11px;color:var(--text-s)}
+.nav-links{display:flex;gap:4px;align-items:center}
+.nav-links a{padding:8px 14px;border-radius:8px;font-size:13px;font-weight:600;color:var(--navy);text-decoration:none;transition:background .2s}
+.nav-links a:hover{background:var(--light)}
+.nav-cta{background:var(--blue);color:#fff!important;border-radius:10px!important;padding:10px 18px!important}
+.nav-cta:hover{background:#1D4ED8!important}
+.nav-back{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--blue);text-decoration:none;padding:8px 14px;border-radius:8px;transition:background .2s}
+.nav-back:hover{background:var(--light)}
+
+/* ── HERO COVER ── */
+.cs-hero{position:relative;min-height:400px;display:flex;align-items:flex-end;background:var(--navy);overflow:hidden}
+.cs-hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35}
+.cs-hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,rgba(15,23,42,.95) 40%,rgba(15,23,42,.3))}
+.cs-hero-content{position:relative;z-index:2;max-width:860px;margin:0 auto;padding:60px 24px 56px;width:100%}
+.cs-industry-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(245,158,11,.15);border:1px solid var(--gold);color:var(--gold);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding:6px 14px;border-radius:20px;margin-bottom:20px}
+.cs-hero-title{font-size:clamp(26px,4vw,42px);font-weight:900;color:#fff;line-height:1.2;margin-bottom:16px}
+.cs-hero-excerpt{font-size:16px;color:rgba(255,255,255,.75);max-width:640px;line-height:1.7}
+.cs-hero-meta{display:flex;gap:20px;margin-top:24px;flex-wrap:wrap}
+.cs-meta-item{font-size:12px;color:rgba(255,255,255,.55)}
+.cs-meta-item strong{color:rgba(255,255,255,.85);font-weight:600}
+
+/* ── KPI BAR ── */
+.kpi-bar{background:var(--white);border-bottom:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.kpi-inner{max-width:860px;margin:0 auto;padding:0 24px;display:flex;justify-content:center;gap:0}
+.kpi-item{flex:1;max-width:220px;padding:28px 24px;text-align:center;border-right:1px solid var(--border);position:relative}
+.kpi-item:last-child{border-right:none}
+.kpi-val{font-size:clamp(28px,3.5vw,40px);font-weight:900;color:var(--blue);line-height:1;margin-bottom:6px}
+.kpi-val.gold{color:var(--gold)}
+.kpi-val.green{color:#10B981}
+.kpi-dir{font-size:11px;font-weight:700;margin-bottom:4px}
+.kpi-dir.up{color:#10B981}
+.kpi-dir.down{color:#EF4444}
+.kpi-lbl{font-size:12px;color:var(--text-s);font-weight:500}
+
+/* ── CONTENT AREA ── */
+.cs-body{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+
+/* Cover image in body */
+.cs-cover{width:100%;border-radius:var(--radius);overflow:hidden;margin-bottom:40px;box-shadow:var(--shadow)}
+.cs-cover img{width:100%;max-height:480px;object-fit:cover;display:block}
+
+/* Rich text styles */
+.cs-content{font-size:16px;line-height:1.85;color:#374151}
+.cs-content h2{font-size:22px;font-weight:800;color:var(--navy);margin:40px 0 16px;padding-bottom:10px;border-bottom:2px solid var(--border)}
+.cs-content h3{font-size:18px;font-weight:700;color:var(--navy);margin:28px 0 12px}
+.cs-content p{margin-bottom:18px}
+.cs-content ul,.cs-content ol{margin:0 0 18px 24px}
+.cs-content li{margin-bottom:8px}
+.cs-content strong{color:var(--navy);font-weight:700}
+.cs-content blockquote{border-left:4px solid var(--blue);padding:16px 20px;background:var(--light);border-radius:0 8px 8px 0;margin:24px 0;font-style:italic;color:var(--navy)}
+.cs-content img{max-width:100%;border-radius:12px;margin:24px 0;box-shadow:var(--shadow)}
+.cs-content table{width:100%;border-collapse:collapse;margin:24px 0;font-size:14px}
+.cs-content th{background:var(--navy);color:#fff;padding:12px 16px;text-align:left;font-weight:600}
+.cs-content td{padding:12px 16px;border-bottom:1px solid var(--border)}
+.cs-content tr:hover td{background:var(--light)}
+
+/* Highlight box */
+.cs-highlight{background:linear-gradient(135deg,#EFF6FF,#DBEAFE);border:1px solid #BFDBFE;border-radius:var(--radius);padding:24px 28px;margin:32px 0}
+.cs-highlight-title{font-size:13px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.08em;margin-bottom:12px}
+.cs-highlight p{margin:0;color:var(--navy);font-weight:500}
+
+/* Brands row */
+.cs-brands{display:flex;flex-wrap:wrap;gap:12px;margin:32px 0;align-items:center}
+.cs-brand-chip{background:var(--white);border:1.5px solid var(--border);border-radius:10px;padding:8px 18px;font-size:13px;font-weight:700;color:var(--navy)}
+
+/* ── CTA ── */
+.cs-cta{background:linear-gradient(135deg,#1F2937,#1e3a5f);border-radius:20px;padding:48px 40px;text-align:center;margin-top:60px}
+.cs-cta h3{font-size:24px;font-weight:800;color:#fff;margin-bottom:12px}
+.cs-cta p{color:rgba(255,255,255,.7);margin-bottom:28px;font-size:15px}
+.cta-btn{display:inline-flex;align-items:center;gap:8px;background:var(--gold);color:var(--navy);font-weight:800;font-size:15px;padding:14px 32px;border-radius:12px;text-decoration:none;transition:transform .2s,box-shadow .2s}
+.cta-btn:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(245,158,11,.35)}
+
+/* ── SKELETON loader ── */
+.skeleton{background:linear-gradient(90deg,#f0f0f0 25%,#e0e0e0 50%,#f0f0f0 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:8px}
+@keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sk-title{height:40px;width:70%;margin-bottom:16px}
+.sk-line{height:16px;margin-bottom:10px}
+.sk-line.w80{width:80%}.sk-line.w60{width:60%}
+
+/* ── LOADING STATE ── */
+#cs-loading{padding:80px 24px;text-align:center;color:var(--text-s)}
+#cs-error{padding:80px 24px;text-align:center;display:none}
+
+@media(max-width:640px){
+  .kpi-inner{flex-direction:column;gap:0}
+  .kpi-item{border-right:none;border-bottom:1px solid var(--border);max-width:100%}
+  .kpi-item:last-child{border-bottom:none}
+  .nav-links{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-inner">
+    <div>📞 <a href="tel:0826990868">0826.990.868</a> &nbsp;✉️ <a href="mailto:cuongnv@cnv.vn">cuongnv@cnv.vn</a></div>
+    <div class="topbar-right">
+      <span>💎 Đối tác Kim Cương Zalo</span>
+      <a href="/#booking">Đặt lịch tư vấn →</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="/" class="nav-brand">
+      <img src="/uploads/avatar.png" onerror="this.style.display='none'" alt="Cường">
+      <div class="nav-brand-text">
+        <div class="name">Nguyễn Viết Cường</div>
+        <div class="role">Chuyên gia Tư vấn Zalo Marketing</div>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-back">← Trang chủ</a>
+      <a href="/#services">Dịch vụ</a>
+      <a href="/#about">Về tôi</a>
+      <a href="/#booking" class="nav-cta">Đặt lịch tư vấn</a>
+    </div>
+  </div>
+</nav>
+
+<!-- HERO — populated by JS -->
+<div id="cs-loading">
+  <div style="max-width:860px;margin:0 auto;padding:60px 24px">
+    <div class="skeleton sk-title"></div>
+    <div class="skeleton sk-line w80"></div>
+    <div class="skeleton sk-line w60"></div>
+  </div>
+</div>
+
+<div id="cs-main" style="display:none">
+  <!-- Hero cover section -->
+  <section class="cs-hero" id="cs-hero">
+    <img class="cs-hero-img" id="cs-hero-img" src="" alt="">
+    <div class="cs-hero-overlay"></div>
+    <div class="cs-hero-content">
+      <div class="cs-industry-tag" id="cs-industry-tag">📋 Case Study</div>
+      <h1 class="cs-hero-title" id="cs-hero-title">Đang tải...</h1>
+      <p class="cs-hero-excerpt" id="cs-hero-excerpt"></p>
+      <div class="cs-hero-meta" id="cs-hero-meta"></div>
+    </div>
+  </section>
+
+  <!-- KPI Bar -->
+  <div class="kpi-bar" id="cs-kpi-bar" style="display:none">
+    <div class="kpi-inner" id="cs-kpi-inner"></div>
+  </div>
+
+  <!-- Body content -->
+  <div class="cs-body">
+    <div class="cs-content" id="cs-content-area"></div>
+    <!-- CTA -->
+    <div class="cs-cta">
+      <h3>Doanh nghiệp của bạn muốn kết quả tương tự?</h3>
+      <p>Đặt lịch tư vấn miễn phí 30 phút — tôi sẽ audit Zalo và đề xuất lộ trình cụ thể.</p>
+      <a href="/#booking" class="cta-btn">🗓 Đặt lịch tư vấn ngay</a>
+    </div>
+  </div>
+</div>
+
+<div id="cs-error">
+  <div style="max-width:480px;margin:0 auto">
+    <div style="font-size:48px;margin-bottom:16px">😕</div>
+    <h2 style="font-size:22px;margin-bottom:12px">Không tìm thấy case study</h2>
+    <p style="color:var(--text-s);margin-bottom:24px">Bài viết có thể đã bị xóa hoặc đường link sai.</p>
+    <a href="/" style="background:var(--blue);color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:700">← Về trang chủ</a>
+  </div>
+</div>
+
+<script>
+(function(){
+  // Extract slug from URL path: /case-study/<slug>
+  const pathParts = window.location.pathname.split('/');
+  const slug = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
+
+  if(!slug){ showError(); return; }
+
+  fetch('/api/posts/slug/' + encodeURIComponent(slug))
+    .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    .then(renderPost)
+    .catch(() => showError());
+
+  function renderPost(post){
+    document.title = (post.seo_title || post.title) + ' — Nguyễn Viết Cường';
+
+    // Hero
+    if(post.image_url){
+      document.getElementById('cs-hero-img').src = post.image_url;
+      document.getElementById('cs-hero-img').alt = post.title;
+    } else {
+      // No image — simpler background
+      document.getElementById('cs-hero').style.background = 'linear-gradient(135deg,#1F2937,#1e3a5f)';
+    }
+
+    // Industry tag with emoji map
+    const emojiMap = {
+      'Retail':'👗','F&B':'🍜','FMCG':'🛒','Beauty':'💆','Spa':'💆','Healthcare':'🏥',
+      'Automotive':'🚗','Education':'📚','Enterprise':'🏢','B2B':'🤝','Bán lẻ':'👗'
+    };
+    const ind = post.industry || 'Case Study';
+    const emoji = Object.keys(emojiMap).find(k => ind.includes(k));
+    document.getElementById('cs-industry-tag').textContent = (emoji ? emojiMap[emoji]+' ' : '📋 ') + ind;
+
+    document.getElementById('cs-hero-title').textContent = post.title;
+    if(post.excerpt) document.getElementById('cs-hero-excerpt').textContent = post.excerpt;
+
+    // Meta
+    const meta = document.getElementById('cs-hero-meta');
+    const date = post.published_at ? new Date(post.published_at).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}) : '';
+    meta.innerHTML = (date ? `<span class="cs-meta-item">📅 <strong>${date}</strong></span>` : '') +
+      (post.word_count > 0 ? `<span class="cs-meta-item">📖 <strong>${Math.ceil(post.word_count/200)} phút đọc</strong></span>` : '') +
+      (post.tags ? post.tags.split(',').slice(0,3).map(t=>`<span class="cs-meta-item"># ${t.trim()}</span>`).join('') : '');
+
+    // KPI Bar
+    let kpis = [];
+    try{ kpis = JSON.parse(post.kpi_data || '[]'); }catch(e){}
+    if(kpis.length > 0){
+      const bar = document.getElementById('cs-kpi-bar');
+      const inner = document.getElementById('cs-kpi-inner');
+      bar.style.display = 'block';
+      inner.innerHTML = kpis.map(k => `
+        <div class="kpi-item">
+          <div class="kpi-val ${k.color||''}">${k.value}</div>
+          ${k.dir ? `<div class="kpi-dir ${k.dir}">${k.dir==='up'?'↑ Tăng':'↓ Giảm'}</div>` : ''}
+          <div class="kpi-lbl">${k.label}</div>
+        </div>`).join('');
+    }
+
+    // Content
+    const contentEl = document.getElementById('cs-content-area');
+    if(post.content){
+      // Detect if content is HTML or plain text
+      const isHTML = /<[a-z][\s\S]*>/i.test(post.content);
+      if(isHTML){
+        contentEl.innerHTML = post.content;
+      } else {
+        // Convert simple markdown-like text to HTML
+        contentEl.innerHTML = post.content
+          .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+          .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
+          .replace(/\n\n/g, '</p><p>')
+          .replace(/^/, '<p>').replace(/$/, '</p>');
+      }
+    } else {
+      contentEl.innerHTML = '<p style="color:var(--text-s);font-style:italic">Nội dung đang được cập nhật...</p>';
+    }
+
+    // Show page
+    document.getElementById('cs-loading').style.display = 'none';
+    document.getElementById('cs-main').style.display = 'block';
+  }
+
+  function showError(){
+    document.getElementById('cs-loading').style.display = 'none';
+    document.getElementById('cs-error').style.display = 'block';
+  }
+})();
+</script>
+</body>
+</html>

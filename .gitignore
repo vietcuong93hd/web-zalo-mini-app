@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+*.pyo
+.env
+zalominiapp.db
+uploads/
+*.db

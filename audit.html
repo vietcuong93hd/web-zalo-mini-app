@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soi Khám Zalo — Kiểm tra sức khoẻ kênh Zalo của bạn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D2153;--navy-d:#081640;--navy-l:#1A3570;
+  --gold:#E8A020;--gold-l:#FEF3C7;--gold-d:#C8861A;
+  --green:#059669;--green-l:#D1FAE5;
+  --yellow:#D97706;--yellow-l:#FEF3C7;
+  --orange:#EA580C;--orange-l:#FFEDD5;
+  --red:#DC2626;--red-l:#FEE2E2;
+  --gray:#6B7280;--gray-l:#F9FAFB;--border:#E5E7EB;
+  --text:#1F2937;--text-m:#4B5563;--text-s:#9CA3AF;
+  --r:12px;--r-sm:8px;
+}
+body{font-family:'Be Vietnam Pro',sans-serif;background:#F3F4F6;color:var(--text);min-height:100vh}
+
+/* ── HEADER ── */
+.site-header{background:var(--navy);padding:14px 24px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:50;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+.header-logo{width:36px;height:36px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:14px;color:var(--navy);flex-shrink:0}
+.header-title{color:#fff;font-weight:700;font-size:15px;line-height:1.2}
+.header-sub{color:rgba(255,255,255,.65);font-size:12px;margin-top:1px}
+.header-right{margin-left:auto}
+.btn-back{display:flex;align-items:center;gap:6px;color:rgba(255,255,255,.75);font-size:13px;text-decoration:none;padding:6px 10px;border-radius:6px;transition:.2s}
+.btn-back:hover{background:rgba(255,255,255,.1);color:#fff}
+
+/* ── LAYOUT ── */
+.main-wrap{max-width:720px;margin:0 auto;padding:24px 16px 80px}
+
+/* ── PROGRESS ── */
+.progress-wrap{margin-bottom:28px}
+.progress-steps{display:flex;gap:6px;margin-bottom:10px}
+.progress-dot{height:6px;flex:1;border-radius:3px;background:var(--border);transition:.4s}
+.progress-dot.done{background:var(--gold)}
+.progress-dot.active{background:var(--navy)}
+.progress-label{display:flex;justify-content:space-between;font-size:12px;color:var(--text-s)}
+.progress-label strong{color:var(--navy);font-weight:600}
+
+/* ── CARD ── */
+.card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:28px 24px;margin-bottom:20px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.card-badge{display:inline-flex;align-items:center;gap:6px;background:var(--navy);color:var(--gold);font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;margin-bottom:14px;letter-spacing:.5px;text-transform:uppercase}
+.card-title{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:6px;line-height:1.3}
+.card-sub{font-size:14px;color:var(--text-m);line-height:1.6}
+
+/* ── QUESTION ── */
+.question-block{margin-bottom:28px}
+.question-block:last-child{margin-bottom:0}
+.q-label{font-size:15px;font-weight:700;color:var(--text);margin-bottom:12px;line-height:1.5;display:flex;gap:8px}
+.q-num{flex-shrink:0;width:26px;height:26px;border-radius:50%;background:var(--navy);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+.q-note{font-size:12px;color:var(--text-s);font-weight:400;margin-top:2px}
+.q-options{display:flex;flex-direction:column;gap:8px;padding-left:34px}
+.q-opt{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--r-sm);cursor:pointer;transition:.2s;background:#fff;text-align:left;width:100%}
+.q-opt:hover{border-color:var(--navy);background:#EFF4FF}
+.q-opt.selected{border-color:var(--navy);background:#EFF4FF}
+.q-opt.selected .opt-radio{background:var(--navy);border-color:var(--navy)}
+.q-opt.selected .opt-radio::after{opacity:1}
+.opt-radio{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);flex-shrink:0;margin-top:1px;position:relative;transition:.2s}
+.opt-radio::after{content:'';position:absolute;inset:3px;border-radius:50%;background:#fff;opacity:0;transition:.2s}
+.opt-text{font-size:14px;color:var(--text);line-height:1.5}
+.opt-hint{font-size:12px;color:var(--text-s);margin-top:2px}
+
+/* ── INFO INPUTS ── */
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:480px){.info-grid{grid-template-columns:1fr}}
+.info-field{display:flex;flex-direction:column;gap:6px}
+.info-field.full{grid-column:1/-1}
+.info-label{font-size:13px;font-weight:600;color:var(--text)}
+.info-input,.info-select{border:1.5px solid var(--border);border-radius:var(--r-sm);padding:10px 12px;font-family:inherit;font-size:14px;color:var(--text);background:#fff;transition:.2s;width:100%}
+.info-input:focus,.info-select:focus{outline:none;border-color:var(--navy);box-shadow:0 0 0 3px rgba(13,33,83,.08)}
+
+/* ── BUTTONS ── */
+.btn-row{display:flex;gap:10px;justify-content:flex-end;margin-top:24px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:var(--r-sm);font-family:inherit;font-size:14px;font-weight:700;cursor:pointer;border:none;transition:.2s}
+.btn-primary{background:var(--navy);color:#fff}
+.btn-primary:hover{background:var(--navy-d);transform:translateY(-1px)}
+.btn-primary:disabled{background:var(--gray);cursor:not-allowed;transform:none}
+.btn-ghost{background:transparent;color:var(--text-m);border:1.5px solid var(--border)}
+.btn-ghost:hover{border-color:var(--navy);color:var(--navy)}
+.btn svg{width:16px;height:16px}
+
+/* ── INTRO CARD ── */
+.intro-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-l) 100%);border-radius:var(--r);padding:32px 28px;margin-bottom:20px;color:#fff;position:relative;overflow:hidden}
+.intro-hero::after{content:'';position:absolute;top:-40px;right:-40px;width:160px;height:160px;border-radius:50%;background:rgba(232,160,32,.15)}
+.intro-eyebrow{font-size:12px;font-weight:700;color:var(--gold);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px}
+.intro-h1{font-size:26px;font-weight:800;line-height:1.3;margin-bottom:12px}
+.intro-h1 span{color:var(--gold)}
+.intro-desc{font-size:14px;color:rgba(255,255,255,.8);line-height:1.7;margin-bottom:20px}
+.intro-meta{display:flex;flex-wrap:wrap;gap:12px}
+.meta-chip{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:20px;padding:5px 12px;font-size:12px;font-weight:600}
+
+/* ── VALIDATION ERROR ── */
+.field-error{font-size:12px;color:var(--red);margin-top:4px;display:none}
+.field-error.show{display:block}
+.error-toast{background:var(--red-l);border:1px solid #FECACA;border-radius:var(--r-sm);padding:10px 14px;font-size:13px;color:var(--red);margin-top:12px;display:none}
+.error-toast.show{display:block}
+
+/* ── STEP TRANSITIONS ── */
+.step{display:none;animation:fadeIn .3s ease}
+.step.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* ── RESULTS ── */
+#results{display:none}
+.result-hero{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-l) 100%);border-radius:var(--r);padding:32px 28px;margin-bottom:20px;color:#fff;text-align:center}
+.score-gauge-wrap{display:flex;flex-direction:column;align-items:center;margin:20px 0}
+.gauge-svg{width:160px;height:160px}
+.gauge-track{fill:none;stroke:rgba(255,255,255,.15);stroke-width:12}
+.gauge-fill{fill:none;stroke:var(--gold);stroke-width:12;stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1.4s cubic-bezier(.4,0,.2,1)}
+.gauge-score{font-size:40px;font-weight:800;fill:#fff}
+.gauge-max{font-size:13px;fill:rgba(255,255,255,.6)}
+.result-verdict{font-size:22px;font-weight:800;margin-bottom:8px}
+.result-desc{font-size:14px;color:rgba(255,255,255,.8);max-width:460px;margin:0 auto}
+
+/* Diagnosis color variants */
+.verdict-green{color:#6EE7B7}
+.verdict-yellow{color:#FCD34D}
+.verdict-orange{color:#FB923C}
+.verdict-red{color:#F87171}
+.verdict-black{color:#9CA3AF}
+
+/* ── BREAKDOWN ── */
+.breakdown-card{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:24px;margin-bottom:16px;box-shadow:0 1px 4px rgba(0,0,0,.04)}
+.breakdown-title{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:18px;display:flex;align-items:center;gap:8px}
+.breakdown-title svg{width:18px;height:18px;color:var(--gold)}
+.group-bar-item{margin-bottom:16px}
+.group-bar-item:last-child{margin-bottom:0}
+.bar-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.bar-name{font-size:13px;font-weight:600;color:var(--text)}
+.bar-score{font-size:13px;font-weight:700;color:var(--navy)}
+.bar-track{height:8px;background:#F3F4F6;border-radius:4px;overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 1.2s cubic-bezier(.4,0,.2,1);width:0}
+
+/* ── RECOMMENDATIONS ── */
+.rec-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--border)}
+.rec-item:last-child{border-bottom:none}
+.rec-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.rec-title{font-size:14px;font-weight:700;color:var(--text);margin-bottom:3px}
+.rec-action{font-size:13px;color:var(--text-m);line-height:1.5}
+.rec-tag{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;margin-top:6px}
+.tag-critical{background:#FEE2E2;color:#DC2626}
+.tag-improve{background:#FEF3C7;color:#D97706}
+.tag-optimize{background:#D1FAE5;color:#059669}
+
+/* ── ROADMAP ── */
+.roadmap-card{background:var(--navy);border-radius:var(--r);padding:24px;margin-bottom:16px;color:#fff}
+.roadmap-title{font-size:16px;font-weight:800;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:8px}
+.roadmap-phases{display:flex;flex-direction:column;gap:12px}
+.phase-item{display:flex;gap:12px;align-items:flex-start}
+.phase-dot{width:28px;height:28px;border-radius:50%;background:var(--gold);color:var(--navy);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.phase-content{}
+.phase-label{font-size:11px;font-weight:700;color:rgba(255,255,255,.5);letter-spacing:.5px;text-transform:uppercase;margin-bottom:2px}
+.phase-text{font-size:13px;color:rgba(255,255,255,.9);line-height:1.5}
+
+/* ── CTA ── */
+.cta-card{background:linear-gradient(135deg,var(--gold-d) 0%,var(--gold) 100%);border-radius:var(--r);padding:28px 24px;text-align:center;margin-bottom:16px}
+.cta-eyebrow{font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:rgba(0,0,0,.5);margin-bottom:10px}
+.cta-title{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:8px;line-height:1.3}
+.cta-sub{font-size:13px;color:var(--navy-d);opacity:.8;margin-bottom:20px;line-height:1.6}
+.cta-price{font-size:28px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.cta-price-note{font-size:12px;color:rgba(13,33,83,.6);margin-bottom:20px}
+.cta-btn-row{display:flex;flex-direction:column;gap:10px;max-width:320px;margin:0 auto}
+.cta-btn-primary{display:flex;align-items:center;justify-content:center;gap:8px;padding:14px 24px;border-radius:var(--r-sm);background:var(--navy);color:#fff;font-family:inherit;font-size:15px;font-weight:700;text-decoration:none;transition:.2s;border:none;cursor:pointer;width:100%}
+.cta-btn-primary:hover{background:var(--navy-d);transform:translateY(-1px)}
+.cta-btn-secondary{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 24px;border-radius:var(--r-sm);background:rgba(255,255,255,.5);color:var(--navy);font-family:inherit;font-size:14px;font-weight:600;text-decoration:none;transition:.2s;border:2px solid rgba(13,33,83,.2);cursor:pointer;width:100%}
+.cta-btn-secondary:hover{background:rgba(255,255,255,.7)}
+
+/* ── SHARE SCORE ── */
+.share-badge{display:flex;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.15);border-radius:20px;padding:6px 14px;font-size:12px;color:rgba(255,255,255,.75);margin:0 auto;width:fit-content;cursor:pointer;transition:.2s;border:1px solid rgba(255,255,255,.2)}
+.share-badge:hover{background:rgba(255,255,255,.25)}
+.copied-msg{display:none;font-size:12px;color:var(--gold);text-align:center;margin-top:6px}
+
+/* ── FOOTER ── */
+.audit-footer{text-align:center;padding:20px;font-size:12px;color:var(--text-s)}
+.audit-footer a{color:var(--navy);text-decoration:none;font-weight:600}
+
+/* ── RESPONSIVE ── */
+@media(max-width:480px){
+  .card{padding:20px 16px}
+  .intro-h1{font-size:21px}
+  .q-label{font-size:14px}
+  .q-options{padding-left:0}
+}
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <div class="header-logo">NVC</div>
+  <div>
+    <div class="header-title">Soi Khám Zalo</div>
+    <div class="header-sub">Kiểm tra sức khoẻ kênh Zalo của doanh nghiệp</div>
+  </div>
+  <div class="header-right">
+    <a href="index.html" class="btn-back">
+      <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="14" height="14"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
+      Trang chủ
+    </a>
+  </div>
+</header>
+
+<!-- Main -->
+<main class="main-wrap">
+
+  <!-- Intro (Step 0) -->
+  <div class="step active" id="step-0">
+    <div class="intro-hero">
+      <div class="intro-eyebrow">🩺 Công cụ miễn phí</div>
+      <h1 class="intro-h1">Kênh Zalo của bạn đang ở <span>đâu</span>?</h1>
+      <p class="intro-desc">Trả lời 13 câu hỏi → nhận điểm số 0–100 → biết đúng điểm yếu → có lộ trình cải thiện cụ thể. Mất khoảng 4–5 phút.</p>
+      <div class="intro-meta">
+        <div class="meta-chip">⏱ 4–5 phút</div>
+        <div class="meta-chip">📊 13 câu hỏi</div>
+        <div class="meta-chip">🆓 Miễn phí hoàn toàn</div>
+        <div class="meta-chip">📋 Kết quả ngay lập tức</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-badge">📋 Thông tin doanh nghiệp</div>
+      <h2 class="card-title" style="margin-bottom:4px">Bắt đầu từ đây</h2>
+      <p class="card-sub" style="margin-bottom:20px">Để cá nhân hoá kết quả, cho tôi biết thêm về doanh nghiệp của bạn.</p>
+      <div class="info-grid">
+        <div class="info-field">
+          <label class="info-label">Họ tên của bạn *</label>
+          <input class="info-input" id="info-name" placeholder="Nguyễn Văn A" />
+          <div class="field-error" id="err-name">Vui lòng nhập tên</div>
+        </div>
+        <div class="info-field">
+          <label class="info-label">Số điện thoại *</label>
+          <input class="info-input" id="info-phone" placeholder="09xx xxx xxx" type="tel" />
+          <div class="field-error" id="err-phone">Vui lòng nhập số điện thoại</div>
+        </div>
+        <div class="info-field full">
+          <label class="info-label">Tên thương hiệu / công ty *</label>
+          <input class="info-input" id="info-brand" placeholder="VD: Chuỗi Cafe ABC" />
+          <div class="field-error" id="err-brand">Vui lòng nhập tên thương hiệu</div>
+        </div>
+        <div class="info-field full">
+          <label class="info-label">Ngành kinh doanh</label>
+          <select class="info-select" id="info-industry">
+            <option value="">— Chọn ngành —</option>
+            <option>F&B (Nhà hàng / Cà phê / Ẩm thực)</option>
+            <option>Thời trang / Phụ kiện</option>
+            <option>Beauty / Spa / Làm đẹp</option>
+            <option>Bán lẻ / FMCG / Siêu thị</option>
+            <option>Đồng hồ / Trang sức</option>
+            <option>Giáo dục / Đào tạo</option>
+            <option>Y tế / Dược / Sức khoẻ</option>
+            <option>Bất động sản</option>
+            <option>Sản xuất / B2B / NPP</option>
+            <option>Khác</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goToStep(1)">
+        Bắt đầu kiểm tra
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Step 1: Nền tảng OA -->
+  <div class="step" id="step-1">
+    <div class="progress-wrap">
+      <div class="progress-steps" id="progress-dots"></div>
+      <div class="progress-label">
+        <strong id="progress-group-label">Nhóm 1/6</strong>
+        <span id="progress-pct">0%</span>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-badge">🏛 Nền tảng Zalo OA</div>
+      <h2 class="card-title">Kiểm tra nền tảng OA</h2>
+      <p class="card-sub" style="margin-bottom:24px">Đây là nền móng của toàn bộ kênh Zalo — xác minh đúng cách giúp bạn mở khoá nhiều tính năng quan trọng.</p>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">1</span><span>Trạng thái Zalo OA của doanh nghiệp bạn hiện tại?</span></div>
+        <div class="q-options" id="opts-q1">
+          <button class="q-opt" onclick="selectOpt('q1',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa có Zalo OA</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q1',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Có OA nhưng chưa xác minh</div><div class="opt-hint">OA mới tạo, chưa qua kiểm duyệt</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q1',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">Có OA tích vàng (đã xác minh)</div><div class="opt-hint">OA đã được Zalo xác nhận danh tính</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q1',5,this)" data-score="5"><div class="opt-radio"></div><div><div class="opt-text">OA doanh nghiệp cấp cao</div><div class="opt-hint">Tích vàng + doanh nghiệp lớn, đã ký hợp đồng với Zalo</div></div></button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">2</span><span>OA của bạn đã đóng phí xác minh cho Zalo chưa?<div class="q-note">Phí xác minh là khoản phải nộp cho Zalo để được tích vàng</div></span></div>
+        <div class="q-options" id="opts-q1b">
+          <button class="q-opt" onclick="selectOpt('q1b',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa biết có khoản phí này</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q1b',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Biết nhưng chưa đóng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q1b',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Đã đóng phí, đang chờ duyệt</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q1b',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">Đã đóng và được duyệt rồi</div></div></button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">3</span><span>Số lượng người theo dõi (followers) OA hiện tại?</span></div>
+        <div class="q-options" id="opts-q2">
+          <button class="q-opt" onclick="selectOpt('q2',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa có OA / Dưới 500 followers</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q2',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">500 – 2.000 followers</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q2',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">2.000 – 10.000 followers</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q2',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">10.000 – 50.000 followers</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q2',4,this)" data-score="4"><div class="opt-radio"></div><div><div class="opt-text">Trên 50.000 followers</div></div></button>
+        </div>
+      </div>
+
+      <div class="error-toast" id="err-step1">⚠️ Vui lòng trả lời hết các câu hỏi trước khi tiếp tục.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goToStep(0)">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goToStep(2)">Tiếp theo <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Step 2: Nội dung -->
+  <div class="step" id="step-2">
+    <div class="progress-wrap">
+      <div class="progress-steps" id="progress-dots-2"></div>
+      <div class="progress-label"><strong>Nhóm 2/6</strong><span id="progress-pct-2">17%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-badge">✍️ Nội dung & Tương tác</div>
+      <h2 class="card-title">Bạn đang "nuôi" OA như thế nào?</h2>
+      <p class="card-sub" style="margin-bottom:24px">Nội dung là linh hồn của OA — quyết định followers có gắn bó hay không.</p>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">4</span><span>Tần suất đăng bài/nội dung trên Zalo OA?</span></div>
+        <div class="q-options" id="opts-q3">
+          <button class="q-opt" onclick="selectOpt('q3',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Gần như không đăng bài</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q3',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">1–2 lần mỗi tháng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q3',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">1–2 lần mỗi tuần</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q3',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">Gần như hàng ngày, có lịch content rõ ràng</div></div></button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">5</span><span>Mức độ tương tác trung bình mỗi bài đăng (like, share, bình luận)?</span></div>
+        <div class="q-options" id="opts-q4">
+          <button class="q-opt" onclick="selectOpt('q4',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Gần như không có tương tác</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q4',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Vài lượt (dưới 20)</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q4',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Khá tốt (20–100 lượt)</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q4',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">Rất tốt (trên 100 lượt mỗi bài)</div></div></button>
+        </div>
+      </div>
+
+      <div class="error-toast" id="err-step2">⚠️ Vui lòng trả lời hết các câu hỏi trước khi tiếp tục.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goToStep(1)">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goToStep(3)">Tiếp theo <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Step 3: ZNS -->
+  <div class="step" id="step-3">
+    <div class="progress-wrap">
+      <div class="progress-steps" id="progress-dots-3"></div>
+      <div class="progress-label"><strong>Nhóm 3/6</strong><span>33%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-badge">📨 ZNS & Broadcast</div>
+      <h2 class="card-title">Bạn có đang chủ động tiếp cận khách hàng?</h2>
+      <p class="card-sub" style="margin-bottom:24px">ZNS và broadcast là vũ khí giúp bạn re-engage khách cũ, nhắc mua lại, thông báo ưu đãi — chi phí thấp hơn SMS 80%.</p>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">6</span><span>Bạn có đang sử dụng ZNS (Zalo Notification Service) hoặc broadcast không?<div class="q-note">ZNS = tin nhắn chính thức từ OA tới khách hàng</div></span></div>
+        <div class="q-options" id="opts-q5">
+          <button class="q-opt" onclick="selectOpt('q5',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa biết ZNS là gì</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q5',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Biết nhưng chưa từng dùng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q5',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Đã dùng vài lần, không đều</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q5',4,this)" data-score="4"><div class="opt-radio"></div><div><div class="opt-text">Đang dùng thường xuyên, có kịch bản rõ ràng</div></div></button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">7</span><span>Tần suất gửi tin chăm sóc / remarketing tới khách qua Zalo?</span></div>
+        <div class="q-options" id="opts-q6">
+          <button class="q-opt" onclick="selectOpt('q6',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa bao giờ gửi</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q6',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Vài lần trong năm (dịp lễ, tết)</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q6',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Hàng tháng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q6',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">Hàng tuần</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q6',4,this)" data-score="4"><div class="opt-radio"></div><div><div class="opt-text">Tự động theo hành vi của khách (trigger)</div></div></button>
+        </div>
+      </div>
+
+      <div class="error-toast" id="err-step3">⚠️ Vui lòng trả lời hết các câu hỏi trước khi tiếp tục.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goToStep(2)">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goToStep(4)">Tiếp theo <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Step 4: Data & CRM -->
+  <div class="step" id="step-4">
+    <div class="progress-wrap">
+      <div class="progress-steps" id="progress-dots-4"></div>
+      <div class="progress-label"><strong>Nhóm 4/6</strong><span>50%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-badge">🗄 Thu thập & Quản lý Data</div>
+      <h2 class="card-title">Data khách hàng — tài sản số của doanh nghiệp</h2>
+      <p class="card-sub" style="margin-bottom:24px">Ai sở hữu data khách hàng, người đó nắm lợi thế. Kiểm tra bạn đang thu thập và xử lý tốt đến đâu.</p>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">8</span><span>Bạn đang thu thập dữ liệu khách hàng qua Zalo như thế nào?</span></div>
+        <div class="q-options" id="opts-q7">
+          <button class="q-opt" onclick="selectOpt('q7',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa thu thập được gì</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q7',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Thủ công (tự lưu số điện thoại vào Excel)</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q7',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Qua form / landing page có link Zalo</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q7',4,this)" data-score="4"><div class="opt-radio"></div><div><div class="opt-text">Tích hợp hệ thống CRM / CDP tự động</div></div></button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">9</span><span>Khi có khách nhắn tin vào OA, bạn xử lý thế nào?</span></div>
+        <div class="q-options" id="opts-q8">
+          <button class="q-opt" onclick="selectOpt('q8',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Không có ai trả lời / phản hồi rất chậm (&gt;1 ngày)</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q8',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Nhân viên trả lời thủ công</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q8',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Có tin nhắn tự động (auto-reply) cơ bản</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q8',4,this)" data-score="4"><div class="opt-radio"></div><div><div class="opt-text">Có flow phân loại & chăm sóc tự động theo từng tình huống</div></div></button>
+        </div>
+      </div>
+
+      <div class="error-toast" id="err-step4">⚠️ Vui lòng trả lời hết các câu hỏi trước khi tiếp tục.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goToStep(3)">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goToStep(5)">Tiếp theo <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Step 5: Mini App -->
+  <div class="step" id="step-5">
+    <div class="progress-wrap">
+      <div class="progress-steps" id="progress-dots-5"></div>
+      <div class="progress-label"><strong>Nhóm 5/6</strong><span>67%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-badge">📱 Zalo Mini App</div>
+      <h2 class="card-title">Mini App — cánh tay nối dài của thương hiệu</h2>
+      <p class="card-sub" style="margin-bottom:24px">Mini App là nơi khách đặt hàng, check điểm, tham gia loyalty — tất cả trong Zalo, không cần tải app.</p>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">10</span><span>Tình trạng Zalo Mini App của doanh nghiệp bạn?</span></div>
+        <div class="q-options" id="opts-q9">
+          <button class="q-opt" onclick="selectOpt('q9',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa có và chưa tìm hiểu</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q9',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Chưa có nhưng đang cân nhắc</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q9',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Đã có nhưng ít người dùng / chưa hiệu quả</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q9',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">Có Mini App đang hoạt động tốt, users ổn định</div></div></button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">11</span><span>Lượng người dùng Mini App hàng tháng (MAU)?<div class="q-note">Nếu chưa có Mini App, chọn phương án đầu</div></span></div>
+        <div class="q-options" id="opts-q10">
+          <button class="q-opt" onclick="selectOpt('q10',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa có Mini App</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q10',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Dưới 100 users/tháng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q10',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">100 – 1.000 users/tháng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q10',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">1.000 – 5.000 users/tháng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q10',3,this)" data-score="3"><div class="opt-radio"></div><div><div class="opt-text">Trên 5.000 users/tháng</div></div></button>
+        </div>
+      </div>
+
+      <div class="error-toast" id="err-step5">⚠️ Vui lòng trả lời hết các câu hỏi trước khi tiếp tục.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goToStep(4)">← Quay lại</button>
+      <button class="btn btn-primary" onclick="goToStep(6)">Tiếp theo <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg></button>
+    </div>
+  </div>
+
+  <!-- Step 6: Strategy -->
+  <div class="step" id="step-6">
+    <div class="progress-wrap">
+      <div class="progress-steps" id="progress-dots-6"></div>
+      <div class="progress-label"><strong>Nhóm 6/6</strong><span>83%</span></div>
+    </div>
+    <div class="card">
+      <div class="card-badge">🎯 Chiến lược & Đo lường</div>
+      <h2 class="card-title">Cuối cùng — bạn có biết mình đang ở đâu?</h2>
+      <p class="card-sub" style="margin-bottom:24px">Không đo lường = không cải thiện được. Câu hỏi cuối giúp tôi hiểu mục tiêu của bạn.</p>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">12</span><span>Bạn có đang đo lường KPI cho kênh Zalo không?</span></div>
+        <div class="q-options" id="opts-q11">
+          <button class="q-opt" onclick="selectOpt('q11',0,this)" data-score="0"><div class="opt-radio"></div><div><div class="opt-text">Chưa đo gì cả</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q11',1,this)" data-score="1"><div class="opt-radio"></div><div><div class="opt-text">Xem số liệu cơ bản (followers, lượt xem bài)</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q11',2,this)" data-score="2"><div class="opt-radio"></div><div><div class="opt-text">Có KPIs cụ thể và tracking thường xuyên</div></div></button>
+        </div>
+      </div>
+
+      <div class="question-block">
+        <div class="q-label"><span class="q-num">13</span><span>Mục tiêu chính của bạn với kênh Zalo là gì?<div class="q-note">Câu này không tính điểm — để tôi đưa roadmap phù hợp hơn</div></span></div>
+        <div class="q-options" id="opts-q12">
+          <button class="q-opt" onclick="selectOpt('q12','brand',this)"><div class="opt-radio"></div><div><div class="opt-text">Tăng nhận diện thương hiệu & followers</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q12','sales',this)"><div class="opt-radio"></div><div><div class="opt-text">Bán hàng trực tiếp qua Zalo</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q12','retain',this)"><div class="opt-radio"></div><div><div class="opt-text">Chăm sóc & giữ chân khách hàng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q12','loyalty',this)"><div class="opt-radio"></div><div><div class="opt-text">Xây dựng hệ thống loyalty / điểm thưởng</div></div></button>
+          <button class="q-opt" onclick="selectOpt('q12','all',this)"><div class="opt-radio"></div><div><div class="opt-text">Tất cả các mục tiêu trên</div></div></button>
+        </div>
+      </div>
+
+      <div class="error-toast" id="err-step6">⚠️ Vui lòng trả lời hết các câu hỏi trước khi tiếp tục.</div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" onclick="goToStep(5)">← Quay lại</button>
+      <button class="btn btn-primary" id="btn-finish" onclick="showResults()" style="background:#059669">
+        🎯 Xem kết quả của tôi
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ───────── RESULTS ───────── -->
+  <div id="results">
+
+    <!-- Score hero -->
+    <div class="result-hero">
+      <div style="font-size:13px;color:rgba(255,255,255,.6);margin-bottom:6px" id="result-brand-label"></div>
+      <div class="score-gauge-wrap">
+        <svg class="gauge-svg" viewBox="0 0 120 120">
+          <circle class="gauge-track" cx="60" cy="60" r="50"/>
+          <circle class="gauge-fill" cx="60" cy="60" r="50" id="gauge-fill"
+            stroke-dasharray="314" stroke-dashoffset="314"/>
+          <text class="gauge-score" x="60" y="54" text-anchor="middle" dominant-baseline="middle" id="gauge-score-text">0</text>
+          <text class="gauge-max" x="60" y="72" text-anchor="middle">/100 điểm</text>
+        </svg>
+      </div>
+      <div class="result-verdict" id="result-verdict"></div>
+      <div class="result-desc" id="result-desc"></div>
+      <div style="margin-top:16px">
+        <div class="share-badge" onclick="copyScore()">
+          <svg fill="none" viewBox="0 0 24 24" stroke="currentColor" width="13" height="13"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z"/></svg>
+          Sao chép kết quả để chia sẻ
+        </div>
+        <div class="copied-msg" id="copied-msg">✅ Đã sao chép!</div>
+      </div>
+    </div>
+
+    <!-- Breakdown -->
+    <div class="breakdown-card">
+      <div class="breakdown-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        Điểm theo từng hạng mục
+      </div>
+      <div id="group-bars"></div>
+    </div>
+
+    <!-- Recommendations -->
+    <div class="breakdown-card">
+      <div class="breakdown-title">
+        <svg fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        Những điểm cần cải thiện ngay
+      </div>
+      <div id="recommendations"></div>
+    </div>
+
+    <!-- Roadmap -->
+    <div class="roadmap-card" id="roadmap-card">
+      <div class="roadmap-title">
+        🗺 Lộ trình đề xuất cho bạn
+      </div>
+      <div class="roadmap-phases" id="roadmap-phases"></div>
+    </div>
+
+    <!-- CTA -->
+    <div class="cta-card">
+      <div class="cta-eyebrow">Muốn đi sâu hơn?</div>
+      <h3 class="cta-title">Đặt lịch Soi Khám chuyên sâu 1:1<br>với Nguyễn Viết Cường</h3>
+      <p class="cta-sub">Trong 60–90 phút, tôi sẽ review trực tiếp toàn bộ hệ thống Zalo của bạn — OA, ZNS, data, content, kịch bản — và đưa ra kế hoạch hành động cụ thể cho 3 tháng tiếp theo.</p>
+      <div class="cta-price">3.000.000đ</div>
+      <div class="cta-price-note">Một buổi 90 phút · Online hoặc tại văn phòng</div>
+      <div class="cta-btn-row">
+        <a href="https://zalo.me/0826990868" target="_blank" class="cta-btn-primary" style="text-decoration:none">
+          💬 Nhắn Zalo đặt lịch ngay
+        </a>
+        <a href="index.html#contact" class="cta-btn-secondary" style="text-decoration:none">
+          📋 Điền form để được gọi lại
+        </a>
+      </div>
+    </div>
+
+    <div class="audit-footer">
+      <p>Công cụ được xây dựng bởi <a href="index.html">Nguyễn Viết Cường</a> — Chuyên gia tư vấn Zalo &amp; CDP</p>
+      <p style="margin-top:4px">📞 0826.990.868 · vietcuong93hd@gmail.com</p>
+    </div>
+  </div>
+
+</main>
+
+<!-- Zalo Floating -->
+<a href="https://zalo.me/0826990868" target="_blank" style="position:fixed;bottom:24px;right:24px;width:52px;height:52px;background:#0068FF;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,104,255,.4);z-index:100;text-decoration:none;transition:.2s" onmouseover="this.style.transform='scale(1.1)'" onmouseout="this.style.transform='scale(1)'">
+  <svg width="28" height="28" viewBox="0 0 40 40" fill="none"><ellipse cx="20" cy="20" rx="20" ry="20" fill="#fff"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="bold" fill="#0068FF">Z</text></svg>
+</a>
+
+<script>
+// ─── DATA ───────────────────────────────────────────────────
+const answers = {};
+const MAX_SCORES = { q1:5, q1b:3, q2:4, q3:3, q4:3, q5:4, q6:4, q7:4, q8:4, q9:3, q10:3, q11:2 };
+const GROUPS = [
+  { id:'g1', name:'🏛 Nền tảng OA',    qs:['q1','q1b','q2'], max:12 },
+  { id:'g2', name:'✍️ Nội dung',        qs:['q3','q4'],       max:6  },
+  { id:'g3', name:'📨 ZNS & Broadcast', qs:['q5','q6'],       max:8  },
+  { id:'g4', name:'🗄 Data & CRM',       qs:['q7','q8'],       max:8  },
+  { id:'g5', name:'📱 Mini App',         qs:['q9','q10'],      max:6  },
+  { id:'g6', name:'🎯 Chiến lược',       qs:['q11'],           max:2  },
+];
+const STEP_REQUIRED = {
+  1: ['q1','q1b','q2'],
+  2: ['q3','q4'],
+  3: ['q5','q6'],
+  4: ['q7','q8'],
+  5: ['q9','q10'],
+  6: ['q11','q12']
+};
+let currentStep = 0;
+
+// ─── NAVIGATION ─────────────────────────────────────────────
+function goToStep(n) {
+  // Validate current step
+  if (n > currentStep) {
+    if (currentStep === 0) {
+      const name = document.getElementById('info-name').value.trim();
+      const phone = document.getElementById('info-phone').value.trim();
+      const brand = document.getElementById('info-brand').value.trim();
+      let valid = true;
+      if (!name) { showErr('err-name'); valid = false; }
+      else hideErr('err-name');
+      if (!phone) { showErr('err-phone'); valid = false; }
+      else hideErr('err-phone');
+      if (!brand) { showErr('err-brand'); valid = false; }
+      else hideErr('err-brand');
+      if (!valid) return;
+    } else {
+      const required = STEP_REQUIRED[currentStep];
+      const missing = required.filter(q => answers[q] === undefined);
+      if (missing.length > 0) {
+        document.getElementById('err-step'+currentStep).classList.add('show');
+        return;
+      }
+      document.getElementById('err-step'+currentStep).classList.remove('show');
+    }
+  }
+
+  document.getElementById('step-'+currentStep).classList.remove('active');
+  currentStep = n;
+  document.getElementById('step-'+n).classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  updateProgress(n);
+}
+
+function showErr(id){ document.getElementById(id).classList.add('show'); }
+function hideErr(id){ document.getElementById(id).classList.remove('show'); }
+
+function updateProgress(step) {
+  if (step < 1) return;
+  const dots = document.querySelectorAll('[id^="progress-dots"]');
+  // Update progress bar in current step
+  const dotsEl = document.getElementById('progress-dots-'+step) || document.getElementById('progress-dots');
+  if (!dotsEl) return;
+  dotsEl.innerHTML = '';
+  for (let i=1; i<=6; i++) {
+    const d = document.createElement('div');
+    d.className = 'progress-dot' + (i < step ? ' done' : (i === step ? ' active' : ''));
+    dotsEl.appendChild(d);
+  }
+}
+
+// ─── ANSWER SELECTION ────────────────────────────────────────
+function selectOpt(qid, score, el) {
+  const container = el.closest('[id^="opts-"]');
+  container.querySelectorAll('.q-opt').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[qid] = score;
+}
+
+// ─── RESULTS ─────────────────────────────────────────────────
+function showResults() {
+  // Validate step 6
+  const required = STEP_REQUIRED[6];
+  const missing = required.filter(q => answers[q] === undefined);
+  if (missing.length > 0) {
+    document.getElementById('err-step6').classList.add('show');
+    return;
+  }
+
+  // Calculate scores
+  let totalRaw = 0;
+  const groupScores = {};
+  GROUPS.forEach(g => {
+    let gScore = 0;
+    g.qs.forEach(q => { gScore += (answers[q] || 0); });
+    groupScores[g.id] = gScore;
+    totalRaw += gScore;
+  });
+  const MAX_RAW = 42;
+  const pct = Math.round((totalRaw / MAX_RAW) * 100);
+
+  // Hide steps, show results
+  document.getElementById('step-6').classList.remove('active');
+  const resultsEl = document.getElementById('results');
+  resultsEl.style.display = 'block';
+  window.scrollTo({top:0, behavior:'smooth'});
+
+  // Brand label
+  const brand = document.getElementById('info-brand').value.trim();
+  const name = document.getElementById('info-name').value.trim();
+  document.getElementById('result-brand-label').textContent = `Kết quả cho ${brand} — ${name}`;
+
+  // Verdict
+  const { label, cls, desc, color } = getVerdict(pct);
+  document.getElementById('result-verdict').innerHTML = `<span class="${cls}">${label}</span>`;
+  document.getElementById('result-desc').textContent = desc;
+
+  // Animate gauge
+  setTimeout(() => {
+    const circumference = 314;
+    const offset = circumference * (1 - pct/100);
+    const fill = document.getElementById('gauge-fill');
+    fill.style.strokeDashoffset = offset;
+    // Color gauge
+    if (pct >= 80) fill.style.stroke = '#6EE7B7';
+    else if (pct >= 60) fill.style.stroke = '#FCD34D';
+    else if (pct >= 40) fill.style.stroke = '#FB923C';
+    else if (pct >= 20) fill.style.stroke = '#F87171';
+    else fill.style.stroke = '#9CA3AF';
+
+    // Count up score
+    let current = 0;
+    const interval = setInterval(() => {
+      current = Math.min(current + Math.ceil(pct/40), pct);
+      document.getElementById('gauge-score-text').textContent = current;
+      if (current >= pct) clearInterval(interval);
+    }, 35);
+  }, 200);
+
+  // Group bars
+  renderGroupBars(groupScores);
+
+  // Recommendations
+  renderRecommendations(groupScores, pct);
+
+  // Roadmap
+  renderRoadmap(pct);
+
+  // Submit to backend (fire and forget)
+  submitLead(name, brand, pct, groupScores);
+}
+
+function getVerdict(pct) {
+  if (pct >= 80) return { label:'🟢 Zalo của bạn đang chạy tốt!', cls:'verdict-green', desc:'Kênh Zalo của bạn đã được xây dựng bài bản. Việc còn lại là tối ưu và scale thêm.' };
+  if (pct >= 60) return { label:'🟡 Ổn — nhưng chưa khai thác hết tiềm năng', cls:'verdict-yellow', desc:'Bạn đang dùng Zalo đúng hướng, nhưng còn nhiều tính năng và kịch bản chưa được tận dụng.' };
+  if (pct >= 40) return { label:'🟠 Trung bình — đang thất thoát doanh thu', cls:'verdict-orange', desc:'Zalo của bạn đang hoạt động cầm chừng. Có nhiều điểm rò rỉ cần được bịt lại ngay.' };
+  if (pct >= 20) return { label:'🔴 Yếu — cần cải thiện nhiều hạng mục', cls:'verdict-red', desc:'Kênh Zalo chưa được đầu tư đúng mức. Cần restructure từ nền tảng.' };
+  return { label:'⚫ Chưa có nền tảng — bắt đầu từ con số 0', cls:'verdict-black', desc:'Zalo chưa được xây dựng bài bản. Đây là thời điểm tốt để bắt đầu đúng cách.' };
+}
+
+function renderGroupBars(groupScores) {
+  const container = document.getElementById('group-bars');
+  container.innerHTML = '';
+  GROUPS.forEach(g => {
+    const pct = Math.round((groupScores[g.id] / g.max) * 100);
+    const color = pct >= 70 ? '#059669' : pct >= 45 ? '#D97706' : '#DC2626';
+    container.innerHTML += `
+      <div class="group-bar-item">
+        <div class="bar-header">
+          <span class="bar-name">${g.name}</span>
+          <span class="bar-score" style="color:${color}">${pct}%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" style="background:${color}" data-width="${pct}"></div>
+        </div>
+      </div>`;
+  });
+  // Animate bars
+  setTimeout(() => {
+    container.querySelectorAll('.bar-fill').forEach(b => {
+      b.style.width = b.dataset.width + '%';
+    });
+  }, 400);
+}
+
+function renderRecommendations(groupScores, totalPct) {
+  const container = document.getElementById('recommendations');
+  const recs = [];
+
+  const g1pct = (groupScores.g1/12)*100;
+  const g2pct = (groupScores.g2/6)*100;
+  const g3pct = (groupScores.g3/8)*100;
+  const g4pct = (groupScores.g4/8)*100;
+  const g5pct = (groupScores.g5/6)*100;
+  const g6pct = (groupScores.g6/2)*100;
+
+  if (answers.q1 <= 1) recs.push({ icon:'🟡', bg:'#FEF9C3', title:'Hoàn thiện xác minh OA', body:'OA chưa có tích vàng đồng nghĩa bạn chưa được Zalo bảo chứng — làm giảm tin tưởng của khách hàng và hạn chế nhiều tính năng quan trọng.', tag:'critical' });
+  if (answers.q1b <= 1) recs.push({ icon:'💰', bg:'#FEE2E2', title:'Đóng phí xác minh cho Zalo', body:'Đây là bước bắt buộc để có OA tích vàng. Nhiều doanh nghiệp bỏ qua bước này dẫn đến OA mãi không được duyệt.', tag:'critical' });
+  if (answers.q2 <= 1) recs.push({ icon:'👥', bg:'#DBEAFE', title:'Tăng số lượng followers OA', body:'Dưới 2.000 followers, reach của mỗi broadcast rất thấp. Cần chiến dịch tăng follower đồng bộ với các kênh khác (website, fanpage, in-store QR).', tag:'improve' });
+  if (g2pct < 50) recs.push({ icon:'✍️', bg:'#F0FDF4', title:'Xây kế hoạch content cho OA', body:'Content đều đặn giúp followers nhớ đến thương hiệu. Cần lịch đăng bài tối thiểu 2–3 bài/tuần với nội dung mix: sản phẩm, giáo dục, promotion.', tag:'improve' });
+  if (g3pct < 50) recs.push({ icon:'📨', bg:'#FFF7ED', title:'Bắt đầu sử dụng ZNS/Broadcast', body:'Đây là kênh re-engagement chi phí thấp nhất hiện tại. Chỉ cần 1 kịch bản broadcast/tháng cũng có thể kéo lại 5–15% khách hàng ngủ đông.', tag:'critical' });
+  if (answers.q8 <= 1) recs.push({ icon:'🤖', bg:'#F5F3FF', title:'Thiết lập chatbot & auto-reply', body:'Khách nhắn tin mà không được trả lời trong 5 phút = 70% rời đi. Auto-reply cơ bản có thể xử lý 80% tình huống phổ biến.', tag:'improve' });
+  if (g4pct < 50) recs.push({ icon:'🗄', bg:'#ECFDF5', title:'Xây hệ thống thu thập data', body:'Data khách hàng nằm rải rác ở nhiều nơi mà không được tổng hợp = không thể remarketing hiệu quả. Cần 1 điểm tập trung data từ Zalo.', tag:'improve' });
+  if (g5pct < 33) recs.push({ icon:'📱', bg:'#EFF6FF', title:'Xem xét triển khai Zalo Mini App', body:'Mini App là bước tiến hoá tự nhiên từ OA — cho phép khách đặt hàng, check điểm thưởng, xem thực đơn ngay trong Zalo mà không cần tải app.', tag:'optimize' });
+  if (answers.q9 === 2) recs.push({ icon:'🔧', bg:'#FFF7ED', title:'Tối ưu Mini App đang có', body:'Mini App có mà ít người dùng = lãng phí đầu tư. Vấn đề thường là ở traffic (không biết đường vào) hoặc UX (vào rồi không biết làm gì).', tag:'critical' });
+  if (g6pct < 50) recs.push({ icon:'📊', bg:'#F0FDF4', title:'Thiết lập KPIs cho kênh Zalo', body:'Không đo = không biết đang đi đúng không. Tối thiểu cần track: tỷ lệ tăng follower/tháng, open rate ZNS, tỷ lệ chuyển đổi từ Zalo.', tag:'improve' });
+
+  // Sort: critical first, then improve, then optimize
+  const order = { critical:0, improve:1, optimize:2 };
+  recs.sort((a,b) => order[a.tag] - order[b.tag]);
+  const top5 = recs.slice(0, 5);
+
+  container.innerHTML = top5.map(r => `
+    <div class="rec-item">
+      <div class="rec-icon" style="background:${r.bg}">${r.icon}</div>
+      <div>
+        <div class="rec-title">${r.title}</div>
+        <div class="rec-action">${r.body}</div>
+        <span class="rec-tag tag-${r.tag}">${r.tag==='critical'?'⚠️ Ưu tiên cao':r.tag==='improve'?'📈 Cần cải thiện':'✨ Tối ưu thêm'}</span>
+      </div>
+    </div>`).join('');
+}
+
+function renderRoadmap(pct) {
+  const q12 = answers.q12 || 'all';
+  const phases = getRoadmapPhases(pct, q12);
+  document.getElementById('roadmap-phases').innerHTML = phases.map((p,i) => `
+    <div class="phase-item">
+      <div class="phase-dot">${i+1}</div>
+      <div class="phase-content">
+        <div class="phase-label">${p.label}</div>
+        <div class="phase-text">${p.text}</div>
+      </div>
+    </div>`).join('');
+}
+
+function getRoadmapPhases(pct, goal) {
+  if (pct < 20) return [
+    { label:'Tháng 1', text:'Tạo & xác minh OA tích vàng, đóng phí Zalo, thiết lập hồ sơ doanh nghiệp đầy đủ' },
+    { label:'Tháng 2', text:'Tăng followers bằng QR + website + fanpage, bắt đầu đăng bài đều 3 lần/tuần' },
+    { label:'Tháng 3', text:'Setup ZNS đầu tiên, thử broadcast chăm sóc khách cũ, đo kết quả' },
+  ];
+  if (pct < 40) return [
+    { label:'Tháng 1', text:'Hoàn thiện xác minh OA + setup auto-reply cơ bản cho inbox' },
+    { label:'Tháng 2', text:'Xây kế hoạch content 3 tháng + chạy chiến dịch tăng followers' },
+    { label:'Tháng 3', text:'Triển khai ZNS broadcast đầu tiên, thiết lập hệ thống thu thập data khách' },
+  ];
+  if (pct < 60) return [
+    { label:'Tháng 1', text:'Tối ưu content mix (80% giá trị / 20% bán hàng), setup chatbot thông minh hơn' },
+    { label:'Tháng 2', text:'Xây ít nhất 3 kịch bản ZNS tự động: chào mừng, sinh nhật, nhắc mua lại' },
+    { label:'Tháng 3', text:'Triển khai Zalo Mini App hoặc nâng cấp hệ thống data → tích hợp CDP' },
+  ];
+  if (pct < 80) return [
+    { label:'Tháng 1', text:'Nâng cấp ZNS từ broadcast đơn giản → trigger theo hành vi khách hàng' },
+    { label:'Tháng 2', text:'Tối ưu Mini App: UX, traffic, retention — đưa MAU lên mức mục tiêu' },
+    { label:'Tháng 3', text:'Xây hệ thống loyalty / điểm thưởng, đo ROI toàn bộ kênh Zalo' },
+  ];
+  return [
+    { label:'Tháng 1', text:'Review toàn bộ kịch bản automation, loại bỏ điểm ma sát trong funnel Zalo' },
+    { label:'Tháng 2', text:'Scale: tăng ngân sách ZNS broadcast, mở rộng phân khúc khách tiếp cận' },
+    { label:'Tháng 3', text:'Tích hợp Zalo vào hệ thống omnichannel, xây báo cáo ROI tự động' },
+  ];
+}
+
+// ─── SUBMIT LEAD ─────────────────────────────────────────────
+function submitLead(name, brand, score, groupScores) {
+  const industry = document.getElementById('info-industry').value || 'Không xác định';
+  const phone = document.getElementById('info-phone').value.trim();
+  const noteObj = { source:'audit_tool', score, groupScores, industry };
+  fetch('/api/leads', {
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({
+      name, phone,
+      brand,
+      industry,
+      note: `[Audit Tool] Điểm: ${score}/100 | Ngành: ${industry} | G1:${groupScores.g1}/12 G2:${groupScores.g2}/6 G3:${groupScores.g3}/8 G4:${groupScores.g4}/8 G5:${groupScores.g5}/6 G6:${groupScores.g6}/2`
+    })
+  }).catch(()=>{});
+}
+
+// ─── COPY SCORE ───────────────────────────────────────────────
+function copyScore() {
+  const score = document.getElementById('gauge-score-text').textContent;
+  const brand = document.getElementById('info-brand').value.trim();
+  const verdict = document.getElementById('result-verdict').textContent;
+  const txt = `Kênh Zalo của ${brand} đạt ${score}/100 điểm trong bài Soi Khám Zalo. ${verdict}\nKiểm tra kênh Zalo của bạn tại: zalominiapp.vn/audit.html`;
+  navigator.clipboard.writeText(txt).then(() => {
+    document.getElementById('copied-msg').style.display = 'block';
+    setTimeout(()=>{ document.getElementById('copied-msg').style.display='none'; }, 2500);
+  });
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  // Build initial progress dots for steps 1-6
+  for (let i=1; i<=6; i++) {
+    const el = document.getElementById('progress-dots-'+i) || document.createElement('div');
+    if (!document.getElementById('progress-dots-'+i)) continue;
+    el.innerHTML = '';
+    for (let j=1; j<=6; j++) {
+      const d = document.createElement('div');
+      d.className = 'progress-dot' + (j < i ? ' done' : (j === i ? ' active' : ''));
+      el.appendChild(d);
+    }
+  }
+});
+</script>
+
+
+<!-- ── AUDIT EDIT MODE ── -->
+<style>
+.audit-edit-bar{display:none;position:sticky;top:0;z-index:200;background:var(--navy);color:#fff;padding:10px 20px;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;box-shadow:0 4px 16px rgba(13,33,83,.3)}
+.audit-edit-bar.show{display:flex}
+.audit-edit-bar-title{font-size:13px;font-weight:700;color:var(--gold)}
+.audit-edit-actions{display:flex;gap:8px;flex-wrap:wrap}
+.aeb-btn{padding:7px 14px;border-radius:8px;font-family:inherit;font-size:12px;font-weight:700;border:none;cursor:pointer;transition:.2s}
+.aeb-btn-edit{background:var(--gold);color:var(--navy)}
+.aeb-btn-edit:hover{filter:brightness(1.1)}
+.aeb-btn-print{background:rgba(255,255,255,.15);color:#fff;border:1px solid rgba(255,255,255,.3)}
+.aeb-btn-print:hover{background:rgba(255,255,255,.25)}
+.aeb-btn-exit{background:transparent;color:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.15)}
+.aeb-btn-exit:hover{color:#fff}
+/* Edit hints */
+#results.edit-active [data-ae]{outline:2px dashed rgba(232,160,32,0);outline-offset:3px;border-radius:4px;transition:.15s}
+#results.edit-active [data-ae]:hover{outline-color:rgba(232,160,32,.7)!important;cursor:text}
+#results.edit-active [data-ae]:focus{outline-color:var(--gold)!important;outline-style:solid!important;background:rgba(255,255,255,.1)!important}
+/* Print */
+@media print{
+  .site-header,.audit-edit-bar,.cta-card,.audit-footer,.share-badge,.copied-msg,.zalo-float{display:none!important}
+  .result-hero{background:var(--navy)!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .breakdown-card,.roadmap-card{box-shadow:none!important;border:1px solid #ddd!important}
+  body{background:#fff}
+}
+/* Modern card refinements */
+.breakdown-card{border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.05),0 8px 28px rgba(0,0,0,.07)!important;border:none!important}
+.roadmap-card{border-radius:16px}
+.cta-card{border-radius:16px}
+.card{box-shadow:0 2px 8px rgba(0,0,0,.04),0 12px 36px rgba(0,0,0,.06)!important;border-color:rgba(0,0,0,.07)!important}
+.rec-item{border-radius:10px;padding:14px 10px;margin:0 -10px;transition:.15s}
+.rec-item:hover{background:var(--gray-l);border-bottom-color:transparent}
+</style>
+
+<script>
+(function(){
+  const RESULT_SEL=['#result-verdict','#result-desc','#result-brand-label','.rec-title','.rec-action','.phase-text','.phase-label','.bar-name','.cta-title','.cta-sub','.roadmap-title'];
+  let editOn=false;
+
+  function buildEditBar(){
+    if(document.getElementById('audit-edit-bar'))return;
+    const bar=document.createElement('div');
+    bar.className='audit-edit-bar';bar.id='audit-edit-bar';
+    bar.innerHTML=`<span class="audit-edit-bar-title">✏️ Chỉnh sửa kết quả trước khi chia sẻ</span><div class="audit-edit-actions"><button class="aeb-btn aeb-btn-edit" id="aeb-toggle">✏️ Bật chỉnh sửa</button><button class="aeb-btn aeb-btn-print" id="aeb-print">🖨️ In / Lưu PDF</button><button class="aeb-btn aeb-btn-exit" id="aeb-close">✖ Ẩn</button></div>`;
+    document.getElementById('results').prepend(bar);
+    document.getElementById('aeb-toggle').addEventListener('click',toggleEdit);
+    document.getElementById('aeb-print').addEventListener('click',()=>window.print());
+    document.getElementById('aeb-close').addEventListener('click',()=>{bar.classList.remove('show');disableEdit()});
+  }
+
+  function toggleEdit(){
+    editOn=!editOn;
+    const btn=document.getElementById('aeb-toggle');
+    if(editOn){
+      document.getElementById('results').classList.add('edit-active');
+      document.querySelectorAll(RESULT_SEL.join(',')).forEach(el=>{el.setAttribute('data-ae','1');el.contentEditable='true'});
+      btn.textContent='✅ Đang chỉnh sửa';btn.style.background='#059669';btn.style.color='#fff';
+    } else { disableEdit(); btn.textContent='✏️ Bật chỉnh sửa';btn.style.background='';btn.style.color=''; }
+  }
+
+  function disableEdit(){
+    editOn=false;
+    document.getElementById('results').classList.remove('edit-active');
+    document.querySelectorAll('[data-ae]').forEach(el=>{el.contentEditable='false'});
+  }
+
+  // Hook showResults to append edit bar after render
+  const _orig=window.showResults;
+  window.showResults=function(){
+    _orig();
+    setTimeout(()=>{buildEditBar();document.getElementById('audit-edit-bar').classList.add('show')},900);
+  };
+})();
+</script>
+</body>
+</html>
