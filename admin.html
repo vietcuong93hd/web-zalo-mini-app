@@ -344,12 +344,22 @@ async function loadPage(page) {
 async function api(path, method='GET', body=null) {
   const opts = {method, headers:{'Content-Type':'application/json'}};
   if (body) opts.body = JSON.stringify(body);
-  const r = await fetch(API + path, opts);
-  if (r.status === 401) {
-    window.location.href = '/admin/login';
+  try {
+    const r = await fetch(API + path, opts);
+    if (r.status === 401) {
+      window.location.href = '/admin/login';
+      return null;
+    }
+    if (!r.ok) {
+      console.error('API error', r.status, path);
+      return null;
+    }
+    return r.json();
+  } catch(e) {
+    console.error('Fetch error', path, e);
+    document.getElementById('content').innerHTML = `<div style="text-align:center;padding:60px;color:var(--red)">Lỗi kết nối server. <a href="/admin/login">Đăng nhập lại</a></div>`;
     return null;
   }
-  return r.json();
 }
 
 // ── DASHBOARD ──
@@ -358,6 +368,7 @@ async function renderDashboard() {
     api('/api/dashboard/stats'),
     api('/api/traffic?days=14')
   ]);
+  if (!stats) return; // redirecting to login or error already shown
   dashboardStats = stats;
 
   document.getElementById('content').innerHTML = `
@@ -443,6 +454,7 @@ async function renderDashboard() {
 // ── POSTS ──
 async function renderPosts() {
   const posts = await api('/api/posts');
+  if (!posts) return;
   const seoColor = s => s>=70?'var(--green)':s>=40?'var(--orange)':'var(--red)';
 
   document.getElementById('content').innerHTML = `
@@ -530,6 +542,7 @@ async function analyzePost(id) {
 // ── KEYWORDS ──
 async function renderKeywords() {
   const kws = await api('/api/keywords');
+  if (!kws) return;
   const posClass = p => p<=3?'pos-good':p<=10?'pos-ok':'pos-bad';
 
   document.getElementById('content').innerHTML = `
@@ -622,6 +635,7 @@ async function deleteKeyword(id) {
 // ── LEADS ──
 async function renderLeads() {
   const leads = await api('/api/leads');
+  if (!leads) return;
   const statusBadge = s => `<span class="badge badge-${s}">${{new:'🆕 Mới',contacted:'📞 Đã liên hệ',converted:'✅ Chốt được',lost:'❌ Mất'}[s]||s}</span>`;
 
   document.getElementById('content').innerHTML = `
@@ -688,6 +702,7 @@ function exportLeads() {
 // ── TRAFFIC ──
 async function renderTraffic() {
   const traffic = await api('/api/traffic?days=30');
+  if (!traffic) return;
   const total = traffic.reduce((a,b)=>a+b.sessions,0);
   const totalPV = traffic.reduce((a,b)=>a+b.pageviews,0);
   const avgBounce = traffic.length ? (traffic.reduce((a,b)=>a+b.bounce_rate,0)/traffic.length).toFixed(1) : 0;
