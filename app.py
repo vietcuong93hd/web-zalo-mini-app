@@ -539,14 +539,15 @@ def delete_image(filename):
     return jsonify({'ok': True})
 
 
+@require_admin
 @app.route('/api/posts/<int:post_id>/image', methods=['PUT'])
 def update_post_image(post_id):
     """Gán image_url cho bài viết sau khi upload"""
     d = request.json or {}
     image_url = d.get('image_url', '')
     conn = get_db()
-    conn.execute("UPDATE posts SET image_url=?, updated_at=datetime('now','localtime') WHERE id=?",
-                 (image_url, post_id))
+    conn.execute("UPDATE posts SET image_url=?, updated_at=? WHERE id=?",
+                 (image_url, datetime.now().isoformat(), post_id))
     conn.commit()
     conn.close()
     return jsonify({'ok': True, 'image_url': image_url})
@@ -640,6 +641,7 @@ def update_post(post_id):
         existing = conn.execute("SELECT published_at FROM posts WHERE id=?", (post_id,)).fetchone()
         conn.close()
         published_at = existing['published_at'] if existing and existing['published_at'] else datetime.now().isoformat()
+    updated_at = datetime.now().isoformat()
     conn = get_db()
     conn.execute("""UPDATE posts SET
         title=?, content=?, excerpt=?, industry=?, tags=?, status=?,
@@ -647,7 +649,7 @@ def update_post(post_id):
         focus_keyword=?, seo_title=?, seo_description=?,
         seo_score=?, word_count=?, published_at=?,
         image_url=COALESCE(?, image_url),
-        updated_at=datetime('now','localtime')
+        updated_at=?
         WHERE id=?""",
         (d.get('title'), content, d.get('excerpt'), d.get('industry'),
          d.get('tags'), d.get('status'),
@@ -655,7 +657,7 @@ def update_post(post_id):
          d.get('focus_keyword'),
          d.get('seo_title'), d.get('seo_description'),
          seo_score, word_count, published_at,
-         d.get('image_url'), post_id))
+         d.get('image_url'), updated_at, post_id))
     conn.commit()
     conn.close()
     return jsonify({'ok': True, 'seo_score': seo_score})
@@ -710,7 +712,6 @@ def get_leads():
     conn.close()
     return jsonify(leads)
 
-@require_admin
 @app.route('/api/leads', methods=['POST'])
 def create_lead():
     d = request.json
@@ -750,6 +751,7 @@ def get_keywords():
     conn.close()
     return jsonify([dict(k) for k in kws])
 
+@require_admin
 @app.route('/api/keywords', methods=['POST'])
 def add_keyword():
     d = request.json

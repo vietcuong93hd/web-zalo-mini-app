@@ -931,10 +931,11 @@ async function savePost() {
   let result;
   if (editingPostId) {
     result = await api(`/api/posts/${editingPostId}`,'PUT',data);
+    if (!result) { toast('❌ Lỗi lưu bài viết — thử lại'); return; }
     toast(`✅ Đã cập nhật bài viết (SEO: ${result.seo_score})`);
   } else {
     result = await api('/api/posts','POST',data);
-    if (result.error) { toast('❌ ' + result.error); return; }
+    if (!result || result.error) { toast('❌ ' + (result?.error || 'Lỗi tạo bài viết')); return; }
     toast(`✅ Đã tạo bài viết (SEO: ${result.seo_score})`);
   }
   closeModal();
