@@ -466,6 +466,14 @@ def admin_dashboard():
 def serve_upload(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
 
+@app.route('/blog')
+def blog_listing():
+    return send_from_directory('.', 'blog.html')
+
+@app.route('/blog/<slug>')
+def blog_post(slug):
+    return send_from_directory('.', 'blog-post.html')
+
 @app.route('/case-study/<slug>')
 def case_study_page(slug):
     return send_from_directory('.', 'casestudy.html')

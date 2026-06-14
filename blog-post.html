@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">Bài viết — ZaloMiniApp.com</title>
+<meta name="description" id="page-desc" content="">
+<link rel="canonical" id="page-canonical" href="https://www.zalominiapp.com/blog">
+<!-- OG tags populated by JS -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="ZaloMiniApp.com">
+<meta property="og:image" content="https://www.zalominiapp.com/og-image.png">
+<!-- Google Analytics GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-10513P8FER"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-10513P8FER');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1F2937;background:#fff;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+:root{
+  --navy:#0D2153;--navy-d:#081640;
+  --gold:#E8A020;--gold-light:#FEF3C7;
+  --blue:#1A56DB;--blue-light:#EFF6FF;
+  --text:#1F2937;--text-m:#4B5563;--text-s:#9CA3AF;
+  --border:#E5E7EB;--bg:#F9FAFB;
+}
+/* TOPBAR */
+.topbar{background:var(--navy);color:#fff;font-size:13px;padding:7px 0}
+.topbar .inner{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar a{color:rgba(255,255,255,.85)}.topbar a:hover{color:#fff}
+.topbar-left{display:flex;align-items:center;gap:20px}
+.topbar-right a{background:rgba(255,255,255,.12);padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-gold{background:var(--gold);color:#fff;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700}
+/* NAVBAR */
+.navbar{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.navbar .inner{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;align-items:center;height:68px;gap:24px}
+.nav-logo{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.nav-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800}
+.nav-name{font-size:15px;font-weight:800;color:var(--navy);line-height:1.2}
+.nav-title{font-size:11px;color:var(--text-s);font-weight:500}
+.nav-menu{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-link{padding:7px 13px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-m);transition:.2s}
+.nav-link:hover{color:var(--navy);background:var(--bg)}
+.nav-cta{margin-left:10px;background:var(--navy);color:#fff;padding:9px 20px;border-radius:8px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:inherit}
+.nav-cta:hover{background:var(--navy-d)}
+/* LAYOUT */
+.post-wrap{max-width:1160px;margin:0 auto;padding:48px 24px;display:grid;grid-template-columns:1fr 300px;gap:48px;align-items:start}
+/* BREADCRUMB */
+.breadcrumb{font-size:13px;color:var(--text-s);margin-bottom:20px;display:flex;align-items:center;gap:6px}
+.breadcrumb a{color:var(--blue)}.breadcrumb a:hover{text-decoration:underline}
+/* ARTICLE */
+article.post{min-width:0}
+.post-header{margin-bottom:32px}
+.post-tags{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.post-tag{font-size:12px;font-weight:700;padding:4px 12px;border-radius:20px;background:var(--blue-light);color:var(--blue)}
+.post-tag.gold{background:var(--gold-light);color:#92400E}
+.post-title{font-size:clamp(22px,3vw,36px);font-weight:800;color:var(--navy);line-height:1.25;margin-bottom:16px}
+.post-meta{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.post-author{display:flex;align-items:center;gap:10px}
+.post-author-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.post-author-info strong{font-size:14px;font-weight:700;color:var(--navy);display:block}
+.post-author-info span{font-size:12px;color:var(--text-s)}
+.post-stat{font-size:13px;color:var(--text-s);display:flex;align-items:center;gap:4px}
+/* CONTENT */
+.post-content{font-size:16px;line-height:1.85;color:var(--text)}
+.post-content h2{font-size:22px;font-weight:800;color:var(--navy);margin:36px 0 14px;padding-bottom:8px;border-bottom:2px solid var(--border)}
+.post-content h3{font-size:18px;font-weight:700;color:var(--navy);margin:28px 0 10px}
+.post-content p{margin-bottom:16px}
+.post-content ul,.post-content ol{margin:0 0 16px 24px}
+.post-content li{margin-bottom:6px}
+.post-content strong{color:var(--navy);font-weight:700}
+.post-content table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px;border-radius:8px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.post-content th{background:var(--navy);color:#fff;padding:11px 14px;font-weight:700;text-align:left}
+.post-content td{padding:10px 14px;border-bottom:1px solid var(--border)}
+.post-content tr:nth-child(even) td{background:var(--bg)}
+.post-content blockquote{border-left:4px solid var(--blue);background:var(--blue-light);padding:16px 20px;border-radius:0 8px 8px 0;margin:20px 0;font-style:italic;color:var(--text-m)}
+.post-content img{border-radius:10px;margin:20px 0;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.post-content figure{margin:20px 0}
+.post-content figure img{width:100%}
+.post-content figcaption{font-size:13px;color:var(--text-s);text-align:center;margin-top:8px}
+.post-content a{color:var(--blue)}.post-content a:hover{text-decoration:underline}
+/* SHARE */
+.post-share{margin-top:40px;padding-top:24px;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.post-share span{font-size:14px;font-weight:700;color:var(--text-m)}
+.share-btn{padding:7px 18px;border-radius:8px;font-size:13px;font-weight:600;border:1.5px solid var(--border);cursor:pointer;font-family:inherit;background:#fff;transition:.2s}
+.share-btn:hover{background:var(--bg)}
+.share-btn.zalo{border-color:#0068FF;color:#0068FF}
+.share-btn.fb{border-color:#1877F2;color:#1877F2}
+/* AUTHOR BOX */
+.author-box{background:var(--bg);border:1px solid var(--border);border-radius:16px;padding:24px;margin-top:40px;display:flex;gap:18px;align-items:flex-start}
+.author-box-avatar{width:64px;height:64px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;font-weight:800;flex-shrink:0}
+.author-box-name{font-size:16px;font-weight:800;color:var(--navy);margin-bottom:4px}
+.author-box-title{font-size:12px;color:var(--blue);font-weight:700;margin-bottom:8px}
+.author-box-bio{font-size:13.5px;color:var(--text-m);line-height:1.6}
+/* SIDEBAR */
+.sidebar{position:sticky;top:88px}
+.sidebar-card{background:var(--bg);border:1px solid var(--border);border-radius:14px;padding:22px;margin-bottom:20px}
+.sidebar-card h3{font-size:14px;font-weight:800;color:var(--navy);margin-bottom:14px;text-transform:uppercase;letter-spacing:.5px}
+.sidebar-cta{background:linear-gradient(135deg,var(--navy),#1a3a7c);border-radius:14px;padding:24px;margin-bottom:20px;text-align:center;color:#fff}
+.sidebar-cta h3{font-size:16px;font-weight:800;margin-bottom:8px;color:#fff;text-transform:none;letter-spacing:0}
+.sidebar-cta p{font-size:13px;color:rgba(255,255,255,.75);margin-bottom:16px}
+.btn-gold{background:var(--gold);color:#fff;padding:10px 20px;border-radius:8px;font-size:14px;font-weight:700;border:none;cursor:pointer;font-family:inherit;width:100%;transition:.2s}
+.btn-gold:hover{background:#d4901a}
+.related-list{display:flex;flex-direction:column;gap:12px}
+.related-item{display:flex;gap:10px;align-items:flex-start}
+.related-icon{font-size:20px;flex-shrink:0;margin-top:2px}
+.related-item a{font-size:13.5px;font-weight:600;color:var(--navy);line-height:1.4}
+.related-item a:hover{color:var(--blue)}
+.related-item .ri-date{font-size:11.5px;color:var(--text-s);margin-top:3px}
+/* LOADING/404 */
+.post-loading{text-align:center;padding:80px 24px;color:var(--text-s);font-size:16px}
+/* FOOTER */
+footer{background:var(--navy);color:rgba(255,255,255,.6);font-size:13px;padding:24px 0;text-align:center}
+footer a{color:rgba(255,255,255,.8)}
+@media(max-width:900px){
+  .post-wrap{grid-template-columns:1fr}
+  .sidebar{position:static}
+}
+@media(max-width:640px){
+  .nav-menu{display:none}
+  .topbar-left span:last-child{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="inner">
+    <div class="topbar-left">
+      <span>📞 <a href="tel:+840826990868">0826.990.868</a></span>
+      <span>✉️ <a href="mailto:cuongnv@cnv.vn">cuongnv@cnv.vn</a></span>
+    </div>
+    <div class="topbar-right">
+      <span class="badge-gold">⭐ Đối tác Kim Cương Zalo</span>
+      <a href="/blog">Blog</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="inner">
+    <a href="/" class="nav-logo">
+      <div class="nav-avatar">C</div>
+      <div>
+        <div class="nav-name">Nguyễn Viết Cường</div>
+        <div class="nav-title">Chuyên gia Zalo Marketing</div>
+      </div>
+    </a>
+    <div class="nav-menu">
+      <a href="/" class="nav-link">Trang chủ</a>
+      <a href="/blog" class="nav-link">Blog</a>
+      <a href="/audit.html" class="nav-link">Zalo Audit</a>
+    </div>
+    <button class="nav-cta" onclick="openConsult()">Đặt lịch tư vấn</button>
+  </div>
+</nav>
+
+<!-- CONTENT -->
+<div id="post-loading" class="post-loading">Đang tải bài viết...</div>
+
+<div id="post-body" style="display:none">
+  <div class="post-wrap">
+    <article class="post">
+      <div class="breadcrumb">
+        <a href="/">Trang chủ</a> › <a href="/blog">Blog</a> › <span id="bc-title">...</span>
+      </div>
+      <header class="post-header">
+        <div class="post-tags">
+          <span class="post-tag" id="post-industry"></span>
+          <span class="post-tag gold" id="post-kw"></span>
+        </div>
+        <h1 class="post-title" id="post-title"></h1>
+        <div class="post-meta">
+          <div class="post-author">
+            <div class="post-author-avatar">C</div>
+            <div class="post-author-info">
+              <strong>Nguyễn Viết Cường</strong>
+              <span>Giám đốc KD Miền Bắc · CNV CDP</span>
+            </div>
+          </div>
+          <span class="post-stat">📅 <span id="post-date"></span></span>
+          <span class="post-stat">⏱ <span id="post-read"></span></span>
+          <span class="post-stat">👁 <span id="post-views"></span> lượt xem</span>
+        </div>
+      </header>
+      <div class="post-content" id="post-content"></div>
+      <div class="post-share">
+        <span>Chia sẻ:</span>
+        <button class="share-btn zalo" onclick="shareZalo()">💙 Zalo</button>
+        <button class="share-btn fb" onclick="shareFb()">📘 Facebook</button>
+        <button class="share-btn" onclick="copyLink()">🔗 Copy link</button>
+      </div>
+      <div class="author-box">
+        <div class="author-box-avatar">C</div>
+        <div>
+          <div class="author-box-name">Nguyễn Viết Cường</div>
+          <div class="author-box-title">Giám đốc Kinh doanh Miền Bắc · CNV CDP</div>
+          <div class="author-box-bio">11 năm tư vấn triển khai giải pháp Chăm sóc khách hàng và Marketing cho 3.000+ doanh nghiệp Việt Nam. Đối tác Kim Cương DUY NHẤT của Zalo về Zalo OA và Zalo Mini App.</div>
+        </div>
+      </div>
+    </article>
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-cta">
+        <h3>Tư vấn miễn phí 1:1</h3>
+        <p>30 phút phân tích bài toán thực tế của doanh nghiệp bạn</p>
+        <button class="btn-gold" onclick="openConsult()">Đặt lịch ngay →</button>
+      </div>
+      <div class="sidebar-card">
+        <h3>Bài viết liên quan</h3>
+        <div class="related-list" id="related-list">
+          <div style="color:#9CA3AF;font-size:13px">Đang tải...</div>
+        </div>
+      </div>
+      <div class="sidebar-card">
+        <h3>Dịch vụ nổi bật</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <a href="/" style="font-size:13.5px;color:#1F2937;display:flex;gap:8px;align-items:center"><span>📱</span> Zalo Mini App</a>
+          <a href="/" style="font-size:13.5px;color:#1F2937;display:flex;gap:8px;align-items:center"><span>📢</span> Zalo OA & Broadcast</a>
+          <a href="/" style="font-size:13.5px;color:#1F2937;display:flex;gap:8px;align-items:center"><span>🔔</span> ZNS Automation</a>
+          <a href="/" style="font-size:13.5px;color:#1F2937;display:flex;gap:8px;align-items:center"><span>📊</span> CDP Marketing</a>
+          <a href="/audit.html" style="font-size:13.5px;color:#1A56DB;font-weight:700;display:flex;gap:8px;align-items:center"><span>🎯</span> Audit Zalo miễn phí</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<footer>
+  <div style="max-width:1160px;margin:0 auto;padding:0 24px">
+    <p>© 2025 Nguyễn Viết Cường · CNV CDP · <a href="/blog">Blog</a> · <a href="/">Trang chủ</a></p>
+  </div>
+</footer>
+
+<!-- CONSULT MODAL (inline nhẹ) -->
+<div id="modal-consult" onclick="if(event.target===this)closeConsult()" style="display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.55);align-items:center;justify-content:center;padding:16px">
+  <div style="background:#fff;border-radius:20px;width:100%;max-width:460px;padding:32px;position:relative">
+    <button onclick="closeConsult()" style="position:absolute;top:14px;right:18px;background:none;border:none;font-size:22px;cursor:pointer;color:#94a3b8">×</button>
+    <h3 style="font-size:19px;font-weight:800;color:#0D2153;margin-bottom:6px">Đặt lịch tư vấn miễn phí</h3>
+    <p style="font-size:13px;color:#64748b;margin-bottom:20px">Tư vấn 1:1 về Zalo OA, Mini App phù hợp với ngành của bạn</p>
+    <div id="consult-form-inner">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px">
+        <div><label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;text-transform:uppercase">Họ tên *</label>
+        <input type="text" id="c-name" placeholder="Nguyễn Văn A" style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;outline:none;font-family:inherit"></div>
+        <div><label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;text-transform:uppercase">Điện thoại *</label>
+        <input type="tel" id="c-phone" placeholder="0901234567" style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;outline:none;font-family:inherit"></div>
+      </div>
+      <div style="margin-bottom:12px"><label style="display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px;text-transform:uppercase">Ngành kinh doanh</label>
+      <select id="c-industry" style="width:100%;padding:10px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;outline:none;font-family:inherit">
+        <option value="">-- Chọn ngành --</option>
+        <option>F&B</option><option>Bán lẻ / Retail</option><option>Beauty & Spa</option>
+        <option>Fitness / Gym</option><option>Bất động sản</option><option>Y tế / Nha khoa</option><option>Khác</option>
+      </select></div>
+      <button onclick="submitConsult()" style="width:100%;padding:13px;background:linear-gradient(135deg,#0D2153,#1a3a6e);color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit">Gửi yêu cầu →</button>
+    </div>
+    <div id="consult-success-inner" style="display:none;text-align:center;padding:20px 0">
+      <div style="font-size:48px;margin-bottom:12px">✅</div>
+      <h4 style="font-size:18px;font-weight:800;color:#0D2153;margin-bottom:8px">Đã nhận thông tin!</h4>
+      <p style="color:#64748b;font-size:14px">Tôi sẽ liên hệ lại trong vòng <strong>2 giờ làm việc</strong>.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+// Lấy slug từ URL
+const slug = location.pathname.replace('/blog/','').replace(/\/$/,'');
+
+function formatDate(str){
+  if(!str) return '';
+  try { return new Date(str).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}); }
+  catch(e){ return ''; }
+}
+
+async function loadPost(){
+  try {
+    const r = await fetch(`/api/posts/slug/${slug}`);
+    if(!r.ok){ document.getElementById('post-loading').innerHTML='<h2>Bài viết không tồn tại</h2><p><a href="/blog">← Về danh sách</a></p>'; return; }
+    const p = await r.json();
+
+    // SEO
+    document.getElementById('page-title').textContent = (p.seo_title || p.title) + ' — ZaloMiniApp.com';
+    document.getElementById('page-desc').setAttribute('content', p.seo_description || p.excerpt || '');
+    document.getElementById('page-canonical').setAttribute('href', `https://www.zalominiapp.com/blog/${p.slug}`);
+
+    // Schema Article
+    const schema = {
+      "@context":"https://schema.org","@type":"Article",
+      "headline": p.title,
+      "description": p.seo_description || p.excerpt || '',
+      "author":{"@type":"Person","name":"Nguyễn Viết Cường","url":"https://www.zalominiapp.com"},
+      "publisher":{"@type":"Organization","name":"ZaloMiniApp.com","url":"https://www.zalominiapp.com"},
+      "datePublished": p.published_at || p.created_at,
+      "dateModified": p.updated_at || p.created_at,
+      "mainEntityOfPage": `https://www.zalominiapp.com/blog/${p.slug}`
+    };
+    const s = document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(schema);
+    document.head.appendChild(s);
+
+    // Render
+    document.getElementById('bc-title').textContent = p.title;
+    document.getElementById('post-industry').textContent = p.industry || 'Zalo';
+    document.getElementById('post-kw').textContent = p.focus_keyword || '';
+    if (!p.focus_keyword) document.getElementById('post-kw').style.display='none';
+    document.getElementById('post-title').textContent = p.title;
+    document.getElementById('post-date').textContent = formatDate(p.published_at || p.created_at);
+    document.getElementById('post-read').textContent = Math.max(1,Math.round((p.word_count||500)/200)) + ' phút';
+    document.getElementById('post-views').textContent = (p.views||0).toLocaleString('vi-VN');
+    document.getElementById('post-content').innerHTML = p.content || '';
+
+    document.getElementById('post-loading').style.display='none';
+    document.getElementById('post-body').style.display='block';
+
+    loadRelated(p.industry, p.id);
+  } catch(e) {
+    document.getElementById('post-loading').textContent = 'Không thể tải bài viết.';
+  }
+}
+
+async function loadRelated(industry, currentId){
+  try {
+    const r = await fetch(`/api/posts?status=published&limit=10`);
+    const posts = await r.json();
+    const related = (Array.isArray(posts) ? posts : posts.posts || [])
+      .filter(p => p.id !== currentId)
+      .slice(0, 5);
+    document.getElementById('related-list').innerHTML = related.length
+      ? related.map(p=>`<div class="related-item"><span class="related-icon">📝</span><div>
+          <a href="/blog/${p.slug}">${p.title}</a>
+          <div class="ri-date">${formatDate(p.published_at||p.created_at)}</div>
+        </div></div>`).join('')
+      : '<div style="color:#9CA3AF;font-size:13px">Chưa có bài liên quan.</div>';
+  } catch(e){}
+}
+
+// Share
+function shareZalo(){ window.open(`https://zalo.me/share?url=${encodeURIComponent(location.href)}`,'_blank'); }
+function shareFb(){ window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}`,'_blank'); }
+function copyLink(){ navigator.clipboard.writeText(location.href).then(()=>alert('Đã copy link!')); }
+
+// Consult modal
+function openConsult(){ document.getElementById('modal-consult').style.display='flex'; document.body.style.overflow='hidden'; }
+function closeConsult(){ document.getElementById('modal-consult').style.display='none'; document.body.style.overflow=''; }
+async function submitConsult(){
+  const name = document.getElementById('c-name').value.trim();
+  const phone = document.getElementById('c-phone').value.trim();
+  if(!name||!phone){ alert('Vui lòng điền họ tên và số điện thoại'); return; }
+  await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({name,phone,industry:document.getElementById('c-industry').value,source:'blog-post',notes:'Từ bài: '+document.title})});
+  document.getElementById('consult-form-inner').style.display='none';
+  document.getElementById('consult-success-inner').style.display='block';
+}
+
+loadPost();
+</script>
+</body>
+</html>

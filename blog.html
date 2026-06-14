@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blog Zalo Marketing — Kiến thức thực chiến từ chuyên gia</title>
+<meta name="description" content="Bài viết chuyên sâu về Zalo Mini App, Zalo OA, ZNS, CDP Marketing Automation — từ chuyên gia 11 năm thực chiến Nguyễn Viết Cường.">
+<link rel="canonical" href="https://www.zalominiapp.com/blog">
+<!-- Google Analytics GA4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-10513P8FER"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-10513P8FER');
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:#1F2937;background:#fff;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+img{max-width:100%;display:block}
+:root{
+  --navy:#0D2153;--navy-d:#081640;
+  --gold:#E8A020;--gold-light:#FEF3C7;
+  --blue:#1A56DB;--blue-light:#EFF6FF;
+  --text:#1F2937;--text-m:#4B5563;--text-s:#9CA3AF;
+  --border:#E5E7EB;--bg:#F9FAFB;
+  --radius:12px;
+}
+/* TOPBAR */
+.topbar{background:var(--navy);color:#fff;font-size:13px;padding:7px 0}
+.topbar .inner{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topbar a{color:rgba(255,255,255,.85);transition:.2s}.topbar a:hover{color:#fff}
+.topbar-left{display:flex;align-items:center;gap:20px}
+.topbar-right a{background:rgba(255,255,255,.12);padding:3px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.badge-gold{background:var(--gold);color:#fff;padding:3px 12px;border-radius:20px;font-size:12px;font-weight:700}
+/* NAVBAR */
+.navbar{background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:1000;box-shadow:0 1px 8px rgba(0,0,0,.06)}
+.navbar .inner{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;align-items:center;height:68px;gap:24px}
+.nav-logo{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.nav-avatar{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:15px;font-weight:800;flex-shrink:0}
+.nav-name{font-size:15px;font-weight:800;color:var(--navy);line-height:1.2}
+.nav-title{font-size:11px;color:var(--text-s);font-weight:500}
+.nav-menu{display:flex;align-items:center;gap:4px;margin-left:auto}
+.nav-link{padding:7px 13px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-m);transition:.2s;cursor:pointer}
+.nav-link:hover,.nav-link.active{color:var(--navy);background:var(--bg)}
+.nav-cta{margin-left:10px;background:var(--navy);color:#fff;padding:9px 20px;border-radius:8px;font-size:14px;font-weight:700;transition:.2s;border:none;cursor:pointer;font-family:inherit}
+.nav-cta:hover{background:var(--navy-d)}
+/* HERO BLOG */
+.blog-hero{background:linear-gradient(135deg,var(--navy) 0%,#1a3a7c 55%,#1A56DB 100%);padding:56px 0 48px;text-align:center}
+.blog-hero .inner{max-width:720px;margin:0 auto;padding:0 24px}
+.blog-hero-badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:rgba(255,255,255,.9);font-size:12px;font-weight:600;padding:5px 14px;border-radius:20px;margin-bottom:16px}
+.blog-hero h1{font-size:clamp(24px,3vw,38px);font-weight:800;color:#fff;margin-bottom:12px}
+.blog-hero p{font-size:16px;color:rgba(255,255,255,.75);max-width:560px;margin:0 auto}
+/* FILTER */
+.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:0}
+.filter-bar .inner{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;padding-top:12px;padding-bottom:12px}
+.filter-btn{padding:7px 18px;border-radius:20px;font-size:13.5px;font-weight:600;border:1.5px solid var(--border);background:#fff;color:var(--text-m);cursor:pointer;white-space:nowrap;transition:.2s;font-family:inherit}
+.filter-btn:hover,.filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+/* GRID */
+.blog-section{padding:60px 0}
+.container{max-width:1160px;margin:0 auto;padding:0 24px}
+.blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px}
+/* CARD */
+.post-card{background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;transition:box-shadow .2s,transform .2s;display:flex;flex-direction:column}
+.post-card:hover{box-shadow:0 8px 32px rgba(0,0,0,.1);transform:translateY(-3px)}
+.post-card-img{height:200px;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;font-size:48px;overflow:hidden}
+.post-card-img img{width:100%;height:100%;object-fit:cover}
+.post-card-body{padding:24px;flex:1;display:flex;flex-direction:column}
+.post-meta{display:flex;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.post-tag{font-size:11.5px;font-weight:700;padding:3px 10px;border-radius:20px;background:var(--blue-light);color:var(--blue)}
+.post-tag.fnb{background:#FEF3C7;color:#92400E}
+.post-tag.zalo{background:var(--blue-light);color:var(--blue)}
+.post-date{font-size:12px;color:var(--text-s)}
+.post-read{font-size:12px;color:var(--text-s);margin-left:auto}
+.post-card h2{font-size:17px;font-weight:800;color:var(--navy);margin-bottom:10px;line-height:1.35}
+.post-card h2 a:hover{color:var(--blue)}
+.post-excerpt{font-size:13.5px;color:var(--text-m);line-height:1.65;margin-bottom:16px;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.post-footer{display:flex;align-items:center;justify-content:space-between;padding-top:16px;border-top:1px solid var(--border)}
+.post-author{display:flex;align-items:center;gap:8px}
+.post-author-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--navy),var(--blue));display:flex;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800}
+.post-author-name{font-size:12px;font-weight:600;color:var(--text-m)}
+.post-cta{font-size:13px;font-weight:700;color:var(--blue)}
+/* EMPTY */
+.blog-empty{text-align:center;padding:80px 24px;color:var(--text-s)}
+.blog-empty .icon{font-size:48px;margin-bottom:16px}
+/* LOADING */
+.blog-loading{text-align:center;padding:60px;color:var(--text-s)}
+/* CTA BOTTOM */
+.cta-bottom{background:linear-gradient(135deg,var(--navy),#1a3a7c);padding:60px 0;text-align:center;color:#fff;margin-top:60px}
+.cta-bottom h2{font-size:clamp(20px,2.5vw,30px);font-weight:800;margin-bottom:12px}
+.cta-bottom p{font-size:15px;color:rgba(255,255,255,.75);margin-bottom:28px}
+.btn-gold{background:var(--gold);color:#fff;padding:13px 28px;border-radius:10px;font-size:15px;font-weight:700;border:none;cursor:pointer;font-family:inherit;transition:.2s}
+.btn-gold:hover{background:#d4901a;transform:translateY(-1px)}
+/* FOOTER */
+footer{background:var(--navy);color:rgba(255,255,255,.6);font-size:13px;padding:24px 0;text-align:center}
+footer a{color:rgba(255,255,255,.8)}
+@media(max-width:640px){
+  .blog-grid{grid-template-columns:1fr}
+  .nav-menu{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="inner">
+    <div class="topbar-left">
+      <span>📞 <a href="tel:+840826990868">0826.990.868</a></span>
+      <span>✉️ <a href="mailto:cuongnv@cnv.vn">cuongnv@cnv.vn</a></span>
+    </div>
+    <div class="topbar-right">
+      <span class="badge-gold">⭐ Đối tác Kim Cương Zalo</span>
+      <a href="/">Trang chủ</a>
+    </div>
+  </div>
+</div>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+  <div class="inner">
+    <a href="/" class="nav-logo">
+      <div class="nav-avatar">C</div>
+      <div>
+        <div class="nav-name">Nguyễn Viết Cường</div>
+        <div class="nav-title">Chuyên gia Zalo Marketing</div>
+      </div>
+    </a>
+    <div class="nav-menu">
+      <a href="/" class="nav-link">Trang chủ</a>
+      <a href="/blog" class="nav-link active">Blog</a>
+      <a href="/audit.html" class="nav-link">Zalo Audit</a>
+    </div>
+    <button class="nav-cta" onclick="document.getElementById('modal-consult')?.classList.add('open')">Đặt lịch tư vấn</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<div class="blog-hero">
+  <div class="inner">
+    <div class="blog-hero-badge">✍️ Kiến thức thực chiến</div>
+    <h1>Blog Zalo Marketing</h1>
+    <p>Phân tích chuyên sâu về Zalo OA, Mini App, ZNS và CDP từ góc nhìn thực chiến — không lý thuyết, có số liệu thực tế.</p>
+  </div>
+</div>
+
+<!-- FILTER -->
+<div class="filter-bar">
+  <div class="inner">
+    <button class="filter-btn active" onclick="filterPosts('all',this)">Tất cả</button>
+    <button class="filter-btn" onclick="filterPosts('Zalo',this)">Zalo OA / Mini App</button>
+    <button class="filter-btn" onclick="filterPosts('F&B',this)">F&B</button>
+    <button class="filter-btn" onclick="filterPosts('Data & CRM',this)">Data & CRM</button>
+    <button class="filter-btn" onclick="filterPosts('ZNS',this)">ZNS</button>
+  </div>
+</div>
+
+<!-- BLOG GRID -->
+<div class="blog-section">
+  <div class="container">
+    <div id="blog-loading" class="blog-loading">Đang tải bài viết...</div>
+    <div id="blog-grid" class="blog-grid" style="display:none"></div>
+    <div id="blog-empty" class="blog-empty" style="display:none">
+      <div class="icon">📝</div>
+      <p>Chưa có bài viết trong danh mục này.</p>
+    </div>
+  </div>
+</div>
+
+<!-- CTA -->
+<div class="cta-bottom">
+  <div class="container">
+    <h2>Cần tư vấn cụ thể cho doanh nghiệp của bạn?</h2>
+    <p>30 phút 1:1 với chuyên gia — phân tích bài toán thực tế, đề xuất giải pháp phù hợp ngành.</p>
+    <button class="btn-gold" onclick="window.location.href='/'">Đặt lịch tư vấn miễn phí →</button>
+  </div>
+</div>
+
+<footer>
+  <div class="container">
+    <p>© 2025 Nguyễn Viết Cường · CNV CDP · Đối tác Kim Cương Zalo · <a href="/">Trang chủ</a></p>
+  </div>
+</footer>
+
+<script>
+let allPosts = [];
+let activeFilter = 'all';
+
+function formatDate(str) {
+  if (!str) return '';
+  try {
+    const d = new Date(str);
+    return d.toLocaleDateString('vi-VN', {day:'2-digit',month:'2-digit',year:'numeric'});
+  } catch(e) { return ''; }
+}
+
+function readTime(wc) {
+  const mins = Math.max(1, Math.round((wc || 500) / 200));
+  return `${mins} phút đọc`;
+}
+
+function tagClass(industry) {
+  if (!industry) return 'post-tag';
+  if (industry.toLowerCase().includes('f&b')) return 'post-tag fnb';
+  return 'post-tag zalo';
+}
+
+function postEmoji(industry) {
+  const map = {'F&B':'🍜','Zalo':'📱','Data & CRM':'📊','ZNS':'🔔','Beauty & Spa':'💆','Retail':'🛍️'};
+  return map[industry] || '📝';
+}
+
+function renderGrid(posts) {
+  const grid = document.getElementById('blog-grid');
+  const empty = document.getElementById('blog-empty');
+  if (!posts.length) {
+    grid.style.display = 'none';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+  grid.style.display = 'grid';
+  grid.innerHTML = posts.map(p => `
+    <article class="post-card">
+      <div class="post-card-img">
+        ${p.image_url ? `<img src="${p.image_url}" alt="${p.title}" loading="lazy">` : postEmoji(p.industry)}
+      </div>
+      <div class="post-card-body">
+        <div class="post-meta">
+          <span class="${tagClass(p.industry)}">${p.industry || 'Zalo'}</span>
+          <span class="post-date">${formatDate(p.published_at || p.created_at)}</span>
+          <span class="post-read">${readTime(p.word_count)}</span>
+        </div>
+        <h2><a href="/blog/${p.slug}">${p.title}</a></h2>
+        <p class="post-excerpt">${p.excerpt || p.seo_description || ''}</p>
+        <div class="post-footer">
+          <div class="post-author">
+            <div class="post-author-avatar">C</div>
+            <span class="post-author-name">Nguyễn Viết Cường</span>
+          </div>
+          <a href="/blog/${p.slug}" class="post-cta">Đọc tiếp →</a>
+        </div>
+      </div>
+    </article>
+  `).join('');
+}
+
+function filterPosts(industry, btn) {
+  activeFilter = industry;
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const filtered = industry === 'all' ? allPosts : allPosts.filter(p => p.industry === industry);
+  renderGrid(filtered);
+}
+
+async function loadPosts() {
+  try {
+    const r = await fetch('/api/posts?status=published&limit=50');
+    const data = await r.json();
+    allPosts = Array.isArray(data) ? data : (data.posts || []);
+    document.getElementById('blog-loading').style.display = 'none';
+    renderGrid(allPosts);
+  } catch(e) {
+    document.getElementById('blog-loading').textContent = 'Không thể tải bài viết.';
+  }
+}
+
+loadPosts();
+</script>
+</body>
+</html>
