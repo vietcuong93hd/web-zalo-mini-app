@@ -838,6 +838,198 @@ def robots():
     return Response(txt, mimetype='text/plain')
 
 
+# ──────────────────────────────────────────
+# ONE-TIME SEED: 5 bài blog SEO
+# ──────────────────────────────────────────
+_SEED_POSTS = [
+    {
+        "title": "Chi Phí Làm Zalo Mini App Hết Bao Nhiêu Tiền? [Bảng Giá Thực Tế 2025]",
+        "slug": "chi-phi-lam-zalo-mini-app",
+        "focus_keyword": "chi phí zalo mini app",
+        "seo_description": "Bảng giá chi phí làm Zalo Mini App 2025 từ gói Basic đến Enterprise. So sánh thực tế, chi phí ẩn cần biết và khi nào nên đầu tư Mini App cho doanh nghiệp.",
+        "seo_title": "Chi Phí Làm Zalo Mini App Hết Bao Nhiêu Tiền? [Bảng Giá Thực Tế 2025]",
+        "industry": "Zalo", "status": "draft", "post_type": "blog", "word_count": 582,
+        "content": """<h2>Chi Phí Làm Zalo Mini App Hết Bao Nhiêu Tiền? [Bảng Giá Thực Tế 2025]</h2>
+<p>"Làm Zalo Mini App tốn bao nhiêu?" — Đây là câu tôi nhận được nhiều nhất từ các giám đốc kinh doanh, chủ chuỗi F&B và quản lý marketing trong 2 năm qua.</p>
+<p>Câu trả lời không đơn giản vì chi phí phụ thuộc vào quy mô, tính năng và đơn vị triển khai. Bài viết này sẽ đưa ra con số thực tế — không vẽ vời, không giấu phí ẩn.</p>
+<h2>Zalo Mini App là gì? Tóm tắt nhanh</h2>
+<p>Zalo Mini App là ứng dụng chạy <strong>trực tiếp trong Zalo</strong>, không cần tải về từ App Store hay Google Play. Người dùng mở Zalo lên là dùng được ngay.</p>
+<p>Với 75 triệu người dùng Zalo tại Việt Nam, đây là kênh để doanh nghiệp tiếp cận khách hàng trực tiếp — không qua trung gian, không tốn phí quảng cáo mỗi lần remarketing.</p>
+<h2>Bảng Giá Zalo Mini App 2025</h2>
+<p>Hiện nay có 3 hướng để có Zalo Mini App:</p>
+<h3>1. Tự build (thuê lập trình viên hoặc agency)</h3>
+<table><tr><th>Hạng mục</th><th>Chi phí ước tính</th></tr>
+<tr><td>Thiết kế UI/UX</td><td>20 – 50 triệu</td></tr>
+<tr><td>Lập trình frontend</td><td>30 – 80 triệu</td></tr>
+<tr><td>Backend + Database</td><td>40 – 100 triệu</td></tr>
+<tr><td>Tích hợp POS, CRM</td><td>20 – 50 triệu</td></tr>
+<tr><td>Bảo trì hàng năm</td><td>20 – 40 triệu/năm</td></tr>
+<tr><td><strong>Tổng</strong></td><td><strong>110 – 320 triệu</strong></td></tr></table>
+<h3>2. Dùng nền tảng SaaS có sẵn (CNV CDP)</h3>
+<table><tr><th>Gói</th><th>Giá/năm</th><th>Hỗ trợ</th></tr>
+<tr><td>Basic</td><td>10,8 triệu</td><td>14 ngày</td></tr>
+<tr><td>Pro</td><td>30 triệu</td><td>3 tháng</td></tr>
+<tr><td>Enterprise</td><td>50 triệu</td><td>6 tháng</td></tr></table>
+<p><strong>Combo Mini App + CDP</strong>: từ <strong>20,4 triệu/năm</strong></p>
+<h2>Chi Phí Phát Sinh Cần Biết Trước</h2>
+<ul><li><strong>ZNS:</strong> ~100 – 300đ/tin</li>
+<li><strong>ZCA:</strong> Phí nâng cấp OA tích vàng</li>
+<li><strong>Kết nối POS/CRM:</strong> Miễn phí với Sapo; 8,4 triệu với hệ thống khác</li></ul>
+<h2>Tóm Lại: Nên Chọn Hướng Nào?</h2>
+<p>Nếu doanh nghiệp chưa có hệ thống loyalty và muốn triển khai nhanh trong <strong>21 ngày</strong>, gói SaaS kết hợp CDP là lựa chọn tối ưu về chi phí và thời gian.</p>"""
+    },
+    {
+        "title": "Zalo OA là gì? Hướng Dẫn Setup Zalo Official Account Cho Doanh Nghiệp 2025",
+        "slug": "zalo-oa-la-gi-huong-dan-setup",
+        "focus_keyword": "zalo oa là gì",
+        "seo_description": "Zalo OA là gì, cách tạo tài khoản, lợi ích cho doanh nghiệp và cách dùng Broadcast để tăng doanh thu. Hướng dẫn thực tế từ chuyên gia 11 năm.",
+        "seo_title": "Zalo OA là gì? Hướng Dẫn Setup Zalo Official Account 2025",
+        "industry": "Zalo", "status": "draft", "post_type": "blog", "word_count": 569,
+        "content": """<h2>Zalo OA là gì? Hướng Dẫn Setup Zalo Official Account Cho Doanh Nghiệp 2025</h2>
+<p>Nếu bạn đang kinh doanh tại Việt Nam mà chưa có Zalo OA, bạn đang bỏ qua kênh tiếp cận <strong>75 triệu người dùng miễn phí</strong> mỗi tháng.</p>
+<h2>Zalo OA là gì?</h2>
+<p><strong>Zalo Official Account (Zalo OA)</strong> là tài khoản Zalo chính thức dành cho tổ chức, doanh nghiệp và thương hiệu — tương tự Fanpage Facebook nhưng hoạt động trong môi trường Zalo.</p>
+<h2>Sự Khác Biệt Giữa Zalo OA và Zalo Cá Nhân</h2>
+<table><tr><th>Tiêu chí</th><th>Zalo Cá Nhân</th><th>Zalo OA</th></tr>
+<tr><td>Giới hạn kết bạn</td><td>2.000 người</td><td>Không giới hạn</td></tr>
+<tr><td>Gửi tin hàng loạt</td><td>Không</td><td>Có (Broadcast)</td></tr>
+<tr><td>Kết nối Mini App</td><td>Không</td><td>Có</td></tr>
+<tr><td>Chạy Zalo Ads</td><td>Không</td><td>Có</td></tr></table>
+<h2>Tính Năng Vàng: Broadcast Miễn Phí</h2>
+<p>Mỗi tháng, bạn được gửi <strong>4 tin Broadcast miễn phí cho mỗi follower</strong>. Nếu bạn có 10.000 người follow OA, mỗi tháng bạn có thể gửi 40.000 tin hoàn toàn miễn phí.</p>
+<p>Tin nhắn Zalo đạt tỷ lệ mở <strong>70 – 80%</strong> — cao hơn email (15 – 20%) vì hiển thị như tin nhắn thông thường.</p>
+<h2>Cách Tạo Zalo OA — Từng Bước</h2>
+<ol><li>Truy cập <strong>oa.zalo.me</strong> → Đăng nhập → Chọn "Tạo tài khoản OA mới"</li>
+<li>Chọn loại OA: Doanh nghiệp (cần giấy phép) hoặc Cá nhân</li>
+<li>Điền thông tin, upload logo và tài liệu</li>
+<li>Chờ xét duyệt 3 – 7 ngày làm việc</li>
+<li>Setup menu, tin chào mừng, webhook CRM/POS</li></ol>
+<h2>Zalo OA + Mini App = Private Traffic Hoàn Chỉnh</h2>
+<p>Kết hợp với Zalo Mini App, Zalo OA trở thành hệ sinh thái khép kín: khách follow OA → nhận broadcast → vào Mini App mua sắm, tích điểm → ZNS nhắc lịch → CDP ghi nhận toàn bộ hành vi → remarketing đúng tệp. Toàn bộ vòng lặp chạy tự động.</p>"""
+    },
+    {
+        "title": "Zalo Mini App vs App Native: Doanh Nghiệp Nên Chọn Cái Nào?",
+        "slug": "zalo-mini-app-vs-app-native",
+        "focus_keyword": "zalo mini app vs app native",
+        "seo_description": "So sánh chi tiết Zalo Mini App và App Native về chi phí, thời gian, tỷ lệ dùng thực tế. Giúp doanh nghiệp chọn đúng giải pháp theo bài toán cụ thể.",
+        "seo_title": "Zalo Mini App vs App Native: Doanh Nghiệp Nên Chọn Cái Nào?",
+        "industry": "Zalo", "status": "draft", "post_type": "blog", "word_count": 505,
+        "content": """<h2>Zalo Mini App vs App Native: Doanh Nghiệp Nên Chọn Cái Nào?</h2>
+<p>Nhiều doanh nghiệp đang cân nhắc giữa làm App riêng (App Native) và Zalo Mini App. Cả hai đều có thể làm được tích điểm, loyalty, đặt hàng — nhưng chi phí, thời gian và tỷ lệ sử dụng thực tế chênh nhau rất lớn.</p>
+<h2>So Sánh Chi Tiết 7 Tiêu Chí</h2>
+<table><tr><th>Tiêu chí</th><th>App Native</th><th>Zalo Mini App</th></tr>
+<tr><td>Chi phí triển khai</td><td>110 – 320 triệu</td><td>10,8 – 50 triệu/năm</td></tr>
+<tr><td>Thời gian ra mắt</td><td>3 – 6 tháng</td><td>21 ngày</td></tr>
+<tr><td>Người dùng cần tải về</td><td>Có (rào cản lớn)</td><td>Không</td></tr>
+<tr><td>Tỷ lệ cài đặt thực tế</td><td>3 – 8% khách hàng</td><td>40 – 70%</td></tr>
+<tr><td>Chi phí bảo trì</td><td>20 – 40 triệu/năm</td><td>Bao gồm trong gói</td></tr>
+<tr><td>Tích hợp marketing</td><td>Cần build riêng</td><td>Sẵn có: ZNS, Broadcast, Flow</td></tr></table>
+<h2>Vấn Đề Lớn Nhất Của App Native: Tỷ Lệ Cài Đặt</h2>
+<p>Trung bình chỉ <strong>3 – 8% khách hàng</strong> của một chuỗi bán lẻ chịu cài App riêng. Trong khi đó, Zalo đã sẵn có trong máy của <strong>75 triệu người Việt Nam</strong>.</p>
+<h2>Khi Nào Nên Chọn Zalo Mini App?</h2>
+<ul><li>Doanh nghiệp F&B, Retail, Spa, Gym, Bất động sản có tệp KH người Việt</li>
+<li>Muốn ra mắt nhanh trong vòng 1 tháng</li>
+<li>Ngân sách dưới 50 triệu/năm</li>
+<li>Không có team kỹ thuật nội bộ</li></ul>
+<h2>Khi Nào Nên Chọn App Native?</h2>
+<ul><li>Sản phẩm phức tạp cần AR, camera, GPS chuyên sâu</li>
+<li>Có tệp KH quốc tế (không dùng Zalo)</li>
+<li>Ngân sách trên 200 triệu và có team tech sẵn</li></ul>
+<h2>Kết Luận</h2>
+<p>Với 95% doanh nghiệp vừa và nhỏ tại Việt Nam — Zalo Mini App là lựa chọn tối ưu hơn về chi phí, tốc độ và tỷ lệ tiếp cận khách hàng thực tế.</p>"""
+    },
+    {
+        "title": "ZNS Zalo là gì? Giá ZNS 2025 và Cách Triển Khai Hiệu Quả Theo Ngành",
+        "slug": "zns-zalo-la-gi-gia-2025",
+        "focus_keyword": "zns zalo là gì",
+        "seo_description": "ZNS Zalo là gì, bảng giá ZNS 2025, so sánh ZNS với Broadcast và hướng dẫn triển khai ZNS hiệu quả cho F&B, Spa, Retail, Auto theo từng ngành.",
+        "seo_title": "ZNS Zalo là gì? Giá ZNS 2025 và Cách Triển Khai Theo Ngành",
+        "industry": "Zalo", "status": "draft", "post_type": "blog", "word_count": 633,
+        "content": """<h2>ZNS Zalo là gì? Giá ZNS 2025 và Cách Triển Khai Hiệu Quả Theo Ngành</h2>
+<p>ZNS (Zalo Notification Service) là tính năng nhiều doanh nghiệp hỏi tôi nhất — nhưng cũng là tính năng bị dùng sai nhiều nhất.</p>
+<h2>ZNS là gì?</h2>
+<p><strong>Zalo Notification Service (ZNS)</strong> là dịch vụ gửi tin nhắn thông báo chính thức từ doanh nghiệp đến số điện thoại Zalo của khách hàng — <strong>kể cả khi khách chưa follow OA</strong>.</p>
+<h2>ZNS vs Broadcast Zalo</h2>
+<table><tr><th>Tiêu chí</th><th>ZNS</th><th>Broadcast OA</th></tr>
+<tr><td>Gửi KH chưa follow OA</td><td>✅ Có</td><td>❌ Không</td></tr>
+<tr><td>Chi phí</td><td>Tính phí theo tin</td><td>4 tin/follower/tháng miễn phí</td></tr>
+<tr><td>Tỷ lệ mở</td><td>85 – 95%</td><td>70 – 80%</td></tr></table>
+<h2>Giá ZNS Zalo 2025</h2>
+<table><tr><th>Loại ZNS</th><th>Giá tham khảo/tin</th></tr>
+<tr><td>ZNS Thông báo giao dịch</td><td>~100 – 200đ</td></tr>
+<tr><td>ZNS Chăm sóc KH</td><td>~200 – 350đ</td></tr>
+<tr><td>ZNS Xác thực OTP</td><td>~100đ</td></tr></table>
+<h2>5 Use Case ZNS Hiệu Quả Nhất</h2>
+<h3>F&B — Nhắc lịch đặt bàn</h3>
+<p>Gửi ZNS 2 giờ trước giờ đặt bàn. Giảm no-show 30 – 50%.</p>
+<h3>Spa — Nhắc liệu trình</h3>
+<p>Gửi ZNS trước ngày tái khám 3 ngày. Tăng completion rate liệu trình 20 – 35%.</p>
+<h3>Bán lẻ — Xác nhận đơn hàng</h3>
+<p>Gửi ngay khi đơn được tạo. Giảm cuộc gọi hỏi thăm đơn 60%.</p>
+<h3>Auto — Nhắc bảo dưỡng</h3>
+<p>Gửi khi xe gần đến ngày bảo dưỡng. Tăng tỷ lệ quay lại đúng hạn 40%.</p>
+<h3>Fitness — Nhắc gia hạn gói tập</h3>
+<p>Gửi trước 7 ngày khi gói hết hạn. Tăng renewal rate 25 – 40%.</p>
+<h2>ZNS + CDP = Tự Động Hoàn Toàn</h2>
+<p>Khi tích hợp ZNS với CNV CDP, toàn bộ quy trình chạy tự động 100%: hệ thống tự theo dõi điều kiện và kích hoạt gửi ZNS đúng thời điểm — không cần nhân viên gửi thủ công.</p>"""
+    },
+    {
+        "title": "Zalo Marketing cho F&B: 5 Flow Automation Tăng Doanh Thu Thực Tế",
+        "slug": "zalo-marketing-fnb-flow-automation",
+        "focus_keyword": "zalo marketing fnb",
+        "seo_description": "5 flow Zalo Marketing automation thực tế cho ngành F&B: chào mừng KH mới, nhắc đặt bàn, sinh nhật, win-back và upsell theo phân khúc. Kết quả đo được, triển khai ngay.",
+        "seo_title": "Zalo Marketing cho F&B: 5 Flow Automation Tăng Doanh Thu",
+        "industry": "F&B", "status": "draft", "post_type": "blog", "word_count": 828,
+        "content": """<h2>Zalo Marketing cho F&B: 5 Flow Automation Tăng Doanh Thu Thực Tế</h2>
+<p>Chuỗi F&B đang đối mặt với 3 bài toán giống nhau: chi phí quảng cáo tăng cao, khách mới không quay lại và nhân viên mất thời gian làm thủ công những việc lẽ ra máy làm được.</p>
+<h2>Tại Sao F&B Cần Zalo Marketing?</h2>
+<ul><li>Chi phí kéo 1 khách mới qua Facebook Ads: <strong>80.000 – 200.000đ</strong></li>
+<li>Chi phí giữ 1 khách cũ qua Zalo Broadcast: <strong>0 – 5.000đ</strong></li>
+<li>Tỷ lệ mở tin Zalo: <strong>70 – 80%</strong></li></ul>
+<h2>Flow 1: Chào Mừng Khách Hàng Mới</h2>
+<p>Kích hoạt ngay khi follow OA. Gửi voucher 15%, nhắc ngày 3 và nhắc hết hạn ngày 6. <strong>Kết quả: tỷ lệ dùng voucher 35 – 50%.</strong></p>
+<h2>Flow 2: Nhắc Lịch Đặt Bàn</h2>
+<p>ZNS xác nhận ngay → nhắc 24h trước → nhắc 2h trước → follow-up nếu no-show. <strong>Kết quả: giảm no-show từ 25% xuống 8 – 12%.</strong></p>
+<h2>Flow 3: Sinh Nhật Khách Hàng</h2>
+<p>Broadcast 7 ngày trước → ZNS voucher đúng ngày → nhắc nếu chưa dùng. <strong>Kết quả: tỷ lệ dùng ưu đãi 60 – 75%.</strong></p>
+<h2>Flow 4: Win-back Khách Lâu Không Quay Lại</h2>
+<p>Kích hoạt khi không có giao dịch 45 ngày. 3 tin với ưu đãi tăng dần. <strong>Kết quả: win-back rate 15 – 25%.</strong></p>
+<h2>Flow 5: Upsell Theo Phân Khúc</h2>
+<p>CDP tự phân nhóm KH theo chi tiêu → gửi đúng tin cho đúng nhóm (Vàng, Bạc, Mới). <strong>Kết quả: tăng AOV 18 – 25%.</strong></p>
+<h2>Kết Quả Sau 3 Tháng</h2>
+<ul><li>Tỷ lệ khách quay lại tăng từ 22% lên 38%</li>
+<li>Chi phí marketing/khách giảm 40 – 60%</li>
+<li>Doanh thu từ kênh Zalo chiếm 15 – 30% tổng doanh thu</li>
+<li>Nhân viên tiết kiệm 8 – 12 giờ/tuần</li></ul>"""
+    },
+]
+
+@app.route('/admin/seed-blog-posts')
+@require_admin
+def seed_blog_posts():
+    conn = get_db()
+    inserted, skipped = 0, 0
+    for p in _SEED_POSTS:
+        existing = conn.execute("SELECT id FROM posts WHERE slug=?", (p['slug'],)).fetchone()
+        if existing:
+            skipped += 1
+            continue
+        wc = p.get('word_count', 0)
+        conn.execute("""INSERT INTO posts
+            (title,slug,content,industry,status,post_type,focus_keyword,seo_title,seo_description,word_count)
+            VALUES (?,?,?,?,?,?,?,?,?,?)""",
+            (p['title'], p['slug'], p['content'], p['industry'], p['status'],
+             p['post_type'], p['focus_keyword'], p['seo_title'], p['seo_description'], wc))
+        inserted += 1
+    conn.commit()
+    conn.close()
+    return f"""<html><body style="font-family:sans-serif;padding:40px;background:#f0fdf4">
+    <h2>✅ Seed hoàn tất</h2>
+    <p>Đã thêm: <strong>{inserted} bài</strong> | Bỏ qua (đã có): <strong>{skipped} bài</strong></p>
+    <a href="/admin" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#0d1b3e;color:#fff;border-radius:8px;text-decoration:none">← Về Admin Dashboard</a>
+    </body></html>"""
+
+
 # Khoi tao DB khi module load (cho gunicorn/Railway)
 init_db()
 
