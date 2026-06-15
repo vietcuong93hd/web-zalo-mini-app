@@ -346,9 +346,12 @@ def init_db():
         try:
             if PG_MODE:
                 c.execute(migration)
+                conn.commit()  # commit tung buoc
             else:
                 c._raw.execute(migration)
         except Exception:
+            if PG_MODE:
+                conn.rollback()  # reset ABORTED state truoc khi chay tiep
             pass  # Cot da ton tai
 
     # Seed admin user neu chua co
