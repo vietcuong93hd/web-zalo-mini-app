@@ -1638,7 +1638,14 @@ initUserRole();
 
 async function renderUsers() {
   const el = document.getElementById('content');
-  const users = await api('/api/users');
+  // Fetch raw để xem lỗi thật
+  let users = null;
+  try {
+    const r = await fetch('/api/users');
+    const data = await r.json();
+    if (r.ok) { users = data; }
+    else { el.innerHTML = `<div style="padding:40px;color:red">Lỗi ${r.status}: ${JSON.stringify(data)}</div>`; return; }
+  } catch(e) { el.innerHTML = `<div style="padding:40px;color:red">Fetch error: ${e}</div>`; return; }
   if (!users) { el.innerHTML = '<div style="padding:40px;color:red">Không có quyền truy cập.</div>'; return; }
 
   const roleLabel = r => r === 'admin'

@@ -1032,10 +1032,13 @@ def gsc_status():
 @app.route('/api/users', methods=['GET'])
 @require_admin
 def list_users():
-    conn = get_db()
-    rows = conn.execute("SELECT id,username,role,full_name,active,created_at FROM users ORDER BY id").fetchall()
-    conn.close()
-    return jsonify([dict(r) for r in rows])
+    try:
+        conn = get_db()
+        rows = conn.execute("SELECT id,username,role,full_name,active,created_at FROM users ORDER BY id").fetchall()
+        conn.close()
+        return jsonify([dict(r) for r in rows])
+    except Exception as e:
+        return jsonify({'error': str(e), 'type': type(e).__name__}), 500
 
 @app.route('/api/users', methods=['POST'])
 @require_admin
