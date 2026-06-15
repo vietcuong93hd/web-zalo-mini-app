@@ -9,6 +9,21 @@ from datetime import datetime, timedelta
 import random  # dùng cho mock data SEO (trước khi tích hợp GSC thật)
 from werkzeug.utils import secure_filename
 
+# Google Search Console API
+try:
+    from google.oauth2.credentials import Credentials
+    from google.auth.transport.requests import Request
+    import googleapiclient.discovery
+    GSC_AVAILABLE = True
+except ImportError:
+    GSC_AVAILABLE = False
+
+GSC_CLIENT_ID     = os.environ.get('GOOGLE_CLIENT_ID', '')
+GSC_CLIENT_SECRET = os.environ.get('GOOGLE_CLIENT_SECRET', '')
+GSC_REFRESH_TOKEN = os.environ.get('GOOGLE_REFRESH_TOKEN', '')
+GSC_SITE_URL      = os.environ.get('GSC_SITE_URL', 'sc-domain:zalominiapp.com')
+GSC_REDIRECT_URI  = os.environ.get('GSC_REDIRECT_URI', 'https://www.zalominiapp.com/admin/gsc/callback')
+
 app = Flask(__name__, static_folder='.')
 app.secret_key = os.environ.get('SECRET_KEY', 'zma-dev-key-change-in-prod-2025')
 
@@ -274,16 +289,23 @@ def init_db():
     if existing == 0:
         _seed_data(c)
 
-    # Migrate: thêm cột mới nếu chưa có (SQLite only)
-    if not PG_MODE:
-        for migration in [
-            "ALTER TABLE posts ADD COLUMN post_type TEXT DEFAULT 'blog'",
-            "ALTER TABLE posts ADD COLUMN kpi_data TEXT",
-        ]:
-            try:
+    # Migrate: thêm cột mới nếu chưa có
+    migrations = [
+        "ALTER TABLE posts ADD COLUMN post_type TEXT DEFAULT 'blog'",
+        "ALTER TABLE posts ADD COLUMN kpi_data TEXT",
+        "ALTER TABLE keywords ADD COLUMN clicks INTEGER DEFAULT 0",
+        "ALTER TABLE keywords ADD COLUMN impressions INTEGER DEFAULT 0",
+        "ALTER TABLE keywords ADD COLUMN ctr REAL DEFAULT 0",
+        "ALTER TABLE keywords ADD COLUMN updated_at TEXT",
+    ]
+    for migration in migrations:
+        try:
+            if PG_MODE:
+                c.execute(migration)
+            else:
                 c._raw.execute(migration)
-            except Exception:
-                pass
+        except Exception:
+            pass  # Cot da ton tai
 
     conn.commit()
     conn.close()
@@ -788,6 +810,136 @@ def delete_keyword(kw_id):
     conn.close()
     return jsonify({'ok': True})
 
+
+
+# ──────────────────────────────────────────
+# GOOGLE SEARCH CONSOLE INTEGRATION
+# ──────────────────────────────────────────
+
+@app.route('/admin/gsc/auth')
+@require_admin
+def gsc_auth():
+    if not GSC_CLIENT_ID:
+        return """<html><body style="font-family:sans-serif;padding:40px;background:#fef2f2">
+        <h2>Chua cau hinh GOOGLE_CLIENT_ID</h2>
+        <p>Vao Railway Variables them: GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET</p>
+        <a href="/admin">Ve Admin</a></body></html>"""
+    scope = 'https://www.googleapis.com/auth/webmasters.readonly'
+    auth_url = (
+        'https://accounts.google.com/o/oauth2/v2/auth'
+        f'?client_id={GSC_CLIENT_ID}'
+        f'&redirect_uri={GSC_REDIRECT_URI}'
+        '&response_type=code'
+        f'&scope={scope}'
+        '&access_type=offline'
+        '&prompt=consent'
+    )
+    return redirect(auth_url)
+
+
+@app.route('/admin/gsc/callback')
+@require_admin
+def gsc_callback():
+    code = request.args.get('code')
+    error = request.args.get('error')
+    if error or not code:
+        return f"<html><body style=\"font-family:sans-serif;padding:40px\"><h2>Loi OAuth: {error}</h2></body></html>"
+    import urllib.request, urllib.parse
+    data = urllib.parse.urlencode({
+        'code': code, 'client_id': GSC_CLIENT_ID, 'client_secret': GSC_CLIENT_SECRET,
+        'redirect_uri': GSC_REDIRECT_URI, 'grant_type': 'authorization_code'
+    }).encode()
+    req = urllib.request.Request('https://oauth2.googleapis.com/token', data=data)
+    try:
+        with urllib.request.urlopen(req) as resp:
+            token_data = json.loads(resp.read())
+    except Exception as e:
+        return f"<html><body style=\"padding:40px\"><h2>Loi lay token: {e}</h2></body></html>"
+    refresh_token = token_data.get('refresh_token', '')
+    return f"""<html><body style="font-family:sans-serif;padding:40px;background:#f0fdf4">
+    <h2>Ket noi Google Search Console thanh cong!</h2>
+    <p>Copy Refresh Token va them vao Railway Variables:</p>
+    <div style="background:#1e293b;color:#4ade80;padding:16px;border-radius:10px;font-family:monospace;margin:16px 0;word-break:break-all">
+      GOOGLE_REFRESH_TOKEN={refresh_token}
+    </div>
+    <ol style="line-height:2">
+      <li>Vao railway.app - project - Variables</li>
+      <li>Them: GOOGLE_REFRESH_TOKEN = (paste token tren)</li>
+      <li>Railway tu redeploy</li>
+      <li>Quay lai Admin - SEO Keywords - nhan "Sync GSC"</li>
+    </ol>
+    <a href="/admin" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#0d1b3e;color:#fff;border-radius:8px;text-decoration:none">Ve Admin</a>
+    </body></html>"""
+
+
+def _gsc_get_credentials():
+    if not GSC_AVAILABLE or not GSC_REFRESH_TOKEN or not GSC_CLIENT_ID:
+        return None
+    creds = Credentials(
+        token=None, refresh_token=GSC_REFRESH_TOKEN,
+        token_uri='https://oauth2.googleapis.com/token',
+        client_id=GSC_CLIENT_ID, client_secret=GSC_CLIENT_SECRET
+    )
+    creds.refresh(Request())
+    return creds
+
+
+@app.route('/api/gsc/sync', methods=['POST'])
+@require_admin
+def gsc_sync():
+    if not GSC_REFRESH_TOKEN:
+        return jsonify({'error': 'Chua cau hinh GOOGLE_REFRESH_TOKEN. Vao /admin/gsc/auth de setup.'}), 400
+    try:
+        creds = _gsc_get_credentials()
+        if not creds:
+            return jsonify({'error': 'Khong lay duoc credentials'}), 500
+        service = googleapiclient.discovery.build('searchconsole', 'v1', credentials=creds, cache_discovery=False)
+        body = {
+            'startDate': (datetime.now() - timedelta(days=28)).strftime('%Y-%m-%d'),
+            'endDate': datetime.now().strftime('%Y-%m-%d'),
+            'dimensions': ['query'], 'rowLimit': 50
+        }
+        resp = service.searchanalytics().query(siteUrl=GSC_SITE_URL, body=body).execute()
+        rows = resp.get('rows', [])
+        if not rows:
+            return jsonify({'ok': True, 'updated': 0, 'message': 'GSC chua co data'})
+        conn = get_db()
+        updated, inserted = 0, 0
+        for row in rows:
+            kw   = row['keys'][0]
+            pos  = round(row.get('position', 0))
+            clicks = row.get('clicks', 0)
+            imps   = row.get('impressions', 0)
+            ctr    = round(row.get('ctr', 0) * 100, 1)
+            existing = conn.execute("SELECT id, position FROM keywords WHERE keyword=?", (kw,)).fetchone()
+            if existing:
+                prev_pos = existing['position'] or pos
+                conn.execute(
+                    "UPDATE keywords SET position=?, prev_position=?, clicks=?, impressions=?, ctr=?, updated_at=? WHERE id=?",
+                    (pos, prev_pos, clicks, imps, ctr, datetime.now().isoformat(), existing['id']))
+                updated += 1
+            else:
+                conn.execute(
+                    "INSERT INTO keywords (keyword,position,prev_position,clicks,impressions,ctr,search_volume,difficulty) VALUES (?,?,?,?,?,?,?,?)",
+                    (kw, pos, pos, clicks, imps, ctr, 0, 'medium'))
+                inserted += 1
+        conn.commit()
+        conn.close()
+        return jsonify({'ok': True, 'updated': updated, 'inserted': inserted, 'total_rows': len(rows)})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/gsc/status', methods=['GET'])
+@require_admin
+def gsc_status():
+    return jsonify({
+        'configured': bool(GSC_REFRESH_TOKEN and GSC_CLIENT_ID),
+        'site_url': GSC_SITE_URL,
+        'has_client_id': bool(GSC_CLIENT_ID),
+        'has_refresh_token': bool(GSC_REFRESH_TOKEN),
+        'gsc_available': GSC_AVAILABLE
+    })
 
 # ──────────────────────────────────────────
 # API — TRAFFIC & DASHBOARD
