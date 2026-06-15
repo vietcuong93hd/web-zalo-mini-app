@@ -1,0 +1,1341 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNV CDP – Audit Report Generator v2</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#185FA5;--blue-mid:#378ADD;--blue-lt:#E6F1FB;--blue-dk:#0C447C;
+  --teal:#0F6E56;--teal-lt:#E1F5EE;
+  --amber:#854F0B;--amber-lt:#FAEEDA;
+  --red:#A32D2D;--red-lt:#FCEBEB;
+  --dark:#0F1B2D;--gray:#5F5E5A;--gray-lt:#F1EFE8;
+  --border:#D3D1C7;--white:#fff;--black:#1A1A18;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',sans-serif;background:#F4F2EC;color:var(--black);min-height:100vh}
+.app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+.sidebar{background:var(--dark);padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{overflow-y:auto}
+
+/* SIDEBAR */
+.sb-header{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.sb-logo-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-mid)}
+.sb-logo-text{font-size:13px;font-weight:700;color:#fff;letter-spacing:.02em}
+.sb-logo-sub{font-size:10px;color:rgba(255,255,255,.35)}
+.sb-title{font-size:18px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:4px}
+.sb-sub{font-size:11px;color:rgba(255,255,255,.4);line-height:1.5}
+.sb-steps{padding:16px 0}
+.sb-step{display:flex;align-items:flex-start;gap:12px;padding:10px 20px;cursor:pointer;transition:background .15s;border-left:2px solid transparent}
+.sb-step.active{background:rgba(255,255,255,.06);border-color:var(--blue-mid)}
+.sb-step.done{border-color:var(--teal)}
+.sb-step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.4);transition:all .2s}
+.sb-step.active .sb-step-num{background:var(--blue-mid);color:#fff}
+.sb-step.done .sb-step-num{background:var(--teal);color:#fff}
+.sb-step-title{font-size:12px;font-weight:600;color:rgba(255,255,255,.6);transition:color .2s}
+.sb-step.active .sb-step-title{color:#fff}
+.sb-step.done .sb-step-title{color:rgba(255,255,255,.5)}
+.sb-step-sub{font-size:10px;color:rgba(255,255,255,.25);margin-top:1px}
+.sb-preview{padding:16px 20px;margin-top:auto;border-top:1px solid rgba(255,255,255,.08)}
+.sb-preview-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.sb-score{display:flex;gap:8px}
+.sb-score-chip{flex:1;background:rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;text-align:center}
+.sb-score-val{font-size:16px;font-weight:700;color:#fff}
+.sb-score-lbl{font-size:9px;color:rgba(255,255,255,.3);margin-top:2px}
+.sb-industry{padding:12px 20px;border-top:1px solid rgba(255,255,255,.08)}
+.sb-industry-chip{background:rgba(55,138,221,.2);border:1px solid rgba(55,138,221,.4);border-radius:6px;padding:6px 10px;font-size:11px;color:var(--blue-mid);font-weight:600;text-align:center}
+
+/* MAIN */
+.step-panel{display:none;padding:32px 36px;animation:fadeUp .25s ease}
+.step-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.panel-header{margin-bottom:28px}
+.panel-num{font-size:11px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.panel-title{font-size:22px;font-weight:700;color:var(--dark);margin-bottom:6px}
+.panel-sub{font-size:13px;color:var(--gray);line-height:1.6}
+
+/* FORM */
+.field-group{margin-bottom:20px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.field-label{font-size:12px;font-weight:600;color:var(--dark);margin-bottom:6px;display:block}
+input[type=text],input[type=date],select,textarea{
+  width:100%;padding:9px 12px;font-size:13px;font-family:'Be Vietnam Pro',sans-serif;
+  color:var(--dark);background:#fff;border:1px solid var(--border);
+  border-radius:8px;outline:none;transition:border .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:80px;resize:vertical;line-height:1.5}
+
+/* INDUSTRY SELECTOR */
+.industry-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:20px}
+.ind-card{border:2px solid var(--border);border-radius:10px;padding:14px;cursor:pointer;transition:all .15s;background:#fff;text-align:center}
+.ind-card:hover{border-color:var(--blue-mid);background:var(--blue-lt)}
+.ind-card.selected{border-color:var(--blue);background:var(--blue-lt)}
+.ind-icon{font-size:24px;margin-bottom:6px}
+.ind-name{font-size:12px;font-weight:600;color:var(--dark)}
+.ind-sub{font-size:10px;color:var(--gray);margin-top:2px}
+
+/* SCORE GRID */
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.score-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.score-item-name{font-size:12px;font-weight:600;color:var(--dark);line-height:1.4;flex:1;margin-right:8px}
+.score-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;flex-shrink:0}
+.score-input-row{display:flex;align-items:center;gap:8px}
+.score-number{width:44px;padding:5px 8px;font-size:14px;font-weight:700;text-align:center;border:1px solid var(--border);border-radius:6px;color:var(--dark)}
+.score-max{font-size:12px;color:var(--gray)}
+.score-bar{flex:1;height:4px;background:var(--gray-lt);border-radius:2px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:2px;transition:width .3s}
+
+/* QA */
+.qa-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.qa-q{font-size:12px;font-weight:600;color:var(--dark);margin-bottom:8px}
+.qa-opts{display:flex;flex-direction:column;gap:5px}
+.qa-opt{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:12px;color:var(--gray);transition:all .15s}
+.qa-opt:hover{background:var(--blue-lt)}
+.qa-opt.selected{background:var(--blue-lt);border-color:var(--blue-mid);color:var(--blue-dk);font-weight:500}
+.qa-opt-dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0}
+.qa-opt.selected .qa-opt-dot{background:var(--blue);border-color:var(--blue)}
+
+/* ANALYSIS */
+.analysis-card{border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid}
+.analysis-card.blue{background:var(--blue-lt);border-color:#B5D4F4}
+.analysis-card.teal{background:var(--teal-lt);border-color:#9FE1CB}
+.analysis-card.amber{background:var(--amber-lt);border-color:#FAC775}
+.analysis-card.red{background:var(--red-lt);border-color:#F7C1C1}
+.analysis-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.analysis-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;flex-shrink:0}
+.analysis-icon.blue{background:var(--blue)}
+.analysis-icon.teal{background:var(--teal)}
+.analysis-icon.amber{background:var(--amber)}
+.analysis-icon.red{background:var(--red)}
+.analysis-title{font-size:13px;font-weight:600;color:var(--dark)}
+.analysis-body{font-size:12px;color:var(--gray);line-height:1.6}
+.analysis-list{list-style:none;margin-top:6px}
+.analysis-list li{font-size:12px;color:var(--dark);padding:3px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.analysis-list li:last-child{border:none}
+.analysis-list li::before{content:'→ ';color:var(--blue);font-weight:600}
+
+/* METRICS */
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.metric-chip{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-align:center}
+.metric-chip-val{font-size:20px;font-weight:700}
+.metric-chip-lbl{font-size:10px;color:var(--gray);margin-top:2px}
+.metric-chip-val.blue{color:var(--blue)}
+.metric-chip-val.teal{color:var(--teal)}
+.metric-chip-val.amber{color:var(--amber)}
+.metric-chip-val.red{color:var(--red)}
+
+/* QUICK WIN */
+.qw-preview{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.qw-rank{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.qw-body{flex:1}
+.qw-title{font-size:13px;font-weight:600;color:var(--dark);margin-bottom:3px}
+.qw-desc{font-size:12px;color:var(--gray);line-height:1.5}
+.qw-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;margin-top:5px}
+
+/* GEN CARD */
+.gen-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px}
+.gen-card-title{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:4px}
+.gen-card-sub{font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.5}
+.gen-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;font-size:13px;font-weight:600;transition:all .15s;text-align:left;margin-bottom:8px}
+.gen-btn:last-child{margin-bottom:0}
+.gen-btn.primary{background:var(--blue);color:#fff}
+.gen-btn.primary:hover{background:var(--blue-dk)}
+.gen-btn.secondary{background:var(--gray-lt);color:var(--dark);border:1px solid var(--border)}
+.gen-btn.secondary:hover{background:#e8e6e0}
+.gen-btn.teal{background:var(--teal);color:#fff}
+.gen-btn.teal:hover{background:#085041}
+.gen-btn-icon{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.gen-btn.secondary .gen-btn-icon{background:rgba(0,0,0,.06)}
+.gen-btn-text{flex:1}
+.gen-btn-sub{font-size:10px;opacity:.7;margin-top:1px;font-weight:400}
+.output-preview{background:var(--gray-lt);border-radius:10px;padding:16px;margin-top:12px;font-size:12px;color:var(--gray);line-height:1.7;white-space:pre-line;max-height:300px;overflow-y:auto;font-family:monospace}
+
+/* NAV */
+.nav-row{display:flex;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.btn-back{padding:10px 20px;font-size:13px;font-weight:500;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:#fff;color:var(--gray);font-family:'Be Vietnam Pro',sans-serif}
+.btn-back:hover{background:var(--gray-lt)}
+.btn-next{padding:10px 24px;font-size:13px;font-weight:600;border:none;border-radius:8px;cursor:pointer;background:var(--blue);color:#fff;font-family:'Be Vietnam Pro',sans-serif;margin-left:auto}
+.btn-next:hover{background:var(--blue-dk)}
+
+/* PROGRESS */
+.top-progress{background:#fff;border-bottom:1px solid var(--border);padding:12px 36px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+.progress-steps{display:flex;gap:6px;flex:1}
+.ps{height:3px;border-radius:2px;flex:1;background:var(--border);transition:background .3s}
+.ps.done{background:var(--teal)}
+.ps.active{background:var(--blue)}
+.progress-label{font-size:12px;color:var(--gray);flex-shrink:0}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:10px;margin:20px 0 16px}
+.divider span{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:100;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+
+/* PRINT */
+@media print{
+  .sidebar,.top-progress,.nav-row,.gen-btn,.output-preview{display:none!important}
+  .app{display:block}
+  .step-panel{display:block!important;padding:0}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- SIDEBAR -->
+<div class="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <div class="sb-logo-dot"></div>
+      <div><span class="sb-logo-text">CNV CDP</span> <span class="sb-logo-sub">× Zalo</span></div>
+    </div>
+    <div class="sb-title">Audit Report<br>Generator v2</div>
+    <div class="sb-sub">Đa ngành · Nhập 1 lần → Báo cáo hoàn chỉnh</div>
+  </div>
+  <div class="sb-industry">
+    <div class="sb-industry-chip" id="sb-ind-label">Chọn ngành ở Bước 1</div>
+  </div>
+  <div class="sb-steps">
+    <div class="sb-step active" onclick="gotoStep(1)" id="sbstep-1">
+      <div class="sb-step-num">1</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Thông tin khách hàng</div>
+        <div class="sb-step-sub">Tên, ngành, quy mô</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(2)" id="sbstep-2">
+      <div class="sb-step-num">2</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Kết quả pre-Audit</div>
+        <div class="sb-step-sub">6 câu trả lời từ khách</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(3)" id="sbstep-3">
+      <div class="sb-step-num">3</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Điểm số 10 nhóm</div>
+        <div class="sb-step-sub">Checklist 50 điểm</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(4)" id="sbstep-4">
+      <div class="sb-step-num">4</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Phân tích tự động</div>
+        <div class="sb-step-sub">Insight + Quick Win</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(5)" id="sbstep-5">
+      <div class="sb-step-num">5</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Xuất báo cáo</div>
+        <div class="sb-step-sub">PDF · HTML · Zalo</div>
+      </div>
+    </div>
+  </div>
+  <div class="sb-preview">
+    <div class="sb-preview-label">Điểm Audit realtime</div>
+    <div class="sb-score">
+      <div class="sb-score-chip">
+        <div class="sb-score-val" id="live-score">0/50</div>
+        <div class="sb-score-lbl">Điểm hiện tại</div>
+      </div>
+      <div class="sb-score-chip">
+        <div class="sb-score-val" id="live-pct">0%</div>
+        <div class="sb-score-lbl">Hoàn thiện</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN -->
+<div class="main">
+  <div class="top-progress">
+    <div class="progress-steps">
+      <div class="ps active" id="ps1"></div>
+      <div class="ps" id="ps2"></div>
+      <div class="ps" id="ps3"></div>
+      <div class="ps" id="ps4"></div>
+      <div class="ps" id="ps5"></div>
+    </div>
+    <div class="progress-label" id="progress-label">Bước 1 / 5</div>
+  </div>
+
+  <!-- STEP 1 -->
+  <div class="step-panel active" id="panel-1">
+    <div class="panel-header">
+      <div class="panel-num">Bước 01</div>
+      <div class="panel-title">Thông tin khách hàng</div>
+      <div class="panel-sub">Chọn ngành trước — hệ thống tự điều chỉnh toàn bộ checklist và đề xuất phù hợp.</div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">Ngành kinh doanh *</label>
+      <div class="industry-grid" id="industry-grid">
+        <div class="ind-card selected" onclick="selectIndustry('spa',this)">
+          <div class="ind-icon">💆</div>
+          <div class="ind-name">Spa / Thẩm mỹ</div>
+          <div class="ind-sub">Clinic / Nail / Tóc</div>
+        </div>
+        <div class="ind-card" onclick="selectIndustry('fnb',this)">
+          <div class="ind-icon">🍜</div>
+          <div class="ind-name">F&B / Nhà hàng</div>
+          <div class="ind-sub">Chuỗi / Quán ăn</div>
+        </div>
+        <div class="ind-card" onclick="selectIndustry('retail',this)">
+          <div class="ind-icon">👔</div>
+          <div class="ind-name">Bán lẻ / Thời trang</div>
+          <div class="ind-sub">Đồng hồ / Trang sức</div>
+        </div>
+        <div class="ind-card" onclick="selectIndustry('auto',this)">
+          <div class="ind-icon">🚗</div>
+          <div class="ind-name">Auto / Garage</div>
+          <div class="ind-sub">Ô tô / Xe máy</div>
+        </div>
+        <div class="ind-card" onclick="selectIndustry('fmcg',this)">
+          <div class="ind-icon">📦</div>
+          <div class="ind-name">FMCG / D2C</div>
+          <div class="ind-sub">Nhà sản xuất / NPP</div>
+        </div>
+        <div class="ind-card" onclick="selectIndustry('fitness',this)">
+          <div class="ind-icon">💪</div>
+          <div class="ind-name">Fitness / Gym</div>
+          <div class="ind-sub">Yoga / Pilates</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="field-row">
+      <div>
+        <label class="field-label">Tên khách hàng / Thương hiệu *</label>
+        <input type="text" id="f-name" placeholder="Ví dụ: Spa Ngọc Anh / Chuỗi Phở 24" oninput="updateLive()">
+      </div>
+      <div>
+        <label class="field-label">Người liên hệ</label>
+        <input type="text" id="f-contact" placeholder="Chị Ngọc Anh – Giám đốc">
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <label class="field-label">Ngày thực hiện Audit</label>
+        <input type="date" id="f-date">
+      </div>
+      <div>
+        <label class="field-label">Số chi nhánh</label>
+        <select id="f-branches">
+          <option value="1">1 chi nhánh</option>
+          <option value="2-3">2–3 chi nhánh</option>
+          <option value="4-10">4–10 chi nhánh</option>
+          <option value="10+">Trên 10 chi nhánh</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <label class="field-label">Phần mềm quản lý hiện tại</label>
+        <select id="f-software"></select>
+      </div>
+      <div>
+        <label class="field-label">Tư vấn viên CNV</label>
+        <input type="text" id="f-consultant" placeholder="Nguyễn Viết Cường" value="Nguyễn Viết Cường">
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Ghi chú thêm</label>
+      <textarea id="f-note" placeholder="Bối cảnh đặc biệt, yêu cầu riêng của khách..."></textarea>
+    </div>
+    <div class="nav-row">
+      <button class="btn-next" onclick="gotoStep(2)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 2 -->
+  <div class="step-panel" id="panel-2">
+    <div class="panel-header">
+      <div class="panel-num">Bước 02</div>
+      <div class="panel-title">Kết quả form pre-Audit</div>
+      <div class="panel-sub">Nhập lại câu trả lời từ form khách đã điền — hệ thống sẽ tự phân tích và điền vào báo cáo.</div>
+    </div>
+    <div id="qa-container"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(1)">← Quay lại</button>
+      <button class="btn-next" onclick="gotoStep(3)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 3 -->
+  <div class="step-panel" id="panel-3">
+    <div class="panel-header">
+      <div class="panel-num">Bước 03</div>
+      <div class="panel-title">Điểm số 10 nhóm Audit</div>
+      <div class="panel-sub">Nhập điểm từ checklist. Hệ thống tự tính phần trăm và màu sắc realtime.</div>
+    </div>
+    <div class="score-grid" id="score-grid"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(2)">← Quay lại</button>
+      <button class="btn-next" onclick="gotoStep(4)">Phân tích tự động →</button>
+    </div>
+  </div>
+
+  <!-- STEP 4 -->
+  <div class="step-panel" id="panel-4">
+    <div class="panel-header">
+      <div class="panel-num">Bước 04</div>
+      <div class="panel-title">Phân tích tự động</div>
+      <div class="panel-sub">Dựa trên điểm số + câu trả lời pre-Audit — hệ thống tự tạo insight và đề xuất theo ngành.</div>
+    </div>
+    <div id="analysis-content"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(3)">← Quay lại</button>
+      <button class="btn-next" onclick="gotoStep(5)">Xuất báo cáo →</button>
+    </div>
+  </div>
+
+  <!-- STEP 5 -->
+  <div class="step-panel" id="panel-5">
+    <div class="panel-header">
+      <div class="panel-num">Bước 05</div>
+      <div class="panel-title">Xuất tài liệu</div>
+      <div class="panel-sub">Chọn loại tài liệu phù hợp với tình huống tư vấn.</div>
+    </div>
+    <div class="metrics-row" id="final-metrics"></div>
+
+    <div class="gen-card">
+      <div class="gen-card-title">📄 Báo cáo PDF đầy đủ</div>
+      <div class="gen-card-sub">Mở trang báo cáo đẹp → nhấn Ctrl+P → Save as PDF. Hỗ trợ đầy đủ tiếng Việt có dấu. Giao khách trong 24h sau buổi Audit.</div>
+      <button class="gen-btn primary" onclick="generatePrintReport()">
+        <div class="gen-btn-icon">📄</div>
+        <div class="gen-btn-text">Mở báo cáo để in PDF<div class="gen-btn-sub">Mở tab mới → Ctrl+P → Save as PDF</div></div>
+      </button>
+    </div>
+
+    <div class="gen-card">
+      <div class="gen-card-title">📱 Roadmap 90 ngày (gửi Zalo)</div>
+      <div class="gen-card-sub">Tải file HTML cá nhân hóa. Gửi qua Zalo — khách mở trên điện thoại đọc được ngay. Tự động điền tên, điểm số, Quick Win theo ngành.</div>
+      <button class="gen-btn teal" onclick="generateRoadmapHTML()">
+        <div class="gen-btn-icon">📱</div>
+        <div class="gen-btn-text">Tải Roadmap HTML<div class="gen-btn-sub">File .html · Gửi được qua Zalo · Mobile-friendly</div></div>
+      </button>
+    </div>
+
+    <div class="gen-card">
+      <div class="gen-card-title">💬 Tin nhắn Zalo tóm tắt</div>
+      <div class="gen-card-sub">Đoạn text ngắn gọn — copy paste gửi ngay cho khách sau buổi audit. Tóm tắt điểm số + 3 vấn đề chính + bước tiếp theo.</div>
+      <button class="gen-btn secondary" onclick="generateZaloSummary()">
+        <div class="gen-btn-icon">💬</div>
+        <div class="gen-btn-text">Tạo tin nhắn Zalo<div class="gen-btn-sub">Copy-paste được ngay</div></div>
+      </button>
+      <div class="output-preview" id="zalo-preview" style="display:none"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(4)">← Quay lại</button>
+    </div>
+  </div>
+</div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// INDUSTRY CONFIG
+// ═══════════════════════════════════════════════════════
+const IC = {
+  spa: {
+    label: 'Spa / Thẩm mỹ / Clinic',
+    software: ['KiotViet','Salon Soft / SalonBook','Phần mềm riêng','Excel / Google Sheets','Chưa có'],
+    groups: [
+      {name:'Zalo OA – Thiết lập & vận hành',max:6},
+      {name:'Thu data tại điểm bán',max:6},
+      {name:'Booking & Nhắc lịch tự động',max:5},
+      {name:'Chăm sóc sau dịch vụ',max:5},
+      {name:'Quản lý liệu trình & Topup',max:5},
+      {name:'Kích hoạt lại khách cũ',max:5},
+      {name:'ZNS & Broadcast – Nội dung',max:5},
+      {name:'Gamification & Thu data mới',max:4},
+      {name:'Dashboard & Đo lường',max:5},
+      {name:'Tích hợp & Hạ tầng kỹ thuật',max:4},
+    ],
+    quickwins: [
+      {title:'Cài ZNS nhắc lịch 24h trước',desc:'Giảm no-show 20–30% ngay từ tuần đầu. Đăng ký template 3 ngày, setup automation 1 ngày.',time:'3–5 ngày',group:2},
+      {title:'Welcome message + Voucher 30K',desc:'Khách follow OA nhận voucher có hạn 7 ngày. Tăng tỷ lệ chuyển đổi follow → mua.',time:'1 ngày',group:0},
+      {title:'QR tag chi nhánh + SOP 3 câu',desc:'QR riêng mỗi chi nhánh + SOP nhân viên hỏi khách. Tăng data thu 3–5 lần so với hiện tại.',time:'3–5 ngày',group:1},
+      {title:'Flow post-service: cảm ơn → đánh giá',desc:'D+1 cảm ơn. D+3 đánh giá. D+7 cross-sell dịch vụ tiếp theo. Tăng rebooking +15%.',time:'5–7 ngày',group:3},
+      {title:'Flow re-engagement 30 ngày',desc:'Tự động offer quay lại sau 30 ngày vắng. Gắn voucher kích mua. Giảm churn 20–30%.',time:'3–5 ngày',group:5},
+      {title:'Mini Game vòng quay thu lead',desc:'Vòng quay may mắn – điều kiện chơi: consent SĐT. Thu 5.000–10.000 lead/game.',time:'7–10 ngày',group:7},
+    ],
+    q3:{label:'Vấn đề lớn nhất hiện tại?',opts:[
+      {v:'noshow',l:'Tỷ lệ no-show / hủy lịch cao'},
+      {v:'rebooking',l:'Khách đến 1 lần rồi không quay lại'},
+      {v:'data',l:'Data khách hàng rời rạc, không khai thác được'},
+      {v:'manual',l:'Nhân viên mất nhiều thời gian xử lý thủ công'},
+    ]},
+    q4:{label:'Tỷ lệ rebooking hiện tại?',opts:[
+      {v:'very-low',l:'Dưới 20% – rất thấp'},
+      {v:'low',l:'20–35% – trung bình'},
+      {v:'mid',l:'35–50% – khá tốt'},
+      {v:'good',l:'Trên 50% – tốt'},
+      {v:'unknown',l:'Chưa theo dõi chỉ số này'},
+    ]},
+    pkg:{
+      low:{name:'Mini App Basic + CDP Cơ bản',price:'~20–25 triệu/năm',desc:'Phù hợp ngân sách tiết kiệm. Đủ để ZNS nhắc lịch + tích điểm + welcome flow.'},
+      mid:{name:'Mini App Pro + CDP Tiêu chuẩn + Booking',price:'~50–55 triệu/năm',desc:'Giải quyết top 3 vấn đề: no-show, rebooking, giữ chân khách trong 90 ngày.'},
+      high:{name:'Combo Pro + Liệu trình + Topup + Gamification',price:'~70–80 triệu/năm',desc:'Full stack Spa: booking, liệu trình, topup, gamification, re-engagement. ROI 3–4x.'},
+    },
+    kpi4:{noshow:'Giảm no-show',rebooking:'Tăng rebooking rate',data:'Xây data KH',manual:'Tự động hóa'},
+    roadmap:[
+      {month:'Tháng 1',title:'Xây hạ tầng nền tảng',items:['ZNS nhắc lịch 24h','Welcome message + Voucher','QR tag chi nhánh','Form thu data 5 trường','Broadcast 2 lần/tháng'],kpi:'KPI: +200 lead/tháng · No-show -20%'},
+      {month:'Tháng 2',title:'Automation & Loyalty',items:['Mini App: booking, tích điểm','Flow post-service 3 bước','Kết nối POS qua API','Flow re-engagement 30 ngày','Topup thẻ trả trước'],kpi:'KPI: Rebooking +15% · Doanh thu Zalo đo được'},
+      {month:'Tháng 3',title:'Scale & Gamification',items:['Mini Game vòng quay','ZNS theo nhóm RFM','Dashboard 5 KPI','Sinh nhật tự động','Review & tối ưu flow'],kpi:'KPI: Doanh thu Zalo +30–50% so T1'},
+    ],
+  },
+  fnb: {
+    label: 'F&B / Nhà hàng / Chuỗi',
+    software: ['KiotViet','POS365 / iPOS','Sapo (miễn phí kết nối)','Phần mềm riêng','Excel / Google Sheets','Chưa có'],
+    groups: [
+      {name:'Zalo OA – Thiết lập & vận hành',max:5},
+      {name:'Thu data KH tại điểm bán',max:6},
+      {name:'Đặt bàn & Nhắc lịch tự động',max:5},
+      {name:'Chăm sóc sau bữa ăn / đơn hàng',max:5},
+      {name:'Tích điểm & Phân hạng KH',max:5},
+      {name:'Kích hoạt lại khách cũ',max:5},
+      {name:'ZNS & Broadcast – Nội dung',max:5},
+      {name:'Gamification & Flash sale',max:5},
+      {name:'Dashboard & Đo lường',max:5},
+      {name:'Tích hợp POS & Hạ tầng',max:4},
+    ],
+    quickwins: [
+      {title:'QR tích điểm tại bàn / quầy',desc:'KH scan → follow OA → tích điểm tự động. Thu data thực tế từng lượt khách. Tăng data 3–5x so với ghi tay.',time:'2–3 ngày',group:1},
+      {title:'ZNS confirm đặt bàn + nhắc 2h trước',desc:'Xác nhận đặt bàn tự động + nhắc 2 giờ trước khi đến. Giảm no-show 25–35%.',time:'3–5 ngày',group:2},
+      {title:'Flow sau bữa ăn: cảm ơn + review',desc:'D+1 lời cảm ơn + link đánh giá Google. D+7 voucher lần sau. Tăng LTV và review tích cực.',time:'5–7 ngày',group:3},
+      {title:'Flash sale theo khung giờ vắng khách',desc:'Flat-sale buổi trưa/chiều ế. Gửi Broadcast → chuyển đổi ngay. Tăng doanh thu giờ vắng 15–20%.',time:'3–5 ngày',group:7},
+      {title:'Birthday flow tặng combo đặc biệt',desc:'Tự động ZNS chúc sinh nhật + tặng combo ưu đãi. Tỷ lệ redemption 40–60%.',time:'3–5 ngày',group:4},
+      {title:'Re-engagement KH 45 ngày vắng',desc:'Tự động offer "Quay lại nhận ưu đãi" sau 45 ngày không ghé. Giảm churn 20–25%.',time:'3–5 ngày',group:5},
+    ],
+    q3:{label:'Vấn đề lớn nhất hiện tại?',opts:[
+      {v:'noshow',l:'Tỷ lệ no-show / hủy bàn cao'},
+      {v:'frequency',l:'Khách đến 1–2 lần rồi không quay lại'},
+      {v:'data',l:'Không biết khách là ai, không có data'},
+      {v:'offpeak',l:'Giờ vắng khách, doanh thu không đều'},
+    ]},
+    q4:{label:'Tần suất khách quay lại trung bình?',opts:[
+      {v:'very-low',l:'Dưới 1 lần/tháng – rất thấp'},
+      {v:'low',l:'1–2 lần/tháng'},
+      {v:'mid',l:'3–5 lần/tháng'},
+      {v:'good',l:'Trên 5 lần/tháng – thường xuyên'},
+      {v:'unknown',l:'Chưa theo dõi chỉ số này'},
+    ]},
+    pkg:{
+      low:{name:'Mini App Basic + CDP Cơ bản',price:'~20–25 triệu/năm',desc:'Khởi đầu 1–2 chi nhánh: tích điểm, broadcast, ZNS đặt bàn cơ bản.'},
+      mid:{name:'Mini App Pro + CDP Tiêu chuẩn + Đặt bàn + Flat-sale',price:'~45–55 triệu/năm',desc:'Full stack 2–5 chi nhánh: giải quyết no-show, tăng frequency, flash sale khung giờ.'},
+      high:{name:'Combo Pro + Topping + Đặt bàn + Pick Up + Gamification',price:'~65–80 triệu/năm',desc:'Full stack F&B: delivery, dine-in, takeaway, loyalty, gamification. ROI 3–5x.'},
+    },
+    kpi4:{noshow:'Giảm no-show',frequency:'Tăng tần suất quay lại',data:'Xây data KH',offpeak:'Tăng doanh thu giờ vắng'},
+    roadmap:[
+      {month:'Tháng 1',title:'Xây hạ tầng dữ liệu',items:['QR tích điểm tại bàn','ZNS confirm đặt bàn','Welcome message + Voucher','Broadcast 2 lần/tháng','SOP nhân viên mời follow OA'],kpi:'KPI: +300 data KH/tháng · No-show -25%'},
+      {month:'Tháng 2',title:'Loyalty & Tự động hóa',items:['Mini App tích điểm + phân hạng','Flow sau bữa ăn 3 bước','Birthday flow tặng combo','Re-engagement 45 ngày','Kết nối POS real-time'],kpi:'KPI: Frequency +20% · Basket size +15%'},
+      {month:'Tháng 3',title:'Scale & Gamification',items:['Flash sale theo khung giờ','Mini Game trúng voucher','ZNS theo nhóm RFM','Dashboard doanh thu Zalo','Upsell gói VIP membership'],kpi:'KPI: Doanh thu Zalo +40–60% so T1'},
+    ],
+  },
+  retail: {
+    label: 'Bán lẻ / Thời trang / Đồng hồ',
+    software: ['KiotViet','Sapo (miễn phí kết nối)','Haravan','Phần mềm riêng','Chưa có'],
+    groups: [
+      {name:'Zalo OA – Thiết lập & vận hành',max:5},
+      {name:'Thu data KH & Tích điểm tại POS',max:6},
+      {name:'Chương trình Loyalty & Phân hạng',max:6},
+      {name:'Chăm sóc sau mua & Cross-sell',max:5},
+      {name:'Kênh D2C & Bán hàng qua Zalo',max:5},
+      {name:'Kích hoạt lại khách cũ',max:5},
+      {name:'ZNS & Broadcast – Nội dung',max:5},
+      {name:'Gamification & Affiliate',max:4},
+      {name:'Dashboard & Đo lường',max:5},
+      {name:'Tích hợp POS & Hạ tầng',max:4},
+    ],
+    quickwins: [
+      {title:'Số hóa thẻ thành viên lên Zalo',desc:'KH có thẻ cũ → chuyển lên Mini App. Không cần thẻ vật lý. Tích điểm tự động khi mua hàng tại POS.',time:'3–5 ngày',group:2},
+      {title:'Broadcast BST mới theo hạng thành viên',desc:'Phân đoạn theo hạng → gửi bộ sưu tập phù hợp. VIP xem hàng exclusive trước. Tăng CTR 2–3x.',time:'1–2 ngày',group:6},
+      {title:'Flow sau mua: care + cross-sell',desc:'D+3 hỏi thăm. D+7 gợi ý phụ kiện phù hợp. D+14 ưu đãi mua thêm. Tăng basket size +20%.',time:'5–7 ngày',group:3},
+      {title:'Bảo hành điện tử qua QR sản phẩm',desc:'QR trên sản phẩm → kích hoạt bảo hành. Follow hành trình KH sau mua. Tăng trust và dữ liệu.',time:'3–5 ngày',group:4},
+      {title:'Affiliate CTV bán hàng qua Zalo',desc:'CTV chia sẻ link → hoa hồng tự động. Mở rộng kênh bán không tốn chi phí cố định.',time:'7–10 ngày',group:7},
+      {title:'Re-engagement KH 60 ngày vắng',desc:'Tự động offer "Quay lại" sau 60 ngày. Gắn voucher kích mua. Giảm churn 15–20%.',time:'3–5 ngày',group:5},
+    ],
+    q3:{label:'Vấn đề lớn nhất hiện tại?',opts:[
+      {v:'churn',l:'Khách mua 1 lần rồi không quay lại'},
+      {v:'data',l:'Không biết ai là KH VIP, không có data hành vi'},
+      {v:'d2c',l:'Phụ thuộc sàn TMĐT, margin thấp'},
+      {v:'referral',l:'Không có kênh giới thiệu KH mới hiệu quả'},
+    ]},
+    q4:{label:'Tần suất mua lại trung bình?',opts:[
+      {v:'very-low',l:'Dưới 2 lần/năm – rất thấp'},
+      {v:'low',l:'2–4 lần/năm'},
+      {v:'mid',l:'4–6 lần/năm'},
+      {v:'good',l:'Trên 6 lần/năm – tốt'},
+      {v:'unknown',l:'Chưa theo dõi chỉ số này'},
+    ]},
+    pkg:{
+      low:{name:'Mini App Basic + CDP Cơ bản',price:'~20–25 triệu/năm',desc:'Khởi đầu: số hóa thẻ thành viên + tích điểm + broadcast cơ bản.'},
+      mid:{name:'Mini App Pro + CDP Tiêu chuẩn + Kết nối POS',price:'~55–60 triệu/năm',desc:'Full loyalty: phân hạng, cross-sell tự động, D2C Zalo, kết nối POS real-time.'},
+      high:{name:'Combo Pro + Ecom + Affiliate + Gamification + Bảo hành',price:'~80–95 triệu/năm',desc:'Platform bán lẻ hoàn chỉnh: D2C, affiliate, loyalty cao cấp, gamification. ROI 4–5x.'},
+    },
+    kpi4:{churn:'Tăng tần suất mua lại',data:'Xây data hành vi KH',d2c:'Phát triển kênh D2C',referral:'Tăng referral KH mới'},
+    roadmap:[
+      {month:'Tháng 1',title:'Số hóa thẻ thành viên',items:['Chuyển thẻ cũ lên Mini App','QR tích điểm tại POS','Kết nối POS real-time','Phân hạng KH tự động','Broadcast BST mới 2 lần/tháng'],kpi:'KPI: 70% KH cũ lên app · Data đầy đủ'},
+      {month:'Tháng 2',title:'Loyalty & Cross-sell',items:['Flow sau mua 3 bước','Bảo hành điện tử QR','Birthday flow tặng voucher','D2C shop trên Mini App','Re-engagement 60 ngày'],kpi:'KPI: Basket size +20% · Repeat purchase +15%'},
+      {month:'Tháng 3',title:'Affiliate & Scale',items:['Affiliate CTV bán hàng','Mini Game mở mùa sale','ZNS broadcast theo RFM','Dashboard LTV × hạng','Gamification sự kiện'],kpi:'KPI: Doanh thu D2C Zalo đo được · CTV +30%'},
+    ],
+  },
+  auto: {
+    label: 'Auto / Garage / Ô tô',
+    software: ['Phần mềm garage riêng','KiotViet','Odoo','Excel / Google Sheets','Chưa có'],
+    groups: [
+      {name:'Zalo OA – Thiết lập & vận hành',max:5},
+      {name:'Thu data KH & Thông tin xe',max:6},
+      {name:'Nhắc bảo dưỡng & Lịch hẹn tự động',max:6},
+      {name:'Chăm sóc sau dịch vụ',max:5},
+      {name:'Quản lý xe & Lịch sử sửa chữa',max:5},
+      {name:'Kích hoạt lại khách cũ',max:5},
+      {name:'ZNS & Broadcast – Nội dung',max:5},
+      {name:'Upsell phụ tùng & Cross-sell',max:4},
+      {name:'Dashboard & Đo lường',max:5},
+      {name:'Tích hợp hệ thống',max:4},
+    ],
+    quickwins: [
+      {title:'ZNS nhắc bảo dưỡng theo km / thời gian',desc:'Tự động tính ngày bảo dưỡng tiếp theo và gửi ZNS trước 2 tuần. Tăng tỷ lệ quay lại đúng hạn 30–40%.',time:'3–5 ngày',group:2},
+      {title:'QR nhận diện xe & KH khi vào xưởng',desc:'KH scan QR cổng → hệ thống nhận diện xe + lịch sử sửa chữa. Chuyên nghiệp và nhanh hơn ghi tay.',time:'3–5 ngày',group:1},
+      {title:'Flow sau dịch vụ: hỏi thăm + NPS',desc:'D+1 hỏi thăm xe sau dịch vụ. D+3 link đánh giá. D+30 nhắc kiểm tra dầu. Tăng NPS và rebooking.',time:'5–7 ngày',group:3},
+      {title:'Cảnh báo hết hạn đăng kiểm / bảo hiểm',desc:'Tự động ZNS nhắc trước 30 ngày. KH cực appreciate. Tăng loyalty và referral tự nhiên.',time:'3–5 ngày',group:4},
+      {title:'Upsell phụ tùng theo mùa',desc:'Broadcast phụ tùng mùa mưa / mùa đông. Phân đoạn theo dòng xe. Tăng doanh thu phụ tùng 20–30%.',time:'2–3 ngày',group:7},
+      {title:'Re-engagement KH 90 ngày vắng',desc:'Tự động offer "Kiểm tra xe miễn phí" sau 90 ngày. Giảm churn KH bảo dưỡng định kỳ.',time:'3–5 ngày',group:5},
+    ],
+    q3:{label:'Vấn đề lớn nhất hiện tại?',opts:[
+      {v:'noshow',l:'KH đặt lịch nhưng không đến'},
+      {v:'retention',l:'KH bảo dưỡng 1 lần rồi đi garage khác'},
+      {v:'data',l:'Không có data xe, không nhắc bảo dưỡng được'},
+      {v:'manual',l:'Nhân viên phải gọi điện nhắc thủ công'},
+    ]},
+    q4:{label:'Tỷ lệ KH quay lại bảo dưỡng đúng hạn?',opts:[
+      {v:'very-low',l:'Dưới 20% – rất thấp'},
+      {v:'low',l:'20–35%'},
+      {v:'mid',l:'35–50%'},
+      {v:'good',l:'Trên 50% – tốt'},
+      {v:'unknown',l:'Chưa đo được'},
+    ]},
+    pkg:{
+      low:{name:'Mini App Basic + CDP Cơ bản',price:'~20–25 triệu/năm',desc:'Bắt đầu: thu data xe, ZNS nhắc bảo dưỡng, broadcast phụ tùng theo mùa.'},
+      mid:{name:'Mini App Pro + CDP Tiêu chuẩn + Quản lý xe',price:'~55–60 triệu/năm',desc:'Hệ thống đầy đủ: nhắc bảo dưỡng tự động, lịch sử xe, NPS, upsell phụ tùng.'},
+      high:{name:'Combo Pro + Quản lý xe & Odoo + Khảo sát + Đánh giá',price:'~70–80 triệu/năm',desc:'Full stack Auto: kết nối Odoo, QR xe, toàn bộ automation vòng đời sở hữu xe.'},
+    },
+    kpi4:{noshow:'Giảm no-show',retention:'Tăng tỷ lệ bảo dưỡng đúng hạn',data:'Xây data xe & KH',manual:'Tự động hóa nhắc nhở'},
+    roadmap:[
+      {month:'Tháng 1',title:'Xây data & nhắc tự động',items:['QR nhận diện xe tại cổng','Thu data xe: km, ngày bảo dưỡng','ZNS nhắc lịch hẹn 24h','Welcome message khi vào xưởng','SOP nhân viên thu data'],kpi:'KPI: 100% KH có data xe · No-show -25%'},
+      {month:'Tháng 2',title:'Automation & Loyalty',items:['ZNS nhắc bảo dưỡng theo km','Flow post-service NPS','Cảnh báo đăng kiểm / bảo hiểm','Re-engagement 90 ngày','Broadcast phụ tùng theo mùa'],kpi:'KPI: Tỷ lệ quay lại +30% · NPS tăng'},
+      {month:'Tháng 3',title:'Upsell & Mở rộng',items:['Upsell gói bảo dưỡng định kỳ','Dashboard doanh thu theo xe','Đánh giá 5 sao tự động','Referral: giới thiệu bạn bè','Kết nối Odoo nếu có'],kpi:'KPI: Doanh thu phụ tùng +25% · LTV tăng'},
+    ],
+  },
+  fmcg: {
+    label: 'FMCG / D2C / Nhà sản xuất',
+    software: ['ERP / SAP / Oracle','DMS phân phối','Phần mềm riêng','Excel / Google Sheets','Chưa có'],
+    groups: [
+      {name:'Zalo OA – Thiết lập & vận hành',max:5},
+      {name:'Thu data KH qua đại lý & D2C',max:7},
+      {name:'Hệ thống Affiliate & Phân phối',max:7},
+      {name:'Chăm sóc KH cuối & Brand loyalty',max:5},
+      {name:'QR tích điểm & Gamification',max:5},
+      {name:'Re-engagement & Win-back',max:4},
+      {name:'ZNS & Broadcast – Nội dung',max:5},
+      {name:'Kênh D2C trên Zalo',max:4},
+      {name:'Dashboard & Đo lường',max:4},
+      {name:'Tích hợp hệ thống phân phối',max:4},
+    ],
+    quickwins: [
+      {title:'QR code trên sản phẩm → tích điểm D2C',desc:'In QR lên bao bì → KH scan → follow OA + tích điểm. Thu data end-user không qua đại lý.',time:'5–7 ngày',group:1},
+      {title:'Affiliate CTV – mã giới thiệu = SĐT',desc:'CTV dùng SĐT làm mã giới thiệu. F1 → F2 đều nhận điểm. Scale kênh bán không tốn hoa hồng cố định.',time:'7–10 ngày',group:2},
+      {title:'Game Vòng quay may mắn trên Mini App',desc:'Điều kiện chơi: consent SĐT. Thu 5.000–10.000 lead mỗi chiến dịch. Tăng brand awareness.',time:'7–10 ngày',group:4},
+      {title:'ZNS thông báo đổi điểm / lên hạng',desc:'Tự động ZNS khi KH tích đủ điểm đổi quà. Tăng engagement và hành vi tái mua.',time:'3–5 ngày',group:3},
+      {title:'Broadcast theo khu vực phân phối',desc:'Phân đoạn KH theo tỉnh / khu vực. Gửi khuyến mãi đúng vùng. Tăng sell-through rate.',time:'2–3 ngày',group:6},
+      {title:'D2C Ecommerce trực tiếp trên Mini App',desc:'Bán thẳng cho end-user không qua đại lý. Kiểm soát giá và trải nghiệm KH cuối.',time:'10–14 ngày',group:7},
+    ],
+    q3:{label:'Vấn đề lớn nhất hiện tại?',opts:[
+      {v:'data',l:'Không có data KH cuối – chỉ có data đại lý'},
+      {v:'d2c',l:'Muốn xây kênh D2C nhưng chưa có hạ tầng'},
+      {v:'affiliate',l:'Cần scale kênh bán qua CTV hiệu quả hơn'},
+      {v:'loyalty',l:'Chưa có chương trình loyalty cho KH cuối'},
+    ]},
+    q4:{label:'Hiện tại có data KH cuối không?',opts:[
+      {v:'none',l:'Chưa có – toàn bộ qua đại lý'},
+      {v:'partial',l:'Có một phần – nhưng không đầy đủ'},
+      {v:'mid',l:'Có data nhưng chưa khai thác được'},
+      {v:'good',l:'Có data đầy đủ và đang dùng'},
+    ]},
+    pkg:{
+      low:{name:'Mini App Pro + CDP Tiêu chuẩn',price:'~45–50 triệu/năm',desc:'Bắt đầu D2C: QR sản phẩm, tích điểm KH cuối, broadcast theo khu vực.'},
+      mid:{name:'Combo Pro + API + QR đại lý + Gamification',price:'~80–100 triệu/năm',desc:'Full D2C + Affiliate: thu data end-user, affiliate CTV, gamification chiến dịch.'},
+      high:{name:'Combo Enterprise + Affiliate Mở rộng + Webhook DMS',price:'~120–150 triệu/năm',desc:'Platform FMCG hoàn chỉnh: đa tầng affiliate, webhook từ DMS, D2C ecom, analytics sâu.'},
+    },
+    kpi4:{data:'Thu data KH cuối',d2c:'Xây kênh D2C',affiliate:'Scale kênh affiliate',loyalty:'Chương trình loyalty KH cuối'},
+    roadmap:[
+      {month:'Tháng 1',title:'Xây private traffic D2C',items:['QR code bao bì → follow OA','Mini App tích điểm KH cuối','Broadcast theo khu vực','Đăng ký template ZNS','Data Hub đa nguồn'],kpi:'KPI: 5.000+ KH cuối có data · OA follower x3'},
+      {month:'Tháng 2',title:'Affiliate & Gamification',items:['Affiliate CTV mã SĐT','Game Vòng quay thu lead','ZNS đổi điểm / lên hạng','D2C shop Mini App','Webhook từ DMS'],kpi:'KPI: 100+ CTV hoạt động · 10K lead/chiến dịch'},
+      {month:'Tháng 3',title:'Scale & Phân tích',items:['Affiliate đa tầng F1→F2','Broadcast RFM end-user','Dashboard doanh thu D2C','Gamification theo mùa','Kết nối ERP nếu có'],kpi:'KPI: Doanh thu D2C đo được · Affiliate tự vận hành'},
+    ],
+  },
+  fitness: {
+    label: 'Fitness / Gym / Yoga',
+    software: ['Phần mềm gym riêng','MISA','Excel / Google Sheets','Phần mềm riêng','Chưa có'],
+    groups: [
+      {name:'Zalo OA – Thiết lập & vận hành',max:5},
+      {name:'Thu data hội viên & Đăng ký online',max:6},
+      {name:'Nhắc gia hạn & Quản lý gói tập',max:6},
+      {name:'Chăm sóc hội viên & PT cá nhân',max:5},
+      {name:'Topup thẻ điện tử & Upsell gói',max:5},
+      {name:'Kích hoạt lại hội viên cũ',max:5},
+      {name:'ZNS & Broadcast – Nội dung',max:5},
+      {name:'Gamification & Referral',max:4},
+      {name:'Dashboard & Đo lường',max:5},
+      {name:'Tích hợp phần mềm quản lý',max:4},
+    ],
+    quickwins: [
+      {title:'ZNS nhắc gia hạn gói tập trước 14 ngày',desc:'Tự động ZNS 14 ngày và 3 ngày trước hết hạn. Tăng renewal rate 20–30%. Giảm churn hội viên.',time:'3–5 ngày',group:2},
+      {title:'Welcome flow hội viên mới 7 ngày',desc:'Ngày 1: chào mừng + hướng dẫn. Ngày 3: checklist buổi đầu. Ngày 7: follow up tiến độ. Tăng retention.',time:'3–5 ngày',group:3},
+      {title:'Topup thẻ điện tử thanh toán online',desc:'Hội viên nạp tiền trước qua Mini App. Tăng dòng tiền và cam kết với cơ sở. Giảm churn 15–20%.',time:'5–7 ngày',group:4},
+      {title:'Đặt lịch PT online qua Zalo',desc:'KH đặt lịch 1:1 với PT trực tiếp trên Mini App. Không cần gọi điện. Tăng utilization rate PT.',time:'3–5 ngày',group:3},
+      {title:'Re-engagement hội viên 30 ngày không check-in',desc:'Tự động ZNS "Bạn đã vắng 30 ngày" + offer đặc biệt. Giảm silent churn 20–25%.',time:'3–5 ngày',group:5},
+      {title:'Referral – giới thiệu bạn nhận ưu đãi',desc:'Hội viên chia sẻ link referral → cả 2 nhận bonus. Thu hội viên mới với chi phí thấp nhất.',time:'5–7 ngày',group:7},
+    ],
+    q3:{label:'Vấn đề lớn nhất hiện tại?',opts:[
+      {v:'churn',l:'Hội viên không gia hạn sau 1–3 tháng'},
+      {v:'noshow',l:'Đặt lịch PT nhưng không đến'},
+      {v:'data',l:'Không biết hội viên nào sắp rời đi'},
+      {v:'upsell',l:'Khó upsell gói PT / gói dài hạn'},
+    ]},
+    q4:{label:'Tỷ lệ gia hạn gói tập hiện tại?',opts:[
+      {v:'very-low',l:'Dưới 30% – rất thấp'},
+      {v:'low',l:'30–50%'},
+      {v:'mid',l:'50–65%'},
+      {v:'good',l:'Trên 65% – tốt'},
+      {v:'unknown',l:'Chưa đo được'},
+    ]},
+    pkg:{
+      low:{name:'Mini App Basic + CDP Cơ bản',price:'~20–25 triệu/năm',desc:'Bắt đầu: ZNS nhắc gia hạn, tích điểm buổi tập, broadcast hội viên.'},
+      mid:{name:'Mini App Pro + CDP Tiêu chuẩn + Booking PT + Topup',price:'~55–65 triệu/năm',desc:'Full member journey: welcome flow, đặt lịch PT, topup thẻ, re-engagement.'},
+      high:{name:'Combo Pro + Gói PT + Topup + Gamification + Referral',price:'~80–90 triệu/năm',desc:'Platform Fitness hoàn chỉnh: quản lý gói tập, PT, topup, gamification, referral. ROI 3–4x.'},
+    },
+    kpi4:{churn:'Tăng renewal rate',noshow:'Giảm no-show PT',data:'Phát hiện hội viên sắp rời',upsell:'Tăng upsell gói PT'},
+    roadmap:[
+      {month:'Tháng 1',title:'Xây nền tảng hội viên số',items:['QR check-in điện tử','ZNS nhắc gia hạn 14 ngày','Welcome flow hội viên mới','Topup thẻ điện tử online','SOP nhân viên mời follow OA'],kpi:'KPI: 80% HV có app · Renewal rate +15%'},
+      {month:'Tháng 2',title:'PT & Chăm sóc cá nhân',items:['Đặt lịch PT online','Flow chăm sóc sau buổi tập','Re-engagement 30 ngày vắng','Broadcast theo nhóm mục tiêu','Phân hạng hội viên tự động'],kpi:'KPI: PT utilization +20% · Churn -20%'},
+      {month:'Tháng 3',title:'Referral & Gamification',items:['Referral – giới thiệu bạn','Mini Game check-in streak','Dashboard renewal × churn','Gamification thử thách tháng','Upsell gói dài hạn qua Zalo'],kpi:'KPI: HV mới từ referral +30% · LTV tăng'},
+    ],
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+let currentInd = 'spa';
+let scores = [];
+let qaAnswers = {};
+
+function cfg(){ return IC[currentInd]; }
+function getGroups(){ return cfg().groups; }
+function getMax(){ return getGroups().reduce((a,g)=>a+g.max,0); }
+function getTotal(){ return scores.reduce((a,b)=>a+b,0); }
+
+// ═══════════════════════════════════════════════════════
+// INDUSTRY SELECTOR
+// ═══════════════════════════════════════════════════════
+function selectIndustry(ind, el){
+  currentInd = ind;
+  document.querySelectorAll('.ind-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');
+  scores = getGroups().map(g=>Math.floor(g.max*0.4));
+  qaAnswers = {};
+  document.getElementById('sb-ind-label').textContent = cfg().label;
+  // Update software dropdown
+  const sw = document.getElementById('f-software');
+  sw.innerHTML = cfg().software.map(s=>`<option>${s}</option>`).join('');
+  updateLive();
+}
+
+// ═══════════════════════════════════════════════════════
+// STEP NAVIGATION
+// ═══════════════════════════════════════════════════════
+function gotoStep(n){
+  if(n===2) buildQA();
+  if(n===3) buildScoreGrid();
+  if(n===4) buildAnalysis();
+  if(n===5) buildFinalMetrics();
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+  document.querySelectorAll('.sb-step').forEach((s,i)=>{
+    s.classList.remove('active','done');
+    if(i+1===n) s.classList.add('active');
+    else if(i+1<n) s.classList.add('done');
+  });
+  for(let i=1;i<=5;i++){
+    const el=document.getElementById('ps'+i);
+    el.className='ps'+(i<n?' done':i===n?' active':'');
+  }
+  document.getElementById('progress-label').textContent=`Bước ${n} / 5`;
+  document.querySelector('.main').scrollTo(0,0);
+}
+
+// ═══════════════════════════════════════════════════════
+// SCORE GRID
+// ═══════════════════════════════════════════════════════
+function scColor(s,m){ return s/m>=.7?'#0F6E56':s/m>=.4?'#854F0B':'#A32D2D'; }
+function scLabel(s,m){ return s/m>=.7?'Tốt':s/m>=.4?'Cần cải thiện':'Yếu'; }
+function scLtColor(s,m){ return s/m>=.7?'#E1F5EE':s/m>=.4?'#FAEEDA':'#FCEBEB'; }
+
+function buildScoreGrid(){
+  const grid = document.getElementById('score-grid');
+  grid.innerHTML = '';
+  getGroups().forEach((g,i)=>{
+    const pct=Math.round(scores[i]/g.max*100);
+    const col=scColor(scores[i],g.max);
+    const lt=scLtColor(scores[i],g.max);
+    grid.innerHTML+=`<div class="score-item">
+      <div class="score-item-header">
+        <div class="score-item-name">${String(i+1).padStart(2,'0')}. ${g.name}</div>
+        <span class="score-badge" style="background:${lt};color:${col}">${scLabel(scores[i],g.max)}</span>
+      </div>
+      <div class="score-input-row">
+        <input class="score-number" type="number" min="0" max="${g.max}" value="${scores[i]}"
+          oninput="updateScore(${i},this.value)" style="border-color:${col};color:${col}">
+        <div class="score-max">/ ${g.max}</div>
+        <div class="score-bar"><div class="score-bar-fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>
+    </div>`;
+  });
+}
+
+function updateScore(idx,val){
+  scores[idx]=Math.max(0,Math.min(getGroups()[idx].max,parseInt(val)||0));
+  updateLive();
+  buildScoreGrid();
+}
+
+function updateLive(){
+  const t=getTotal(), m=getMax(), p=Math.round(t/m*100)||0;
+  document.getElementById('live-score').textContent=t+'/'+m;
+  document.getElementById('live-pct').textContent=p+'%';
+}
+
+// ═══════════════════════════════════════════════════════
+// QA BUILDER
+// ═══════════════════════════════════════════════════════
+const QA_COMMON = [
+  {id:'qa1',label:'Mức độ sử dụng Zalo OA hiện tại?',opts:[
+    {v:'none',l:'Chưa có OA hoặc mới tạo chưa dùng'},
+    {v:'basic',l:'Có OA nhưng chưa có automation'},
+    {v:'mid',l:'Có OA + một số automation cơ bản'},
+    {v:'advanced',l:'Có OA + CDP + automation + ZNS đầy đủ'},
+  ]},
+  {id:'qa2',label:'Số lượng data khách hàng hiện có?',opts:[
+    {v:'tiny',l:'Dưới 1.000 khách'},
+    {v:'small',l:'1.000 – 5.000 khách'},
+    {v:'mid',l:'5.000 – 20.000 khách'},
+    {v:'large',l:'20.000 – 100.000 khách'},
+    {v:'xlarge',l:'Trên 100.000 khách'},
+  ]},
+];
+
+function buildQA(){
+  const c = cfg();
+  const q3 = {id:'qa3',label:c.q3.label,opts:c.q3.opts};
+  const q4 = {id:'qa4',label:c.q4.label,opts:c.q4.opts};
+  const q5 = {id:'qa5',label:'Hệ thống giữ chân khách hiện tại?',opts:[
+    {v:'none',l:'Chưa có hệ thống giữ chân nào'},
+    {v:'manual',l:'Gọi điện / nhắn tin thủ công'},
+    {v:'partial',l:'Có một số automation nhưng chưa đầy đủ'},
+    {v:'good',l:'Có hệ thống loyalty + automation đầy đủ'},
+  ]};
+  const q6 = {id:'qa6',label:'Ngân sách dự kiến nâng cấp hệ thống?',opts:[
+    {v:'low',l:'Dưới 30 triệu'},
+    {v:'mid',l:'30 – 60 triệu'},
+    {v:'high',l:'60 – 100 triệu'},
+    {v:'enterprise',l:'Trên 100 triệu'},
+    {v:'unknown',l:'Chưa xác định – cần tư vấn'},
+  ]};
+
+  const questions = [...QA_COMMON, q3, q4, q5, q6];
+  document.getElementById('qa-container').innerHTML = questions.map(q=>`
+    <div class="qa-card">
+      <div class="qa-q">${questions.indexOf(q)+1}. ${q.label}</div>
+      <div class="qa-opts" id="${q.id}">
+        ${q.opts.map(o=>`<div class="qa-opt" onclick="selectQA('${q.id}',this,'${o.v}')">
+          <div class="qa-opt-dot"></div>${o.l}
+        </div>`).join('')}
+      </div>
+    </div>`).join('');
+
+  // restore previous selections
+  Object.entries(qaAnswers).forEach(([gid,val])=>{
+    const grp = document.getElementById(gid);
+    if(!grp) return;
+    grp.querySelectorAll('.qa-opt').forEach(opt=>{
+      if(opt.getAttribute('onclick').includes(`'${val}'`)) opt.classList.add('selected');
+    });
+  });
+}
+
+function selectQA(gid,el,val){
+  document.querySelectorAll('#'+gid+' .qa-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  qaAnswers[gid]=val;
+}
+
+// ═══════════════════════════════════════════════════════
+// ANALYSIS
+// ═══════════════════════════════════════════════════════
+function buildAnalysis(){
+  const total=getTotal(), maxT=getMax(), pct=Math.round(total/maxT*100);
+  const c=cfg();
+  const zalo=qaAnswers['qa1']||'none';
+  const dataVol=qaAnswers['qa2']||'small';
+  const retention=qaAnswers['qa5']||'none';
+  const budget=qaAnswers['qa6']||'unknown';
+  const groups=getGroups();
+
+  const weakGroups=groups.map((g,i)=>({...g,score:scores[i],idx:i}))
+    .filter(g=>g.score/g.max<0.4).sort((a,b)=>a.score/a.max-b.score/b.max).slice(0,3);
+  const strongGroups=groups.map((g,i)=>({...g,score:scores[i],idx:i}))
+    .filter(g=>g.score/g.max>=0.7);
+
+  const oppMap={tiny:'2–5 triệu/tháng',small:'5–15 triệu/tháng',
+    mid:'15–40 triệu/tháng',large:'40–120 triệu/tháng',xlarge:'Trên 120 triệu/tháng'};
+  const opp=oppMap[dataVol]||'Cần phân tích thêm';
+
+  let html='';
+  const oCol=pct>=70?'teal':pct>=40?'amber':'red';
+  const oLbl=pct>=70?'Tốt – tối ưu nâng cao':pct>=40?'Trung bình – cần cải thiện':'Yếu – ưu tiên cao';
+  html+=`<div class="analysis-card ${oCol}">
+    <div class="analysis-head"><div class="analysis-icon ${oCol}">${pct}%</div>
+    <div class="analysis-title">Tổng quan: ${oLbl}</div></div>
+    <div class="analysis-body">Điểm Audit: <strong>${total}/${maxT}</strong>.
+    Cơ hội doanh thu ước tính từ data hiện có: <strong>${opp}</strong>.
+    ${weakGroups.length>0?`Có ${weakGroups.length} nhóm cần ưu tiên sửa ngay.`:'Hệ thống đang ở mức tốt — tập trung vào tối ưu và scale.'}</div>
+  </div>`;
+
+  if(zalo==='none'||zalo==='basic'){
+    html+=`<div class="analysis-card amber">
+      <div class="analysis-head"><div class="analysis-icon amber">Z</div>
+      <div class="analysis-title">Zalo OA chưa được khai thác</div></div>
+      <div class="analysis-body">Đang ở mức cơ bản hoặc chưa có automation — đây là khoảng trống lớn nhất.
+      Mỗi ngày không có automation = mất cơ hội chăm sóc khách tự động.</div>
+    </div>`;
+  }
+
+  if(retention==='none'||retention==='manual'){
+    html+=`<div class="analysis-card red">
+      <div class="analysis-head"><div class="analysis-icon red">⚠</div>
+      <div class="analysis-title">Không có hệ thống giữ chân khách</div></div>
+      <div class="analysis-body">Hiện tại giữ chân khách hoàn toàn thủ công hoặc chưa có.
+      60–70% khách đang rời bỏ mà không có cảnh báo nào từ hệ thống.</div>
+    </div>`;
+  }
+
+  if(weakGroups.length>0){
+    html+=`<div class="analysis-card amber">
+      <div class="analysis-head"><div class="analysis-icon amber">${weakGroups.length}</div>
+      <div class="analysis-title">${weakGroups.length} nhóm cần ưu tiên sửa ngay</div></div>
+      <ul class="analysis-list">${weakGroups.map(g=>`<li>${g.name} (${g.score}/${g.max} điểm)</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  if(strongGroups.length>0){
+    html+=`<div class="analysis-card teal">
+      <div class="analysis-head"><div class="analysis-icon teal">✓</div>
+      <div class="analysis-title">${strongGroups.length} nhóm đang làm tốt</div></div>
+      <ul class="analysis-list">${strongGroups.map(g=>`<li>${g.name} (${g.score}/${g.max} điểm)</li>`).join('')}</ul>
+    </div>`;
+  }
+
+  html+=`<div class="divider"><span>Quick Win đề xuất — ngành ${c.label}</span></div>`;
+  const qws=getQuickWins(weakGroups);
+  const qcols=['#0F6E56','#185FA5','#854F0B'];
+  const qltcols=['#E1F5EE','#E6F1FB','#FAEEDA'];
+  qws.forEach((qw,i)=>{
+    html+=`<div class="qw-preview">
+      <div class="qw-rank" style="background:${qcols[i]}">${String(i+1).padStart(2,'0')}</div>
+      <div class="qw-body">
+        <div class="qw-title">${qw.title}</div>
+        <div class="qw-desc">${qw.desc}</div>
+        <span class="qw-tag" style="background:${qltcols[i]};color:${qcols[i]}">⏱ ${qw.time}</span>
+      </div>
+    </div>`;
+  });
+
+  html+=`<div class="divider"><span>Gói CNV CDP phù hợp</span></div>`;
+  const pkg=getRecommendedPackage(budget);
+  html+=`<div class="analysis-card blue">
+    <div class="analysis-head"><div class="analysis-icon blue">$</div>
+    <div class="analysis-title">${pkg.name}</div></div>
+    <div class="analysis-body">${pkg.desc}<br><strong style="color:var(--blue);font-size:14px;margin-top:4px;display:block">${pkg.price}</strong></div>
+  </div>`;
+
+  document.getElementById('analysis-content').innerHTML=html;
+}
+
+function getQuickWins(weakGroups){
+  const all=[...cfg().quickwins];
+  const sorted=all.sort((a,b)=>{
+    const aw=weakGroups.findIndex(g=>g.idx===a.group)>=0?-1:0;
+    const bw=weakGroups.findIndex(g=>g.idx===b.group)>=0?-1:0;
+    return aw-bw;
+  });
+  return sorted.slice(0,3);
+}
+
+function getRecommendedPackage(budget){
+  const pkg=cfg().pkg;
+  if(budget==='low') return pkg.low;
+  if(budget==='high'||budget==='enterprise') return pkg.high;
+  return pkg.mid;
+}
+
+// ═══════════════════════════════════════════════════════
+// FINAL METRICS
+// ═══════════════════════════════════════════════════════
+function buildFinalMetrics(){
+  const total=getTotal(),maxT=getMax(),pct=Math.round(total/maxT*100);
+  const critical=getGroups().filter((g,i)=>scores[i]/g.max<0.4).length;
+  document.getElementById('final-metrics').innerHTML=`
+    <div class="metric-chip"><div class="metric-chip-val amber">${total}/${maxT}</div><div class="metric-chip-lbl">Điểm Audit</div></div>
+    <div class="metric-chip"><div class="metric-chip-val red">${critical}</div><div class="metric-chip-lbl">Nhóm cần sửa</div></div>
+    <div class="metric-chip"><div class="metric-chip-val teal">${getQuickWins([]).length}</div><div class="metric-chip-lbl">Quick Win</div></div>
+    <div class="metric-chip"><div class="metric-chip-val blue">${pct}%</div><div class="metric-chip-lbl">Hoàn thiện</div></div>`;
+}
+
+// ═══════════════════════════════════════════════════════
+// GENERATE ZALO SUMMARY
+// ═══════════════════════════════════════════════════════
+function generateZaloSummary(){
+  const name=document.getElementById('f-name').value||'[Tên khách hàng]';
+  const consultant=document.getElementById('f-consultant').value||'Nguyễn Viết Cường';
+  const total=getTotal(),maxT=getMax(),pct=Math.round(total/maxT*100);
+  const weak=getGroups().filter((g,i)=>scores[i]/g.max<0.4).map(g=>g.name);
+  const qws=getQuickWins(getGroups().filter((g,i)=>scores[i]/g.max<0.4).map((g,i)=>({...g,idx:i,score:scores[i]})));
+  const ind=cfg().label;
+
+  const txt=`📋 KẾT QUẢ AUDIT ZALO OA – ${name.toUpperCase()}
+Ngành: ${ind}
+━━━━━━━━━━━━━━━━━━━━━
+
+✅ Điểm tổng: ${total}/${maxT} (${pct}%)
+⚠️ Nhóm cần cải thiện ngay: ${weak.length>0?weak.slice(0,3).join(', '):'Không có'}
+
+🎯 3 QUICK WIN TRONG 2 TUẦN:
+${qws.map((q,i)=>`${i+1}. ${q.title} → ${q.time}`).join('\n')}
+
+📅 Roadmap 90 ngày chi tiết và báo cáo đầy đủ sẽ gửi trong 24h.
+
+Liên hệ tư vấn: ${consultant} – CNV CDP
+📞 Đối tác Kim Cương DUY NHẤT của Zalo`;
+
+  const el=document.getElementById('zalo-preview');
+  el.style.display='block';
+  el.textContent=txt;
+  navigator.clipboard.writeText(txt).catch(()=>{});
+  showToast('✓ Đã copy tin nhắn Zalo!');
+}
+
+// ═══════════════════════════════════════════════════════
+// GENERATE PRINT REPORT (thay thế jsPDF — hỗ trợ tiếng Việt đầy đủ)
+// ═══════════════════════════════════════════════════════
+function generatePrintReport(){
+  const name=document.getElementById('f-name').value||'[Tên khách hàng]';
+  const contact=document.getElementById('f-contact').value||'';
+  const date=document.getElementById('f-date').value||new Date().toLocaleDateString('vi-VN');
+  const consultant=document.getElementById('f-consultant').value||'Nguyễn Viết Cường';
+  const ind=cfg().label;
+  const total=getTotal(),maxT=getMax(),pct=Math.round(total/maxT*100);
+  const critical=getGroups().filter((g,i)=>scores[i]/g.max<0.4).length;
+  const pkg=getRecommendedPackage(qaAnswers['qa6']||'mid');
+  const weakGroups=getGroups().map((g,i)=>({...g,score:scores[i],idx:i}))
+    .filter(g=>g.score/g.max<0.4).sort((a,b)=>a.score/a.max-b.score/b.max);
+  const qws=getQuickWins(weakGroups.slice(0,3));
+  const rm=cfg().roadmap;
+
+  const scoreRows=getGroups().map((g,i)=>{
+    const p=Math.round(scores[i]/g.max*100);
+    const col=p>=70?'#0F6E56':p>=40?'#854F0B':'#A32D2D';
+    const lbl=p>=70?'Tốt':p>=40?'Cần cải thiện':'Yếu';
+    return `<tr>
+      <td style="padding:8px 12px;font-size:12px;color:#1A1A18">${String(i+1).padStart(2,'0')}. ${g.name}</td>
+      <td style="padding:8px 12px;font-size:12px;font-weight:700;color:${col}">${scores[i]}/${g.max}</td>
+      <td style="padding:8px 12px">
+        <div style="height:6px;background:#E8E6E0;border-radius:3px;overflow:hidden;width:120px">
+          <div style="height:100%;width:${p}%;background:${col};border-radius:3px"></div>
+        </div>
+      </td>
+      <td style="padding:8px 12px;font-size:11px;font-weight:600;color:${col}">${lbl}</td>
+    </tr>`;
+  }).join('');
+
+  const qwHTML=qws.map((q,i)=>{
+    const cols=['#0F6E56','#185FA5','#854F0B'];
+    const lts=['#E1F5EE','#E6F1FB','#FAEEDA'];
+    return `<div style="background:${lts[i]};border-radius:10px;padding:16px;margin-bottom:12px;border-left:4px solid ${cols[i]}">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px">
+        <div style="background:${cols[i]};color:white;width:24px;height:24px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700">${i+1}</div>
+        <div style="font-size:14px;font-weight:700;color:#0F1B2D">${q.title}</div>
+      </div>
+      <div style="font-size:12px;color:#5F5E5A;line-height:1.6">${q.desc}</div>
+      <div style="margin-top:6px;font-size:11px;font-weight:600;color:${cols[i]}">⏱ Thời gian: ${q.time}</div>
+    </div>`;
+  }).join('');
+
+  const rmHTML=rm.map((m,i)=>{
+    const cols=['#185FA5','#0F6E56','#854F0B'];
+    return `<div style="flex:1;background:#fff;border:1px solid #D3D1C7;border-radius:10px;overflow:hidden">
+      <div style="background:${cols[i]};color:white;padding:12px 14px">
+        <div style="font-size:10px;font-weight:600;opacity:.7">${m.month}</div>
+        <div style="font-size:13px;font-weight:700;margin-top:2px">${m.title}</div>
+      </div>
+      <div style="padding:12px 14px">
+        ${m.items.map(it=>`<div style="font-size:12px;color:#1A1A18;padding:3px 0;border-bottom:1px solid #F1EFE8">• ${it}</div>`).join('')}
+        <div style="margin-top:8px;font-size:11px;font-weight:600;color:${cols[i]}">${m.kpi}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const html=`<!DOCTYPE html><html lang="vi"><head><meta charset="UTF-8">
+  <title>Audit Report – ${name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{font-family:'Be Vietnam Pro',sans-serif;background:#F4F2EC;color:#1A1A18}
+    .page{max-width:800px;margin:0 auto;padding:24px}
+    @media print{
+      body{background:#fff}
+      .page{padding:0;max-width:100%}
+      .no-print{display:none!important}
+      @page{margin:15mm}
+    }
+  </style>
+  </head><body>
+  <div class="page">
+    <!-- Print button -->
+    <div class="no-print" style="background:#185FA5;color:white;padding:14px 20px;border-radius:10px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between">
+      <span style="font-size:13px;font-weight:600">📄 Để lưu PDF: nhấn Ctrl+P → chọn "Save as PDF"</span>
+      <button onclick="window.print()" style="background:white;color:#185FA5;border:none;padding:8px 16px;border-radius:6px;font-weight:700;cursor:pointer;font-family:inherit">🖨️ In / Save PDF</button>
+    </div>
+
+    <!-- HEADER -->
+    <div style="background:#0F1B2D;border-radius:12px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:#185FA5"></div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <div>
+          <div style="font-size:11px;font-weight:600;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px">CNV CDP × Zalo — Audit Report</div>
+          <div style="font-size:24px;font-weight:700;color:white;margin-bottom:4px">${name}</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.5)">${ind} ${contact?'· '+contact:''} · ${date}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="font-size:32px;font-weight:700;color:${pct>=70?'#4ECBA3':pct>=40?'#F5A623':'#E05252'}">${pct}%</div>
+          <div style="font-size:11px;color:rgba(255,255,255,.4)">Hoàn thiện</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI ROW -->
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px">
+      ${[
+        {v:total+'/'+maxT,l:'Điểm Audit',c:'#854F0B'},
+        {v:critical,l:'Nhóm cần sửa',c:'#A32D2D'},
+        {v:qws.length,l:'Quick Win',c:'#0F6E56'},
+        {v:pct>=70?'Tốt':pct>=40?'Trung bình':'Yếu',l:'Đánh giá',c:pct>=70?'#0F6E56':pct>=40?'#854F0B':'#A32D2D'},
+      ].map(k=>`<div style="background:white;border:1px solid #D3D1C7;border-radius:10px;padding:14px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:${k.c}">${k.v}</div>
+        <div style="font-size:10px;color:#5F5E5A;margin-top:2px">${k.l}</div>
+      </div>`).join('')}
+    </div>
+
+    <!-- SCORE TABLE -->
+    <div style="background:white;border:1px solid #D3D1C7;border-radius:12px;overflow:hidden;margin-bottom:16px">
+      <div style="background:#0F1B2D;padding:12px 16px">
+        <div style="font-size:13px;font-weight:700;color:white">Điểm theo 10 nhóm đánh giá</div>
+      </div>
+      <table style="width:100%;border-collapse:collapse">
+        <thead><tr style="background:#F7F6F1">
+          <th style="padding:8px 12px;font-size:11px;color:#5F5E5A;font-weight:600;text-align:left">Nhóm đánh giá</th>
+          <th style="padding:8px 12px;font-size:11px;color:#5F5E5A;font-weight:600;text-align:left">Điểm</th>
+          <th style="padding:8px 12px;font-size:11px;color:#5F5E5A;font-weight:600;text-align:left">Mức độ</th>
+          <th style="padding:8px 12px;font-size:11px;color:#5F5E5A;font-weight:600;text-align:left">Trạng thái</th>
+        </tr></thead>
+        <tbody>${scoreRows}</tbody>
+      </table>
+    </div>
+
+    <!-- QUICK WINS -->
+    <div style="background:white;border:1px solid #D3D1C7;border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#0F1B2D;margin-bottom:12px">🎯 Top 3 Quick Win ưu tiên</div>
+      ${qwHTML}
+    </div>
+
+    <!-- ROADMAP -->
+    <div style="background:white;border:1px solid #D3D1C7;border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#0F1B2D;margin-bottom:12px">📅 Roadmap 90 ngày triển khai</div>
+      <div style="display:flex;gap:12px">${rmHTML}</div>
+    </div>
+
+    <!-- PACKAGE -->
+    <div style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:12px;padding:16px;margin-bottom:16px">
+      <div style="font-size:14px;font-weight:700;color:#0F1B2D;margin-bottom:8px">💡 Gói CNV CDP đề xuất</div>
+      <div style="font-size:16px;font-weight:700;color:#185FA5;margin-bottom:4px">${pkg.name}</div>
+      <div style="font-size:13px;color:#5F5E5A;margin-bottom:8px">${pkg.desc}</div>
+      <div style="font-size:20px;font-weight:700;color:#0C447C">${pkg.price}</div>
+    </div>
+
+    <!-- FOOTER -->
+    <div style="background:#0F1B2D;border-radius:10px;padding:16px;text-align:center">
+      <div style="font-size:14px;font-weight:700;color:white;margin-bottom:4px">Liên hệ tư vấn và demo miễn phí</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.5)">${consultant} · CNV CDP · Đối tác Kim Cương DUY NHẤT của Zalo</div>
+    </div>
+  </div>
+  </body></html>`;
+
+  const win=window.open('','_blank');
+  win.document.write(html);
+  win.document.close();
+  showToast('✓ Đã mở báo cáo — nhấn Ctrl+P để lưu PDF!');
+}
+
+// ═══════════════════════════════════════════════════════
+// GENERATE ROADMAP HTML (download file thật)
+// ═══════════════════════════════════════════════════════
+function generateRoadmapHTML(){
+  const name=document.getElementById('f-name').value||'Quý Khách';
+  const consultant=document.getElementById('f-consultant').value||'Nguyễn Viết Cường';
+  const total=getTotal(),maxT=getMax(),pct=Math.round(total/maxT*100);
+  const ind=cfg().label;
+  const critical=getGroups().filter((g,i)=>scores[i]/g.max<0.4).length;
+  const weakGroups=getGroups().map((g,i)=>({...g,score:scores[i],idx:i}))
+    .filter(g=>g.score/g.max<0.4).slice(0,3);
+  const qws=getQuickWins(weakGroups);
+  const rm=cfg().roadmap;
+  const pkg=getRecommendedPackage(qaAnswers['qa6']||'mid');
+
+  const rmCards=rm.map((m,i)=>{
+    const cols=['#185FA5','#0F6E56','#854F0B'];
+    const ems=['🚀','⚙️','📈'];
+    return `<div style="background:white;border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 4px rgba(0,0,0,.08)">
+      <div style="background:${cols[i]};padding:14px 16px;display:flex;align-items:center;gap:10px">
+        <span style="font-size:20px">${ems[i]}</span>
+        <div><div style="color:rgba(255,255,255,.6);font-size:10px;font-weight:600">${m.month}</div>
+        <div style="color:white;font-size:14px;font-weight:700">${m.title}</div></div>
+      </div>
+      <div style="padding:14px 16px">
+        ${m.items.map(it=>`<div style="padding:6px 0;border-bottom:1px solid #F1EFE8;font-size:13px;color:#1A1A18">✓ ${it}</div>`).join('')}
+        <div style="margin-top:10px;padding:8px 12px;background:${cols[i]}15;border-radius:6px;font-size:11px;font-weight:600;color:${cols[i]}">${m.kpi}</div>
+      </div>
+    </div>`;
+  }).join('');
+
+  const qwCards=qws.map((q,i)=>{
+    const cols=['#0F6E56','#185FA5','#854F0B'];
+    const lts=['#E1F5EE','#E6F1FB','#FAEEDA'];
+    return `<div style="background:${lts[i]};border-radius:12px;padding:14px;margin-bottom:10px;border-left:3px solid ${cols[i]}">
+      <div style="font-size:13px;font-weight:700;color:#0F1B2D;margin-bottom:4px">${i+1}. ${q.title}</div>
+      <div style="font-size:12px;color:#5F5E5A;line-height:1.6;margin-bottom:6px">${q.desc}</div>
+      <span style="background:${cols[i]};color:white;font-size:10px;font-weight:600;padding:3px 8px;border-radius:20px">⏱ ${q.time}</span>
+    </div>`;
+  }).join('');
+
+  const roadmapHTML=`<!DOCTYPE html><html lang="vi"><head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Roadmap Zalo – ${name}</title>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>*{box-sizing:border-box;margin:0;padding:0}body{font-family:'Be Vietnam Pro',sans-serif;background:#F4F2EC;color:#1A1A18;min-height:100vh}</style>
+  </head><body>
+  <div style="max-width:480px;margin:0 auto;padding:16px">
+    <!-- Header -->
+    <div style="background:#0F1B2D;border-radius:14px;padding:20px;margin-bottom:14px;position:relative;overflow:hidden">
+      <div style="position:absolute;top:0;left:0;right:0;height:3px;background:#185FA5"></div>
+      <div style="font-size:10px;font-weight:600;color:rgba(255,255,255,.4);letter-spacing:.08em;text-transform:uppercase">CNV CDP × Zalo — Roadmap 90 ngày</div>
+      <div style="font-size:20px;font-weight:700;color:white;margin:6px 0 4px">${name}</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.5)">${ind}</div>
+    </div>
+
+    <!-- Score -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:white;border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:#854F0B">${total}/${maxT}</div>
+        <div style="font-size:10px;color:#5F5E5A">Điểm Audit</div>
+      </div>
+      <div style="background:white;border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:#A32D2D">${critical}</div>
+        <div style="font-size:10px;color:#5F5E5A">Cần cải thiện</div>
+      </div>
+      <div style="background:white;border-radius:10px;padding:12px;text-align:center">
+        <div style="font-size:20px;font-weight:700;color:#185FA5">${pct}%</div>
+        <div style="font-size:10px;color:#5F5E5A">Hoàn thiện</div>
+      </div>
+    </div>
+
+    <!-- Quick Wins -->
+    <div style="background:white;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:700;color:#0F1B2D;margin-bottom:10px">🎯 3 Quick Win ưu tiên</div>
+      ${qwCards}
+    </div>
+
+    <!-- Roadmap -->
+    <div style="margin-bottom:14px">
+      <div style="font-size:13px;font-weight:700;color:#0F1B2D;margin-bottom:10px;padding:0 2px">📅 Roadmap 3 tháng triển khai</div>
+      ${rmCards}
+    </div>
+
+    <!-- Package -->
+    <div style="background:#E6F1FB;border:1px solid #B5D4F4;border-radius:12px;padding:14px;margin-bottom:14px">
+      <div style="font-size:11px;font-weight:600;color:#5F5E5A;margin-bottom:6px">💡 GÓI ĐỀ XUẤT</div>
+      <div style="font-size:15px;font-weight:700;color:#185FA5;margin-bottom:4px">${pkg.name}</div>
+      <div style="font-size:12px;color:#5F5E5A;margin-bottom:8px">${pkg.desc}</div>
+      <div style="font-size:22px;font-weight:700;color:#0C447C">${pkg.price}</div>
+    </div>
+
+    <!-- CTA -->
+    <div style="background:#0F1B2D;border-radius:12px;padding:16px;text-align:center">
+      <div style="font-size:14px;font-weight:700;color:white;margin-bottom:4px">Liên hệ tư vấn miễn phí</div>
+      <div style="font-size:12px;color:rgba(255,255,255,.5)">${consultant} · CNV CDP</div>
+      <div style="font-size:11px;color:rgba(255,255,255,.3);margin-top:2px">Đối tác Kim Cương DUY NHẤT của Zalo</div>
+    </div>
+  </div>
+  </body></html>`;
+
+  const blob=new Blob([roadmapHTML],{type:'text/html;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;
+  a.download=`Roadmap_${(name||'KhachHang').replace(/\s+/g,'_')}_CNV.html`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast('✓ Đã tải Roadmap HTML — gửi qua Zalo cho khách!');
+}
+
+// ═══════════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════════
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+document.getElementById('f-date').valueAsDate=new Date();
+selectIndustry('spa',document.querySelector('.ind-card.selected'));
+updateLive();
+</script>
+</body>
+</html>

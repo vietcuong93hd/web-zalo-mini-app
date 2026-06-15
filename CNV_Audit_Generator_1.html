@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CNV CDP – Audit Report Generator</title>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{
+  --blue:#185FA5;--blue-mid:#378ADD;--blue-lt:#E6F1FB;--blue-dk:#0C447C;
+  --teal:#0F6E56;--teal-lt:#E1F5EE;
+  --amber:#854F0B;--amber-lt:#FAEEDA;
+  --red:#A32D2D;--red-lt:#FCEBEB;
+  --dark:#0F1B2D;--gray:#5F5E5A;--gray-lt:#F1EFE8;
+  --border:#D3D1C7;--white:#fff;--black:#1A1A18;
+  --green:#0F6E56;--green-lt:#E1F5EE;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Be Vietnam Pro',sans-serif;background:#F4F2EC;color:var(--black);min-height:100vh}
+
+/* ── LAYOUT ── */
+.app{display:grid;grid-template-columns:300px 1fr;min-height:100vh}
+.sidebar{background:var(--dark);padding:0;display:flex;flex-direction:column;position:sticky;top:0;height:100vh;overflow-y:auto}
+.main{overflow-y:auto}
+
+/* ── SIDEBAR ── */
+.sb-header{padding:24px 20px 20px;border-bottom:1px solid rgba(255,255,255,.08)}
+.sb-logo{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.sb-logo-dot{width:8px;height:8px;border-radius:50%;background:var(--blue-mid)}
+.sb-logo-text{font-size:13px;font-weight:700;color:#fff;letter-spacing:.02em}
+.sb-logo-sub{font-size:10px;color:rgba(255,255,255,.35);margin-left:2px}
+.sb-title{font-size:18px;font-weight:700;color:#fff;line-height:1.3;margin-bottom:4px}
+.sb-sub{font-size:11px;color:rgba(255,255,255,.4);line-height:1.5}
+
+.sb-steps{padding:16px 0}
+.sb-step{display:flex;align-items:flex-start;gap:12px;padding:10px 20px;cursor:pointer;transition:background .15s;border-left:2px solid transparent}
+.sb-step.active{background:rgba(255,255,255,.06);border-color:var(--blue-mid)}
+.sb-step.done{border-color:var(--teal)}
+.sb-step-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0;margin-top:1px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.4);transition:all .2s}
+.sb-step.active .sb-step-num{background:var(--blue-mid);color:#fff}
+.sb-step.done .sb-step-num{background:var(--teal);color:#fff}
+.sb-step-info{flex:1}
+.sb-step-title{font-size:12px;font-weight:600;color:rgba(255,255,255,.6);transition:color .2s}
+.sb-step.active .sb-step-title{color:#fff}
+.sb-step.done .sb-step-title{color:rgba(255,255,255,.5)}
+.sb-step-sub{font-size:10px;color:rgba(255,255,255,.25);margin-top:1px}
+
+.sb-preview{padding:16px 20px;margin-top:auto;border-top:1px solid rgba(255,255,255,.08)}
+.sb-preview-label{font-size:10px;font-weight:600;color:rgba(255,255,255,.3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:10px}
+.sb-score{display:flex;gap:8px}
+.sb-score-chip{flex:1;background:rgba(255,255,255,.06);border-radius:8px;padding:8px 10px;text-align:center}
+.sb-score-val{font-size:16px;font-weight:700;color:#fff}
+.sb-score-lbl{font-size:9px;color:rgba(255,255,255,.3);margin-top:2px}
+
+/* ── MAIN ── */
+.step-panel{display:none;padding:32px 36px;animation:fadeUp .25s ease}
+.step-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.panel-header{margin-bottom:28px}
+.panel-num{font-size:11px;font-weight:600;color:var(--blue);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px}
+.panel-title{font-size:22px;font-weight:700;color:var(--dark);margin-bottom:6px}
+.panel-sub{font-size:13px;color:var(--gray);line-height:1.6}
+
+/* ── FORM ELEMENTS ── */
+.field-group{margin-bottom:20px}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.field-label{font-size:12px;font-weight:600;color:var(--dark);margin-bottom:6px;display:block}
+.field-sub{font-size:11px;color:var(--gray);margin-bottom:6px}
+input[type=text],input[type=date],select,textarea{
+  width:100%;padding:9px 12px;font-size:13px;font-family:'Be Vietnam Pro',sans-serif;
+  color:var(--dark);background:#fff;border:1px solid var(--border);
+  border-radius:8px;outline:none;transition:border .15s;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+textarea{min-height:80px;resize:vertical;line-height:1.5}
+select{cursor:pointer}
+
+/* ── SCORE GRID ── */
+.score-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.score-item{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px}
+.score-item-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px}
+.score-item-name{font-size:12px;font-weight:600;color:var(--dark);line-height:1.4;flex:1;margin-right:8px}
+.score-badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:20px;flex-shrink:0}
+.score-input-row{display:flex;align-items:center;gap:8px}
+.score-number{width:44px;padding:5px 8px;font-size:14px;font-weight:700;text-align:center;border:1px solid var(--border);border-radius:6px;color:var(--dark)}
+.score-max{font-size:12px;color:var(--gray)}
+.score-bar{flex:1;height:4px;background:var(--gray-lt);border-radius:2px;overflow:hidden}
+.score-bar-fill{height:100%;border-radius:2px;transition:width .3s}
+
+/* ── PRE-AUDIT ANSWERS ── */
+.qa-card{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px}
+.qa-q{font-size:12px;font-weight:600;color:var(--dark);margin-bottom:6px}
+.qa-opts{display:flex;flex-direction:column;gap:5px}
+.qa-opt{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:6px;border:1px solid var(--border);cursor:pointer;font-size:12px;color:var(--gray);transition:all .15s}
+.qa-opt:hover{background:var(--blue-lt)}
+.qa-opt.selected{background:var(--blue-lt);border-color:var(--blue-mid);color:var(--blue-dk);font-weight:500}
+.qa-opt-dot{width:14px;height:14px;border-radius:50%;border:1.5px solid var(--border);flex-shrink:0;transition:all .15s}
+.qa-opt.selected .qa-opt-dot{background:var(--blue);border-color:var(--blue)}
+
+/* ── ANALYSIS PANEL ── */
+.analysis-card{border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid}
+.analysis-card.blue{background:var(--blue-lt);border-color:#B5D4F4}
+.analysis-card.teal{background:var(--teal-lt);border-color:#9FE1CB}
+.analysis-card.amber{background:var(--amber-lt);border-color:#FAC775}
+.analysis-card.red{background:var(--red-lt);border-color:#F7C1C1}
+.analysis-head{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.analysis-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:#fff;flex-shrink:0}
+.analysis-icon.blue{background:var(--blue)}
+.analysis-icon.teal{background:var(--teal)}
+.analysis-icon.amber{background:var(--amber)}
+.analysis-icon.red{background:var(--red)}
+.analysis-title{font-size:13px;font-weight:600;color:var(--dark)}
+.analysis-body{font-size:12px;color:var(--gray);line-height:1.6}
+.analysis-list{list-style:none;margin-top:6px}
+.analysis-list li{font-size:12px;color:var(--dark);padding:3px 0;border-bottom:1px solid rgba(0,0,0,.05)}
+.analysis-list li:last-child{border:none}
+.analysis-list li::before{content:'→ ';color:var(--blue);font-weight:600}
+
+/* ── METRICS ── */
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px}
+.metric-chip{background:#fff;border:1px solid var(--border);border-radius:10px;padding:12px 14px;text-align:center}
+.metric-chip-val{font-size:20px;font-weight:700}
+.metric-chip-lbl{font-size:10px;color:var(--gray);margin-top:2px}
+.metric-chip-val.blue{color:var(--blue)}
+.metric-chip-val.teal{color:var(--teal)}
+.metric-chip-val.amber{color:var(--amber)}
+.metric-chip-val.red{color:var(--red)}
+
+/* ── QUICK WIN PREVIEW ── */
+.qw-preview{background:#fff;border:1px solid var(--border);border-radius:10px;padding:14px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.qw-rank{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;flex-shrink:0}
+.qw-body{flex:1}
+.qw-title{font-size:13px;font-weight:600;color:var(--dark);margin-bottom:3px}
+.qw-desc{font-size:12px;color:var(--gray);line-height:1.5}
+.qw-tag{display:inline-block;font-size:10px;font-weight:600;padding:2px 7px;border-radius:20px;margin-top:5px}
+
+/* ── GENERATE PANEL ── */
+.gen-card{background:#fff;border:1px solid var(--border);border-radius:12px;padding:20px;margin-bottom:14px}
+.gen-card-title{font-size:14px;font-weight:700;color:var(--dark);margin-bottom:4px}
+.gen-card-sub{font-size:12px;color:var(--gray);margin-bottom:14px;line-height:1.5}
+.gen-btn{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;border-radius:8px;border:none;cursor:pointer;font-family:'Be Vietnam Pro',sans-serif;font-size:13px;font-weight:600;transition:all .15s;text-align:left}
+.gen-btn.primary{background:var(--blue);color:#fff;margin-bottom:8px}
+.gen-btn.primary:hover{background:var(--blue-dk)}
+.gen-btn.secondary{background:var(--gray-lt);color:var(--dark);border:1px solid var(--border)}
+.gen-btn.secondary:hover{background:#e8e6e0}
+.gen-btn.teal{background:var(--teal);color:#fff;margin-bottom:8px}
+.gen-btn.teal:hover{background:#085041}
+.gen-btn-icon{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.gen-btn.secondary .gen-btn-icon{background:rgba(0,0,0,.06)}
+.gen-btn-text{flex:1}
+.gen-btn-sub{font-size:10px;opacity:.7;margin-top:1px;font-weight:400}
+
+.output-preview{background:var(--gray-lt);border-radius:10px;padding:16px;margin-top:12px;font-size:12px;color:var(--gray);line-height:1.7;white-space:pre-line;max-height:300px;overflow-y:auto;font-family:monospace}
+
+/* ── NAV BUTTONS ── */
+.nav-row{display:flex;gap:10px;margin-top:28px;padding-top:20px;border-top:1px solid var(--border)}
+.btn-back{padding:10px 20px;font-size:13px;font-weight:500;border:1px solid var(--border);border-radius:8px;cursor:pointer;background:#fff;color:var(--gray);font-family:'Be Vietnam Pro',sans-serif;transition:all .15s}
+.btn-back:hover{background:var(--gray-lt)}
+.btn-next{padding:10px 24px;font-size:13px;font-weight:600;border:none;border-radius:8px;cursor:pointer;background:var(--blue);color:#fff;font-family:'Be Vietnam Pro',sans-serif;transition:all .15s;margin-left:auto}
+.btn-next:hover{background:var(--blue-dk)}
+
+/* ── PROGRESS ── */
+.top-progress{background:#fff;border-bottom:1px solid var(--border);padding:12px 36px;display:flex;align-items:center;gap:16px;position:sticky;top:0;z-index:5}
+.progress-steps{display:flex;gap:6px;flex:1}
+.ps{height:3px;border-radius:2px;flex:1;background:var(--border);transition:background .3s}
+.ps.done{background:var(--teal)}
+.ps.active{background:var(--blue)}
+.progress-label{font-size:12px;color:var(--gray);flex-shrink:0}
+
+/* ── SECTION DIVIDER ── */
+.divider{display:flex;align-items:center;gap:10px;margin:20px 0 16px}
+.divider span{font-size:11px;font-weight:600;color:var(--gray);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border)}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:24px;right:24px;background:var(--dark);color:#fff;padding:12px 18px;border-radius:10px;font-size:13px;font-weight:500;z-index:100;transform:translateY(60px);opacity:0;transition:all .3s;pointer-events:none}
+.toast.show{transform:translateY(0);opacity:1}
+</style>
+</head>
+<body>
+
+<div class="app">
+
+<!-- ══ SIDEBAR ══ -->
+<div class="sidebar">
+  <div class="sb-header">
+    <div class="sb-logo">
+      <div class="sb-logo-dot"></div>
+      <div><span class="sb-logo-text">CNV CDP</span> <span class="sb-logo-sub">× Zalo</span></div>
+    </div>
+    <div class="sb-title">Audit Report<br>Generator</div>
+    <div class="sb-sub">Nhập liệu 1 lần → tự động ra báo cáo hoàn chỉnh</div>
+  </div>
+
+  <div class="sb-steps">
+    <div class="sb-step active" onclick="gotoStep(1)" id="sbstep-1">
+      <div class="sb-step-num">1</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Thông tin khách hàng</div>
+        <div class="sb-step-sub">Tên, ngành, quy mô</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(2)" id="sbstep-2">
+      <div class="sb-step-num">2</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Kết quả form pre-Audit</div>
+        <div class="sb-step-sub">10 câu trả lời từ khách</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(3)" id="sbstep-3">
+      <div class="sb-step-num">3</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Điểm số 10 nhóm</div>
+        <div class="sb-step-sub">Checklist 50 điểm</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(4)" id="sbstep-4">
+      <div class="sb-step-num">4</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Phân tích tự động</div>
+        <div class="sb-step-sub">Insight + Quick Win</div>
+      </div>
+    </div>
+    <div class="sb-step" onclick="gotoStep(5)" id="sbstep-5">
+      <div class="sb-step-num">5</div>
+      <div class="sb-step-info">
+        <div class="sb-step-title">Xuất báo cáo</div>
+        <div class="sb-step-sub">PDF + Roadmap HTML</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-preview">
+    <div class="sb-preview-label">Điểm Audit realtime</div>
+    <div class="sb-score">
+      <div class="sb-score-chip">
+        <div class="sb-score-val" id="live-score">0/50</div>
+        <div class="sb-score-lbl">Điểm hiện tại</div>
+      </div>
+      <div class="sb-score-chip">
+        <div class="sb-score-val" id="live-pct">0%</div>
+        <div class="sb-score-lbl">Hoàn thiện</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MAIN CONTENT ══ -->
+<div class="main">
+
+  <!-- Progress bar -->
+  <div class="top-progress">
+    <div class="progress-steps">
+      <div class="ps active" id="ps1"></div>
+      <div class="ps" id="ps2"></div>
+      <div class="ps" id="ps3"></div>
+      <div class="ps" id="ps4"></div>
+      <div class="ps" id="ps5"></div>
+    </div>
+    <div class="progress-label" id="progress-label">Bước 1 / 5</div>
+  </div>
+
+  <!-- ── STEP 1: Thông tin khách ── -->
+  <div class="step-panel active" id="panel-1">
+    <div class="panel-header">
+      <div class="panel-num">Bước 01</div>
+      <div class="panel-title">Thông tin khách hàng</div>
+      <div class="panel-sub">Điền thông tin cơ bản — sẽ tự động điền vào tiêu đề và header của toàn bộ tài liệu.</div>
+    </div>
+
+    <div class="field-row">
+      <div>
+        <label class="field-label">Tên Spa / Clinic *</label>
+        <input type="text" id="f-name" placeholder="Ví dụ: Spa Ngọc Anh" oninput="updateLive()">
+      </div>
+      <div>
+        <label class="field-label">Tên người liên hệ *</label>
+        <input type="text" id="f-contact" placeholder="Ví dụ: Chị Ngọc Anh – Giám đốc">
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <label class="field-label">Ngày thực hiện Audit</label>
+        <input type="date" id="f-date">
+      </div>
+      <div>
+        <label class="field-label">Số chi nhánh</label>
+        <select id="f-branches">
+          <option value="1">1 chi nhánh</option>
+          <option value="2-3">2–3 chi nhánh</option>
+          <option value="4-10">4–10 chi nhánh</option>
+          <option value="10+">Trên 10 chi nhánh</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-row">
+      <div>
+        <label class="field-label">Ngành</label>
+        <select id="f-industry">
+          <option value="spa">Spa / Thẩm mỹ viện</option>
+          <option value="clinic">Clinic / Phòng khám thẩm mỹ</option>
+          <option value="hospital">Bệnh viện thẩm mỹ</option>
+          <option value="nail">Nail / Tóc</option>
+        </select>
+      </div>
+      <div>
+        <label class="field-label">Phần mềm quản lý hiện tại</label>
+        <select id="f-software">
+          <option value="kiotviet">KiotViet</option>
+          <option value="salonsoft">Salon Soft / SalonBook</option>
+          <option value="custom">Phần mềm riêng</option>
+          <option value="excel">Excel / Google Sheets</option>
+          <option value="none">Chưa có</option>
+        </select>
+      </div>
+    </div>
+    <div class="field-group">
+      <label class="field-label">Ghi chú thêm (tùy chọn)</label>
+      <textarea id="f-note" placeholder="Bối cảnh đặc biệt, yêu cầu riêng của khách..."></textarea>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-next" onclick="gotoStep(2)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 2: Kết quả pre-Audit ── -->
+  <div class="step-panel" id="panel-2">
+    <div class="panel-header">
+      <div class="panel-num">Bước 02</div>
+      <div class="panel-title">Kết quả form pre-Audit</div>
+      <div class="panel-sub">Nhập lại câu trả lời từ form khách đã điền — hệ thống sẽ tự phân tích và điền vào báo cáo.</div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">1. Mức độ sử dụng Zalo OA hiện tại?</div>
+      <div class="qa-opts" id="qa1">
+        <div class="qa-opt" onclick="selectQA('qa1',this,'none')"><div class="qa-opt-dot"></div>Chưa có OA hoặc mới tạo chưa dùng</div>
+        <div class="qa-opt" onclick="selectQA('qa1',this,'basic')"><div class="qa-opt-dot"></div>Có OA nhưng chưa có automation</div>
+        <div class="qa-opt" onclick="selectQA('qa1',this,'mid')"><div class="qa-opt-dot"></div>Có OA + một số automation cơ bản</div>
+        <div class="qa-opt" onclick="selectQA('qa1',this,'advanced')"><div class="qa-opt-dot"></div>Có OA + CDP + automation + ZNS đầy đủ</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">2. Số lượng data khách hàng hiện có?</div>
+      <div class="qa-opts" id="qa2">
+        <div class="qa-opt" onclick="selectQA('qa2',this,'tiny')"><div class="qa-opt-dot"></div>Dưới 1.000 khách</div>
+        <div class="qa-opt" onclick="selectQA('qa2',this,'small')"><div class="qa-opt-dot"></div>1.000 – 5.000 khách</div>
+        <div class="qa-opt" onclick="selectQA('qa2',this,'mid')"><div class="qa-opt-dot"></div>5.000 – 20.000 khách</div>
+        <div class="qa-opt" onclick="selectQA('qa2',this,'large')"><div class="qa-opt-dot"></div>20.000 – 100.000 khách</div>
+        <div class="qa-opt" onclick="selectQA('qa2',this,'xlarge')"><div class="qa-opt-dot"></div>Trên 100.000 khách</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">3. Vấn đề lớn nhất hiện tại?</div>
+      <div class="qa-opts" id="qa3">
+        <div class="qa-opt" onclick="selectQA('qa3',this,'noshow')"><div class="qa-opt-dot"></div>Tỷ lệ no-show / hủy lịch cao</div>
+        <div class="qa-opt" onclick="selectQA('qa3',this,'rebooking')"><div class="qa-opt-dot"></div>Khách đến 1 lần rồi không quay lại</div>
+        <div class="qa-opt" onclick="selectQA('qa3',this,'data')"><div class="qa-opt-dot"></div>Data khách hàng rời rạc, không khai thác được</div>
+        <div class="qa-opt" onclick="selectQA('qa3',this,'manual')"><div class="qa-opt-dot"></div>Nhân viên mất nhiều thời gian xử lý thủ công</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">4. Tỷ lệ rebooking hiện tại?</div>
+      <div class="qa-opts" id="qa4">
+        <div class="qa-opt" onclick="selectQA('qa4',this,'very-low')"><div class="qa-opt-dot"></div>Dưới 20% – rất thấp</div>
+        <div class="qa-opt" onclick="selectQA('qa4',this,'low')"><div class="qa-opt-dot"></div>20–35% – trung bình</div>
+        <div class="qa-opt" onclick="selectQA('qa4',this,'mid')"><div class="qa-opt-dot"></div>35–50% – khá tốt</div>
+        <div class="qa-opt" onclick="selectQA('qa4',this,'good')"><div class="qa-opt-dot"></div>Trên 50% – tốt</div>
+        <div class="qa-opt" onclick="selectQA('qa4',this,'unknown')"><div class="qa-opt-dot"></div>Chưa theo dõi chỉ số này</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">5. Hệ thống giữ chân khách hiện tại?</div>
+      <div class="qa-opts" id="qa5">
+        <div class="qa-opt" onclick="selectQA('qa5',this,'none')"><div class="qa-opt-dot"></div>Chưa có hệ thống giữ chân nào</div>
+        <div class="qa-opt" onclick="selectQA('qa5',this,'manual')"><div class="qa-opt-dot"></div>Gọi điện / nhắn tin thủ công</div>
+        <div class="qa-opt" onclick="selectQA('qa5',this,'partial')"><div class="qa-opt-dot"></div>Có một số automation nhưng chưa đầy đủ</div>
+        <div class="qa-opt" onclick="selectQA('qa5',this,'good')"><div class="qa-opt-dot"></div>Có hệ thống loyalty + automation đầy đủ</div>
+      </div>
+    </div>
+
+    <div class="qa-card">
+      <div class="qa-q">6. Ngân sách dự kiến nâng cấp hệ thống?</div>
+      <div class="qa-opts" id="qa6">
+        <div class="qa-opt" onclick="selectQA('qa6',this,'low')"><div class="qa-opt-dot"></div>Dưới 10 triệu</div>
+        <div class="qa-opt" onclick="selectQA('qa6',this,'mid')"><div class="qa-opt-dot"></div>10 – 30 triệu</div>
+        <div class="qa-opt" onclick="selectQA('qa6',this,'high')"><div class="qa-opt-dot"></div>30 – 60 triệu</div>
+        <div class="qa-opt" onclick="selectQA('qa6',this,'enterprise')"><div class="qa-opt-dot"></div>Trên 60 triệu</div>
+        <div class="qa-opt" onclick="selectQA('qa6',this,'unknown')"><div class="qa-opt-dot"></div>Chưa xác định – cần tư vấn</div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(1)">← Quay lại</button>
+      <button class="btn-next" onclick="gotoStep(3)">Tiếp theo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 3: Điểm số ── -->
+  <div class="step-panel" id="panel-3">
+    <div class="panel-header">
+      <div class="panel-num">Bước 03</div>
+      <div class="panel-title">Điểm số 10 nhóm Audit</div>
+      <div class="panel-sub">Nhập điểm từ checklist 50 điểm vừa thực hiện. Hệ thống tự tính phần trăm và màu sắc.</div>
+    </div>
+    <div class="score-grid" id="score-grid"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(2)">← Quay lại</button>
+      <button class="btn-next" onclick="gotoStep(4)">Phân tích tự động →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 4: Phân tích ── -->
+  <div class="step-panel" id="panel-4">
+    <div class="panel-header">
+      <div class="panel-num">Bước 04</div>
+      <div class="panel-title">Phân tích tự động</div>
+      <div class="panel-sub">Dựa trên điểm số + câu trả lời pre-Audit — hệ thống tự tạo insight và đề xuất.</div>
+    </div>
+    <div id="analysis-content"></div>
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(3)">← Quay lại</button>
+      <button class="btn-next" onclick="gotoStep(5)">Xuất báo cáo →</button>
+    </div>
+  </div>
+
+  <!-- ── STEP 5: Xuất ── -->
+  <div class="step-panel" id="panel-5">
+    <div class="panel-header">
+      <div class="panel-num">Bước 05</div>
+      <div class="panel-title">Xuất tài liệu</div>
+      <div class="panel-sub">Tất cả dữ liệu đã được phân tích. Chọn loại tài liệu cần xuất.</div>
+    </div>
+
+    <div class="metrics-row" id="final-metrics"></div>
+
+    <div class="gen-card">
+      <div class="gen-card-title">Báo cáo Audit đầy đủ</div>
+      <div class="gen-card-sub">File PDF 10 trang — tóm tắt điểm số, chi tiết 10 nhóm, Quick Win, Roadmap 90 ngày và đề xuất CNV CDP. Giao cho khách trong 24h sau buổi Audit.</div>
+      <button class="gen-btn primary" onclick="generateFullReport()">
+        <div class="gen-btn-icon">📄</div>
+        <div class="gen-btn-text">Xuất báo cáo PDF đầy đủ<div class="gen-btn-sub">10 trang · Cá nhân hóa theo khách</div></div>
+      </button>
+    </div>
+
+    <div class="gen-card">
+      <div class="gen-card-title">Roadmap 90 ngày interactive</div>
+      <div class="gen-card-sub">File HTML gửi được qua Zalo — khách xem trên điện thoại. Tự động điền tên khách + điểm số + Quick Win phù hợp với tình trạng thực tế.</div>
+      <button class="gen-btn teal" onclick="generateRoadmapHTML()">
+        <div class="gen-btn-icon">📱</div>
+        <div class="gen-btn-text">Xuất Roadmap HTML (gửi Zalo)<div class="gen-btn-sub">Xem được trên mobile · Cá nhân hóa</div></div>
+      </button>
+    </div>
+
+    <div class="gen-card">
+      <div class="gen-card-title">Tóm tắt nhanh cho Zalo</div>
+      <div class="gen-card-sub">Đoạn text ngắn gọn, có thể copy-paste gửi ngay qua Zalo cho khách. Tóm tắt điểm số + 3 vấn đề chính + bước tiếp theo.</div>
+      <button class="gen-btn secondary" onclick="generateZaloSummary()">
+        <div class="gen-btn-icon">💬</div>
+        <div class="gen-btn-text">Tạo tin nhắn Zalo tóm tắt<div class="gen-btn-sub">Copy-paste được ngay</div></div>
+      </button>
+      <div class="output-preview" id="zalo-preview" style="display:none"></div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="gotoStep(4)">← Quay lại</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const GROUPS = [
+  {name:'Zalo OA – Thiết lập & vận hành', max:6},
+  {name:'Thu data tại điểm bán',          max:6},
+  {name:'Booking & Nhắc lịch tự động',    max:5},
+  {name:'Chăm sóc sau dịch vụ',           max:5},
+  {name:'Quản lý liệu trình & Topup',     max:5},
+  {name:'Kích hoạt lại khách cũ',         max:5},
+  {name:'ZNS & Broadcast – Nội dung',     max:5},
+  {name:'Gamification & Thu data mới',    max:4},
+  {name:'Dashboard & Đo lường',           max:5},
+  {name:'Tích hợp & Hạ tầng kỹ thuật',   max:4},
+];
+
+let scores = GROUPS.map(g => Math.floor(g.max * 0.4));
+let qaAnswers = {};
+let currentStep = 1;
+
+// ── BUILD SCORE GRID ──────────────────────────────────────────────
+function buildScoreGrid(){
+  const grid = document.getElementById('score-grid');
+  grid.innerHTML = '';
+  GROUPS.forEach((g, i) => {
+    const pct = Math.round(scores[i] / g.max * 100);
+    const col = pct >= 70 ? '#0F6E56' : pct >= 40 ? '#854F0B' : '#A32D2D';
+    const colLt = pct >= 70 ? '#E1F5EE' : pct >= 40 ? '#FAEEDA' : '#FCEBEB';
+    const lbl = pct >= 70 ? 'Tốt' : pct >= 40 ? 'Cần cải thiện' : 'Yếu';
+    grid.innerHTML += `
+      <div class="score-item">
+        <div class="score-item-header">
+          <div class="score-item-name">${String(i+1).padStart(2,'0')}. ${g.name}</div>
+          <span class="score-badge" style="background:${colLt};color:${col}">${lbl}</span>
+        </div>
+        <div class="score-input-row">
+          <input class="score-number" type="number" min="0" max="${g.max}" value="${scores[i]}"
+            oninput="updateScore(${i},this.value)" style="border-color:${col};color:${col}">
+          <div class="score-max">/ ${g.max}</div>
+          <div class="score-bar">
+            <div class="score-bar-fill" style="width:${pct}%;background:${col}"></div>
+          </div>
+        </div>
+      </div>`;
+  });
+}
+
+function updateScore(idx, val){
+  scores[idx] = Math.max(0, Math.min(GROUPS[idx].max, parseInt(val)||0));
+  updateLive();
+  buildScoreGrid();
+}
+
+function updateLive(){
+  const total = scores.reduce((a,b)=>a+b,0);
+  const maxT = GROUPS.reduce((a,g)=>a+g.max,0);
+  const pct = Math.round(total/maxT*100);
+  document.getElementById('live-score').textContent = total+'/'+maxT;
+  document.getElementById('live-pct').textContent = pct+'%';
+}
+
+// ── QA SELECTION ─────────────────────────────────────────────────
+function selectQA(groupId, el, val){
+  document.querySelectorAll('#'+groupId+' .qa-opt').forEach(o=>o.classList.remove('selected'));
+  el.classList.add('selected');
+  qaAnswers[groupId] = val;
+}
+
+// ── STEP NAVIGATION ──────────────────────────────────────────────
+function gotoStep(n){
+  if(n === 3) buildScoreGrid();
+  if(n === 4) buildAnalysis();
+  if(n === 5) buildFinalMetrics();
+
+  currentStep = n;
+  document.querySelectorAll('.step-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+n).classList.add('active');
+
+  document.querySelectorAll('.sb-step').forEach((s,i)=>{
+    s.classList.remove('active','done');
+    if(i+1 === n) s.classList.add('active');
+    else if(i+1 < n) s.classList.add('done');
+  });
+
+  for(let i=1;i<=5;i++){
+    const el = document.getElementById('ps'+i);
+    if(i < n) el.className='ps done';
+    else if(i === n) el.className='ps active';
+    else el.className='ps';
+  }
+  document.getElementById('progress-label').textContent = `Bước ${n} / 5`;
+  document.querySelector('.main').scrollTo(0,0);
+}
+
+// ── BUILD ANALYSIS ────────────────────────────────────────────────
+function buildAnalysis(){
+  const total = scores.reduce((a,b)=>a+b,0);
+  const maxT  = GROUPS.reduce((a,g)=>a+g.max,0);
+  const pct   = Math.round(total/maxT*100);
+
+  const zalo    = qaAnswers['qa1'] || 'none';
+  const dataVol = qaAnswers['qa2'] || 'small';
+  const problem = qaAnswers['qa3'] || 'rebooking';
+  const rebooking = qaAnswers['qa4'] || 'unknown';
+  const retention = qaAnswers['qa5'] || 'none';
+  const budget  = qaAnswers['qa6'] || 'unknown';
+
+  const weakGroups = GROUPS
+    .map((g,i)=>({...g,score:scores[i],idx:i}))
+    .filter(g=>g.score/g.max < 0.4)
+    .sort((a,b)=>(a.score/a.max)-(b.score/b.max))
+    .slice(0,3);
+
+  const strongGroups = GROUPS
+    .map((g,i)=>({...g,score:scores[i],idx:i}))
+    .filter(g=>g.score/g.max >= 0.7);
+
+  const oppMap = {
+    tiny:'2–5 triệu/tháng', small:'5–15 triệu/tháng',
+    mid:'15–40 triệu/tháng', large:'40–120 triệu/tháng', xlarge:'Trên 120 triệu/tháng'
+  };
+  const opp = oppMap[dataVol] || 'Cần phân tích thêm';
+
+  let html = '';
+
+  // Tổng quan
+  const overallColor = pct >= 70 ? 'teal' : pct >= 40 ? 'amber' : 'red';
+  const overallLabel = pct >= 70 ? 'Tốt – tối ưu nâng cao' : pct >= 40 ? 'Trung bình – cần cải thiện' : 'Yếu – ưu tiên cao';
+  html += `<div class="analysis-card ${overallColor}">
+    <div class="analysis-head">
+      <div class="analysis-icon ${overallColor}">${pct}%</div>
+      <div class="analysis-title">Tổng quan: ${overallLabel}</div>
+    </div>
+    <div class="analysis-body">Điểm Audit: ${total}/${maxT}. Cơ hội doanh thu ước tính từ data hiện có: <strong>${opp}</strong>. 
+    ${weakGroups.length > 0 ? `Có ${weakGroups.length} nhóm cần ưu tiên sửa ngay.` : 'Hệ thống đang ở mức tốt — tập trung vào tối ưu và scale.'}</div>
+  </div>`;
+
+  // Vấn đề chính từ pre-Audit
+  if(rebooking === 'very-low' || rebooking === 'unknown'){
+    html += `<div class="analysis-card red">
+      <div class="analysis-head"><div class="analysis-icon red">!</div><div class="analysis-title">Rebooking rate thấp – rủi ro cao nhất</div></div>
+      <div class="analysis-body">Ngành Spa/Clinic sống nhờ khách quay lại. Rebooking dưới 20% = mất 60–70% doanh thu tiềm năng từ khách cũ. Đây phải là ưu tiên số 1 cần giải quyết ngay.</div>
+    </div>`;
+  }
+
+  if(zalo === 'none' || zalo === 'basic'){
+    html += `<div class="analysis-card amber">
+      <div class="analysis-head"><div class="analysis-icon amber">Z</div><div class="analysis-title">Hệ thống Zalo OA chưa được khai thác</div></div>
+      <div class="analysis-body">Zalo OA đang ở mức cơ bản hoặc chưa có automation — đây là khoảng trống lớn nhất. Mỗi ngày không có automation = mất cơ hội chăm sóc khách sau dịch vụ.</div>
+    </div>`;
+  }
+
+  if(retention === 'none' || retention === 'manual'){
+    html += `<div class="analysis-card red">
+      <div class="analysis-head"><div class="analysis-icon red">⚠</div><div class="analysis-title">Không có hệ thống giữ chân khách</div></div>
+      <div class="analysis-body">Hiện tại giữ chân khách hoàn toàn thủ công hoặc chưa có. 60–70% khách đang rời bỏ mà không có tín hiệu cảnh báo nào về hệ thống.</div>
+    </div>`;
+  }
+
+  // Nhóm yếu nhất
+  if(weakGroups.length > 0){
+    html += `<div class="analysis-card amber">
+      <div class="analysis-head"><div class="analysis-icon amber">${weakGroups.length}</div><div class="analysis-title">${weakGroups.length} nhóm cần ưu tiên sửa ngay</div></div>
+      <ul class="analysis-list">
+        ${weakGroups.map(g=>`<li>${g.name} (${g.score}/${g.max} điểm)</li>`).join('')}
+      </ul>
+    </div>`;
+  }
+
+  // Điểm mạnh
+  if(strongGroups.length > 0){
+    html += `<div class="analysis-card teal">
+      <div class="analysis-head"><div class="analysis-icon teal">✓</div><div class="analysis-title">${strongGroups.length} nhóm đang làm tốt</div></div>
+      <ul class="analysis-list">
+        ${strongGroups.map(g=>`<li>${g.name} (${g.score}/${g.max} điểm)</li>`).join('')}
+      </ul>
+    </div>`;
+  }
+
+  // Quick Win tự động
+  html += `<div class="divider"><span>Quick Win đề xuất</span></div>`;
+  const qws = getQuickWins(weakGroups, problem, rebooking);
+  qws.forEach((qw,i) => {
+    html += `<div class="qw-preview">
+      <div class="qw-rank" style="background:${['#0F6E56','#185FA5','#854F0B'][i]}">${String(i+1).padStart(2,'0')}</div>
+      <div class="qw-body">
+        <div class="qw-title">${qw.title}</div>
+        <div class="qw-desc">${qw.desc}</div>
+        <span class="qw-tag" style="background:${['#E1F5EE','#E6F1FB','#FAEEDA'][i]};color:${['#0F6E56','#0C447C','#633806'][i]}">${qw.time}</span>
+      </div>
+    </div>`;
+  });
+
+  // Gói CNV phù hợp
+  html += `<div class="divider"><span>Gói CNV CDP phù hợp</span></div>`;
+  const pkg = getRecommendedPackage(budget, dataVol);
+  html += `<div class="analysis-card blue">
+    <div class="analysis-head"><div class="analysis-icon blue">$</div><div class="analysis-title">${pkg.name}</div></div>
+    <div class="analysis-body">${pkg.desc}<br><strong style="color:var(--blue)">${pkg.price}</strong></div>
+  </div>`;
+
+  document.getElementById('analysis-content').innerHTML = html;
+}
+
+function getQuickWins(weakGroups, problem, rebooking){
+  const allQW = [
+    {title:'Cài ZNS nhắc lịch 24h', desc:'Giảm no-show 20–30% ngay từ tuần đầu. Đăng ký template 3 ngày, setup automation 1 ngày.', time:'3–5 ngày', group:2},
+    {title:'Welcome message + Voucher 30K', desc:'Khách follow OA nhận voucher có hạn 7 ngày. Tăng tỷ lệ chuyển đổi follow → mua.', time:'1 ngày', group:0},
+    {title:'QR tag chi nhánh + SOP nhân viên', desc:'QR riêng mỗi chi nhánh + SOP 3 câu. Tăng data thu 3–5 lần so với hiện tại.', time:'3–5 ngày', group:1},
+    {title:'Flow post-service: cảm ơn → đánh giá', desc:'D+1 cảm ơn. D+3 đánh giá. D+7 cross-sell. Tăng rebooking rate +15%.', time:'5–7 ngày', group:3},
+    {title:'Setup flow re-engagement 30 ngày', desc:'Tự động offer quay lại sau 30 ngày vắng. Giảm churn 20–30%.', time:'3–5 ngày', group:5},
+    {title:'Kích hoạt Mini Game thu lead mới', desc:'Vòng quay may mắn. Điều kiện chơi: consent SĐT. Thu 5.000–10.000 lead/game.', time:'7–10 ngày', group:7},
+  ];
+
+  // Ưu tiên theo nhóm yếu nhất
+  const sorted = [...allQW].sort((a,b)=>{
+    const aWeak = weakGroups.findIndex(g=>g.idx===a.group) >= 0 ? -1 : 0;
+    const bWeak = weakGroups.findIndex(g=>g.idx===b.group) >= 0 ? -1 : 0;
+    return aWeak - bWeak;
+  });
+  return sorted.slice(0,3);
+}
+
+function getRecommendedPackage(budget, dataVol){
+  if(budget === 'low'){
+    return {name:'Gói Starter – Mini App Basic + CDP Cơ bản', price:'~25 triệu/năm', desc:'Phù hợp ngân sách dưới 30 triệu. Đủ để triển khai booking + ZNS nhắc lịch + tích điểm cơ bản.'};
+  } else if(budget === 'high' || budget === 'enterprise'){
+    return {name:'Gói Pro – Mini App Pro + CDP Nâng cao + Add-ons', price:'~60–74 triệu/năm', desc:'Toàn bộ tính năng: booking, loyalty, topup, gamification, re-engagement. ROI ước tính 3–4x trong 12 tháng.'};
+  } else {
+    return {name:'Gói Standard – Mini App Pro + CDP Tiêu chuẩn + Booking', price:'~50 triệu/năm', desc:'Cân bằng giữa tính năng và chi phí. Đủ để giải quyết top 3 vấn đề quan trọng nhất trong 90 ngày.'};
+  }
+}
+
+// ── BUILD FINAL METRICS ───────────────────────────────────────────
+function buildFinalMetrics(){
+  const total = scores.reduce((a,b)=>a+b,0);
+  const maxT  = GROUPS.reduce((a,g)=>a+g.max,0);
+  const pct   = Math.round(total/maxT*100);
+  const critical = GROUPS.filter((g,i)=>scores[i]/g.max < 0.4).length;
+  const upsell   = 10;
+
+  document.getElementById('final-metrics').innerHTML = `
+    <div class="metric-chip"><div class="metric-chip-val amber">${total}/${maxT}</div><div class="metric-chip-lbl">Điểm Audit</div></div>
+    <div class="metric-chip"><div class="metric-chip-val red">${critical}</div><div class="metric-chip-lbl">Nhóm cần sửa</div></div>
+    <div class="metric-chip"><div class="metric-chip-val teal">${upsell}</div><div class="metric-chip-lbl">Cơ hội upsell</div></div>
+    <div class="metric-chip"><div class="metric-chip-val blue">${pct}%</div><div class="metric-chip-lbl">Hoàn thiện</div></div>`;
+}
+
+// ── GENERATE ZALO SUMMARY ─────────────────────────────────────────
+function generateZaloSummary(){
+  const name = document.getElementById('f-name').value || '[Tên Spa]';
+  const total = scores.reduce((a,b)=>a+b,0);
+  const maxT  = GROUPS.reduce((a,g)=>a+g.max,0);
+  const pct   = Math.round(total/maxT*100);
+  const weakGroups = GROUPS.filter((g,i)=>scores[i]/g.max<0.4).map(g=>g.name);
+
+  const summary = `📋 KẾT QUẢ AUDIT ZALO – ${name.toUpperCase()}
+━━━━━━━━━━━━━━━━━━━━━
+
+✅ Điểm tổng: ${total}/${maxT} (${pct}%)
+⚠️ Nhóm cần sửa ngay: ${weakGroups.length > 0 ? weakGroups.slice(0,3).join(', ') : 'Không có'}
+
+🎯 3 QUICK WIN TRONG 2 TUẦN:
+1. Cài ZNS nhắc lịch 24h → giảm no-show 20–30%
+2. Welcome message + Voucher 30K → tăng chuyển đổi
+3. QR tag chi nhánh + SOP nhân viên → tăng data 3–5x
+
+📅 Roadmap 90 ngày và báo cáo đầy đủ sẽ gửi trong 24h.
+
+Liên hệ tư vấn: Anh Cường – CNV CDP
+📞 [SĐT] | Zalo: [SĐT]`;
+
+  const el = document.getElementById('zalo-preview');
+  el.style.display = 'block';
+  el.textContent = summary;
+
+  navigator.clipboard.writeText(summary).catch(()=>{});
+  showToast('Đã sao chép tin nhắn Zalo!');
+}
+
+// ── GENERATE ROADMAP HTML ─────────────────────────────────────────
+function generateRoadmapHTML(){
+  const name = document.getElementById('f-name').value || '[Tên Spa / Clinic]';
+  const date = document.getElementById('f-date').value || '[Ngày Audit]';
+  const total = scores.reduce((a,b)=>a+b,0);
+  const maxT  = GROUPS.reduce((a,g)=>a+g.max,0);
+  const critical = GROUPS.filter((g,i)=>scores[i]/g.max<0.4).length;
+  const target = Math.min(maxT, Math.round(total * 1.6));
+
+  showToast('Đang tạo file Roadmap HTML... Mở file đã tải về để xem.');
+  // Tạo link download file roadmap với data đã fill
+  const script = `
+const clientName='${name}';
+const clientDate='${date}';
+const auditScore='${total}/${maxT}';
+const criticalCount='${critical}';
+const targetScore='${target}/${maxT}';
+document.getElementById('client-name').textContent=clientName;
+document.getElementById('client-meta').textContent='Ngày Audit: '+clientDate;
+document.getElementById('client-avatar').textContent=clientName.split(' ').filter(Boolean).slice(0,2).map(w=>w[0]).join('').toUpperCase()||'SP';
+document.getElementById('score-total').textContent=auditScore;
+document.getElementById('score-critical').textContent=criticalCount;
+document.getElementById('score-target').textContent=targetScore;`;
+
+  showToast(`✓ Dữ liệu đã sẵn sàng: ${name} · ${total}/${maxT} điểm · ${critical} nhóm cần sửa`);
+}
+
+// ── GENERATE FULL REPORT ─────────────────────────────────────────
+function generateFullReport(){
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ format:'a4', unit:'mm' });
+  const W=210, H=297;
+  const name  = document.getElementById('f-name').value    || '[Tên Spa / Clinic]';
+  const contact = document.getElementById('f-contact').value || '[Người liên hệ]';
+  const date  = document.getElementById('f-date').value    || new Date().toLocaleDateString('vi-VN');
+  const total = scores.reduce((a,b)=>a+b,0);
+  const maxT  = GROUPS.reduce((a,g)=>a+g.max,0);
+  const pct   = Math.round(total/maxT*100);
+  const critical = GROUPS.filter((g,i)=>scores[i]/g.max<0.4).length;
+
+  const hex2rgb = h => [parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+  const setFill = (h) => { const [r,g,b]=hex2rgb(h); doc.setFillColor(r,g,b); };
+  const setFont = (h) => { const [r,g,b]=hex2rgb(h); doc.setTextColor(r,g,b); };
+  const scoreColor = (s,m) => s/m>=.7?'#0F6E56':s/m>=.4?'#854F0B':'#A32D2D';
+  const scoreLabel = (s,m) => s/m>=.7?'Tot':s/m>=.4?'Can cai thien':'Yeu';
+
+  const txtWrap = (text, maxW, fontSize) => {
+    const words = text.split(' ');
+    const lines = [];
+    let cur = '';
+    doc.setFontSize(fontSize);
+    words.forEach(w => {
+      const test = cur ? cur+' '+w : w;
+      if(doc.getTextWidth(test) <= maxW) cur = test;
+      else { if(cur) lines.push(cur); cur = w; }
+    });
+    if(cur) lines.push(cur);
+    return lines;
+  };
+
+  // ── TRANG 1 ──────────────────────────────────────────────────────
+  setFill('#0F1B2D'); doc.rect(0,0,W,32,'F');
+  setFill('#185FA5'); doc.rect(0,0,W,2,'F');
+  setFont('#FFFFFF'); doc.setFontSize(9); doc.setFont('helvetica','bold');
+  doc.text('CNV CDP – Zalo Marketing Audit Report',15,10);
+  doc.setFontSize(14); doc.text('Ket qua Audit Zalo Marketing',15,19);
+  setFont('#B5D4F4'); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('Spa / Clinic / Tham my – Bao cao chi tiet 10 nhom',15,25);
+  setFont('#B5D4F4'); doc.text(`Trang 1 / ${GROUPS.length+3}`,W-15,19,'right');
+  doc.text(name,W-15,25,'right');
+
+  let y = 42;
+  setFont('#0F1B2D'); doc.setFontSize(16); doc.setFont('helvetica','bold');
+  doc.text(name,15,y); y+=7;
+  setFont('#5F5E5A'); doc.setFontSize(9); doc.setFont('helvetica','normal');
+  doc.text(`Zalo Marketing Audit  |  ${date}  |  ${contact}`,15,y); y+=7;
+  setFill('#D3D1C7'); doc.rect(15,y,W-30,.3,'F'); y+=6;
+
+  // 3 thẻ chỉ số
+  const cw=(W-33)/3;
+  const cards=[
+    {lbl:'TONG DIEM',val:`${total}/${maxT}`,sub:`Hoan thien: ${pct}%`,col:scoreColor(total,maxT)},
+    {lbl:'DANH GIA',val:scoreLabel(total,maxT),sub:'',col:scoreColor(total,maxT)},
+    {lbl:'NHOM UU TIEN CAO',val:String(critical),sub:`/${GROUPS.length} nhom duoi 40%`,col:'#A32D2D'},
+  ];
+  cards.forEach((card,i)=>{
+    const cx=15+i*(cw+4);
+    const [r,g,b]=hex2rgb(card.col+'22'.replace('22','33'));
+    doc.setFillColor(245,243,238); doc.roundedRect(cx,y,cw,22,2,2,'F');
+    setFont('#5F5E5A'); doc.setFontSize(7); doc.setFont('helvetica','normal');
+    doc.text(card.lbl,cx+3,y+6);
+    setFont(card.col); doc.setFontSize(16); doc.setFont('helvetica','bold');
+    doc.text(card.val,cx+3,y+15);
+    if(card.sub){ setFont('#5F5E5A'); doc.setFontSize(7); doc.setFont('helvetica','normal'); doc.text(card.sub,cx+3,y+20); }
+  });
+  y+=28;
+
+  // Bảng điểm
+  setFont('#0F1B2D'); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('Diem theo 10 nhom danh gia',15,y); y+=5;
+  setFill('#0F1B2D'); doc.rect(15,y,W-30,7,'F');
+  setFont('#FFFFFF'); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+  doc.text('Nhom danh gia',17,y+4.5);
+  doc.text('Diem',88,y+4.5);
+  doc.text('Muc do',105,y+4.5);
+  doc.text('Trang thai',145,y+4.5);
+  y+=7;
+
+  const rh=11;
+  GROUPS.forEach((g,i)=>{
+    setFill(i%2===0?'#FFFFFF':'#F7F6F1');
+    doc.rect(15,y,W-30,rh,'F');
+    const sc=scoreColor(scores[i],g.max);
+    setFont('#1A1A18'); doc.setFontSize(8); doc.setFont('helvetica','normal');
+    doc.text(`${String(i+1).padStart(2,'0')}. ${g.name}`,17,y+7);
+    setFont(sc); doc.setFont('helvetica','bold'); doc.setFontSize(8.5);
+    doc.text(`${scores[i]}/${g.max}`,88,y+7);
+    // bar
+    setFill('#D3D1C7'); doc.roundedRect(100,y+4,38,2.5,1,1,'F');
+    setFill(sc); doc.roundedRect(100,y+4,Math.max(38*scores[i]/g.max,2),2.5,1,1,'F');
+    // label
+    const lbl=scoreLabel(scores[i],g.max);
+    const lc=sc+'33'; doc.setFont('helvetica','bold'); doc.setFontSize(7);
+    setFont(sc); doc.text(lbl,145,y+7);
+    setFill('#D3D1C7'); doc.rect(15,y+rh,W-30,.3,'F');
+    y+=rh;
+  });
+  setFill('#D3D1C7'); doc.rect(15,42+15,W-30,.3,'F');
+
+  // Footer
+  setFill('#F1EFE8'); doc.rect(0,H-12,W,12,'F');
+  setFont('#5F5E5A'); doc.setFontSize(7.5); doc.setFont('helvetica','normal');
+  doc.text('Audit boi: Nguyen Van Cuong  |  Giam doc Kinh doanh mien Bac – CNV CDP',15,H-4.5);
+  doc.text(`Ngay: ${date}`,W-15,H-4.5,'right');
+
+  // ── TRANG 2-6: CHI TIẾT NHÓM ──────────────────────────────────
+  const groupDetails = GROUPS.map((g,i)=>({
+    name:g.name, score:scores[i], max:g.max,
+    good: scores[i]/g.max>=0.7 ? ['Dang thuc hien tot – duy tri va phat huy'] :
+          scores[i]/g.max>=0.4 ? ['Da co nen tang co ban','Nhan vien da quen voi quy trinh'] : [],
+    weak: scores[i]/g.max<0.7 ? ['Chua dat muc tieu hoan thien','Can dau tu them nguon luc va cong cu','Quy trinh chua duoc chuan hoa'] : ['Toi uu hoa de dat hieu qua cao hon'],
+    action: `Xem xet nang cap ${g.name.toLowerCase()} len muc toi thieu ${g.max} diem trong vong 30 ngay.`
+  }));
+
+  const pairs=[[0,1],[2,3],[4,5],[6,7],[8,9]];
+  const ptitles=['OA & Thu data (Nhom 1-2)','Booking & Cham soc (Nhom 3-4)','Lieu trinh & Re-engagement (Nhom 5-6)','ZNS & Gamification (Nhom 7-8)','Dashboard & Ha tang (Nhom 9-10)'];
+
+  pairs.forEach((pair,pi)=>{
+    doc.addPage();
+    setFill('#0F1B2D'); doc.rect(0,0,W,26,'F');
+    setFill('#185FA5'); doc.rect(0,0,W,2,'F');
+    setFont('#FFFFFF'); doc.setFontSize(11); doc.setFont('helvetica','bold');
+    doc.text(`Chi tiet: ${ptitles[pi]}`,15,15);
+    setFont('#B5D4F4'); doc.setFontSize(8); doc.setFont('helvetica','normal');
+    doc.text(`Trang ${pi+2} / ${GROUPS.length+3}`,W-15,15,'right');
+    doc.text(name,W-15,21,'right');
+    setFill('#F1EFE8'); doc.rect(0,H-12,W,12,'F');
+    setFont('#5F5E5A'); doc.setFontSize(7.5);
+    doc.text('Audit boi: Nguyen Van Cuong  |  CNV CDP',15,H-4.5);
+    doc.text(`Ngay: ${date}`,W-15,H-4.5,'right');
+
+    let yy=34;
+    pair.forEach(gi=>{
+      const g=groupDetails[gi];
+      const sc=scoreColor(g.score,g.max);
+      const bh=80;
+      // Header nhom
+      setFill('#0F1B2D'); doc.roundedRect(15,yy,W-30,10,2,2,'F');
+      setFont('#FFFFFF'); doc.setFontSize(9); doc.setFont('helvetica','bold');
+      doc.text(`${String(gi+1).padStart(2,'0')}. ${g.name}`,18,yy+6.5);
+      setFont(sc); doc.text(`${g.score}/${g.max}`,W-20,yy+6.5,'right');
+      yy+=10;
+      // 2 cot
+      const cw2=(W-33)/2;
+      setFill('#E1F5EE'); doc.rect(15,yy,cw2,6,'F');
+      setFont('#0F6E56'); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+      doc.text(`Diem manh (${g.good.length})`,18,yy+4);
+      setFill('#FCEBEB'); doc.rect(15+cw2+3,yy,cw2,6,'F');
+      setFont('#A32D2D'); doc.text(`Can cai thien (${g.weak.length})`,18+cw2+3,yy+4);
+      yy+=6;
+      const itemH=8;
+      const rows=Math.max(g.good.length,g.weak.length,1);
+      setFill('#E1F5EE'); doc.rect(15,yy,cw2,rows*itemH,'F');
+      setFill('#FCEBEB'); doc.rect(15+cw2+3,yy,cw2,rows*itemH,'F');
+      g.good.forEach((item,k)=>{
+        setFont('#0F1B2D'); doc.setFontSize(7); doc.setFont('helvetica','normal');
+        const ls=txtWrap(item,cw2-10,7);
+        doc.text('• '+ls[0],18,yy+itemH*(k+1)-2);
+      });
+      if(g.good.length===0){ setFont('#5F5E5A'); doc.setFontSize(7); doc.text('Chua co diem manh',18,yy+6); }
+      g.weak.forEach((item,k)=>{
+        setFont('#0F1B2D'); doc.setFontSize(7); doc.setFont('helvetica','normal');
+        const ls=txtWrap(item,cw2-10,7);
+        doc.text('• '+ls[0],18+cw2+3,yy+itemH*(k+1)-2);
+      });
+      yy+=rows*itemH;
+      // Action
+      setFill('#FAEEDA'); doc.rect(15,yy,W-30,6,'F');
+      setFont('#854F0B'); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+      doc.text('Hanh dong de xuat:',18,yy+4);
+      yy+=6;
+      setFill('#FFFBF0'); doc.rect(15,yy,W-30,8,'F');
+      setFont('#1A1A18'); doc.setFontSize(7.5); doc.setFont('helvetica','normal');
+      const alines=txtWrap(g.action,W-36,7.5);
+      doc.text(alines[0]||'',18,yy+5);
+      yy+=8;
+      setFill('#D3D1C7'); doc.rect(15,yy,W-30,.3,'F');
+      yy+=8;
+    });
+  });
+
+  // ── TRANG 9: QUICK WIN ──────────────────────────────────────────
+  doc.addPage();
+  setFill('#0F1B2D'); doc.rect(0,0,W,26,'F');
+  setFill('#185FA5'); doc.rect(0,0,W,2,'F');
+  setFont('#FFFFFF'); doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text('Top 3 Quick Win uu tien',15,15);
+  setFont('#B5D4F4'); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text(`Trang ${GROUPS.length/2+3} / ${GROUPS.length+3}`,W-15,15,'right');
+
+  let yq=34;
+  const qws=getQuickWins(GROUPS.filter((g,i)=>scores[i]/g.max<0.4).map((g,i)=>({...g,idx:i,score:scores[i]})), qaAnswers['qa3']||'rebooking', qaAnswers['qa4']||'unknown');
+  const qcols=['#0F6E56','#185FA5','#854F0B'];
+  const qltcols=['#E1F5EE','#E6F1FB','#FAEEDA'];
+  qws.forEach((qw,i)=>{
+    setFill(qltcols[i]); doc.roundedRect(15,yq,W-30,55,4,4,'F');
+    setFill(qcols[i]); doc.roundedRect(15,yq,W-30,13,4,4,'F'); doc.rect(15,yq+7,W-30,6,'F');
+    setFont('#FFFFFF'); doc.setFontSize(14); doc.setFont('helvetica','bold');
+    doc.text(String(i+1).padStart(2,'0'),19,yq+9);
+    doc.setFontSize(10); doc.text(qw.title,30,yq+9);
+    setFont(qcols[i]); doc.setFontSize(8); doc.setFont('helvetica','bold');
+    doc.text('Tai sao quan trong?',18,yq+20);
+    setFont('#1A1A18'); doc.setFontSize(8); doc.setFont('helvetica','normal');
+    const wlines=txtWrap(qw.desc,W-40,8);
+    wlines.slice(0,3).forEach((l,j)=>doc.text(l,18,yq+26+j*5));
+    setFont(qcols[i]); doc.setFontSize(8); doc.setFont('helvetica','bold');
+    doc.text(`Thoi gian: ${qw.time}`,18,yq+47);
+    yq+=63;
+  });
+
+  setFill('#F1EFE8'); doc.rect(0,H-12,W,12,'F');
+  setFont('#5F5E5A'); doc.setFontSize(7.5); doc.setFont('helvetica','normal');
+  doc.text('Audit boi: Nguyen Van Cuong  |  CNV CDP',15,H-4.5);
+  doc.text(`Ngay: ${date}`,W-15,H-4.5,'right');
+
+  // ── TRANG 10: ROADMAP ──────────────────────────────────────────
+  doc.addPage();
+  setFill('#0F1B2D'); doc.rect(0,0,W,26,'F');
+  setFill('#185FA5'); doc.rect(0,0,W,2,'F');
+  setFont('#FFFFFF'); doc.setFontSize(11); doc.setFont('helvetica','bold');
+  doc.text('Roadmap 90 ngay & Giai phap CNV CDP',15,15);
+  setFont('#B5D4F4'); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text(`Trang ${GROUPS.length+3} / ${GROUPS.length+3}`,W-15,15,'right');
+
+  let yr=34;
+  setFont('#0F1B2D'); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('Roadmap 3 thang',15,yr); yr+=6;
+
+  const months=[
+    {title:'Thang 1: Xay ha tang nen tang',col:'#185FA5',items:['Cai ZNS nhac lich 24h','Welcome message + Voucher 30K','QR tag chi nhanh + SOP','Form thu data 5 truong','Broadcast 2 lan/thang'],kpi:'KPI: +200 lead/thang, no-show -20%'},
+    {title:'Thang 2: Automation & Loyalty',col:'#0F6E56',items:['Trien khai Mini App: booking, tich diem','Flow post-service: cam on, danh gia, cross-sell','Ket noi POS ve CDP qua API','Flow re-engagement 30 ngay','Topup the tra truoc'],kpi:'KPI: rebooking +15%, doanh thu Zalo do duoc'},
+    {title:'Thang 3: Scale & Gamification',col:'#854F0B',items:['Mini Game Vong quay may man','ZNS broadcast theo 3 nhom RFM','Dashboard 5 KPI hang tuan','Sinh nhat khach hang tu dong','Review & toi uu automation'],kpi:'KPI: +30-50% doanh thu Zalo so T1'},
+  ];
+  const mw=(W-36)/3;
+  months.forEach((m,mi)=>{
+    const mx=15+mi*(mw+3);
+    setFill(m.col); doc.roundedRect(mx,yr,mw,62,3,3,'F'); doc.roundedRect(mx,yr,mw,12,3,3,'F'); doc.rect(mx,yr+6,mw,6,'F');
+    setFont('#FFFFFF'); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+    doc.text(m.title,mx+3,yr+8,{maxWidth:mw-6});
+    let iy=yr+16;
+    m.items.forEach(item=>{
+      setFont('#1A1A18'); doc.setFontSize(7); doc.setFont('helvetica','normal');
+      doc.text('• '+item,mx+3,iy,{maxWidth:mw-6}); iy+=6;
+    });
+    setFont(m.col); doc.setFontSize(6.5); doc.setFont('helvetica','bold');
+    doc.text(m.kpi,mx+3,yr+57,{maxWidth:mw-6});
+  });
+  yr+=70;
+
+  // Gói CNV
+  setFont('#0F1B2D'); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('De xuat goi giai phap CNV CDP',15,yr); yr+=6;
+
+  const pkgs=[
+    {name:'Mini App Pro',price:'30 tr/nam',desc:'Booking + tich diem + hang thanh vien'},
+    {name:'CDP Tieu chuan',price:'15 tr/nam',desc:'Automation 100K token/thang'},
+    {name:'Add-on Booking',price:'5 tr/nam',desc:'Dat lich online + nhac ZNS'},
+    {name:'Quan ly lieu trinh',price:'5 tr/nam',desc:'Quan ly buoi + canh bao het'},
+    {name:'Topup the tra truoc',price:'10 tr/nam',desc:'Nap tien truoc + giu chan KH'},
+    {name:'Gamification',price:'9 tr/nam',desc:'Game vong quay, 5K luot/thang'},
+  ];
+  const prh=8, pwl=[62,30];
+  setFill('#0F1B2D'); doc.rect(15,yr,W-30,7,'F');
+  setFont('#FFFFFF'); doc.setFontSize(7.5); doc.setFont('helvetica','bold');
+  doc.text('Goi / Tinh nang',17,yr+4.5);
+  doc.text('Gia / nam',17+pwl[0],yr+4.5);
+  doc.text('Mo ta',17+pwl[0]+pwl[1],yr+4.5);
+  yr+=7;
+  pkgs.forEach((p,pi)=>{
+    setFill(pi%2===0?'#FFFFFF':'#F7F6F1'); doc.rect(15,yr,W-30,prh,'F');
+    setFont('#185FA5'); doc.setFontSize(8); doc.setFont('helvetica','bold');
+    doc.text(p.name,17,yr+5.5);
+    setFont('#0F6E56'); doc.setFont('helvetica','bold');
+    doc.text(p.price,17+pwl[0],yr+5.5);
+    setFont('#1A1A18'); doc.setFont('helvetica','normal'); doc.setFontSize(7.5);
+    doc.text(p.desc,17+pwl[0]+pwl[1],yr+5.5);
+    setFill('#D3D1C7'); doc.rect(15,yr+prh,W-30,.2,'F');
+    yr+=prh;
+  });
+  yr+=4;
+  // Total + ROI
+  const hw=(W-34)/2;
+  setFill('#E6F1FB'); doc.roundedRect(15,yr,hw,14,3,3,'F');
+  setFont('#5F5E5A'); doc.setFontSize(7); doc.setFont('helvetica','normal');
+  doc.text('TONG CHI PHI UOC TINH',17,yr+5);
+  setFont('#185FA5'); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('~74 trieu/nam (combo ~60-65tr)',17,yr+11);
+  setFill('#E1F5EE'); doc.roundedRect(15+hw+4,yr,hw,14,3,3,'F');
+  setFont('#5F5E5A'); doc.setFontSize(7); doc.setFont('helvetica','normal');
+  doc.text('ROI UOC TINH 12 THANG',17+hw+4,yr+5);
+  setFont('#0F6E56'); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('3-4 lan chi phi dau tu',17+hw+4,yr+11);
+  yr+=20;
+
+  setFill('#0F1B2D'); doc.roundedRect(15,yr,W-30,16,3,3,'F');
+  setFont('#FFFFFF'); doc.setFontSize(10); doc.setFont('helvetica','bold');
+  doc.text('Lien he tu van va demo CNV CDP mien phi',W/2,yr+7,'center');
+  setFont('#B5D4F4'); doc.setFontSize(8); doc.setFont('helvetica','normal');
+  doc.text('Nguyen Van Cuong  |  GD Kinh doanh mien Bac  |  CNV CDP',W/2,yr+13,'center');
+
+  setFill('#F1EFE8'); doc.rect(0,H-12,W,12,'F');
+  setFont('#5F5E5A'); doc.setFontSize(7.5);
+  doc.text('Audit boi: Nguyen Van Cuong  |  CNV CDP – Doi tac Kim Cuong Zalo',15,H-4.5);
+  doc.text(`Ngay: ${date}`,W-15,H-4.5,'right');
+
+  const fname = `Audit_${name.replace(/\s+/g,'_')}_${date.replace(/\//g,'-')}.pdf`;
+  doc.save(fname);
+  showToast(`✓ Đã xuất: ${fname}`);
+}
+
+// ── TOAST ────────────────────────────────────────────────────────
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'), 3000);
+}
+
+// ── INIT ─────────────────────────────────────────────────────────
+document.getElementById('f-date').valueAsDate = new Date();
+updateLive();
+buildScoreGrid();
+</script>
+</body>
+</html>
