@@ -31,6 +31,29 @@ body{font-family:'Segoe UI',Inter,sans-serif;background:var(--bg);color:var(--te
 .topbar{background:white;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:40}
 .topbar-title{font-size:16px;font-weight:700}
 .topbar-right{display:flex;align-items:center;gap:12px}
+
+/* ── NOTIFICATION BELL ── */
+.notif-wrap{position:relative}
+.notif-btn{background:none;border:none;cursor:pointer;font-size:20px;padding:6px 8px;border-radius:8px;transition:background .15s;display:flex;align-items:center;gap:6px;color:var(--text)}
+.notif-btn:hover{background:var(--light)}
+.notif-badge{position:absolute;top:2px;right:2px;background:#ef4444;color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:flex;align-items:center;justify-content:center;padding:0 4px;pointer-events:none}
+.notif-badge.hidden{display:none}
+.notif-dropdown{position:absolute;top:calc(100% + 8px);right:0;width:360px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.12);z-index:200;overflow:hidden;display:none}
+.notif-dropdown.open{display:block}
+.notif-header{padding:14px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.notif-header h4{font-size:14px;font-weight:700;margin:0}
+.notif-header a{font-size:12px;color:var(--blue);text-decoration:none;font-weight:600}
+.notif-item{padding:12px 16px;border-bottom:1px solid #f3f4f6;cursor:pointer;transition:background .15s}
+.notif-item:hover{background:#f8fafc}
+.notif-item:last-child{border-bottom:none}
+.notif-item.unread{background:#eff6ff}
+.notif-item-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.notif-name{font-size:13px;font-weight:700;color:var(--text)}
+.notif-time{font-size:11px;color:var(--text-s)}
+.notif-desc{font-size:12px;color:var(--text-s)}
+.notif-phone{font-size:12px;font-weight:600;color:var(--blue)}
+.notif-empty{padding:32px 16px;text-align:center;color:var(--text-s);font-size:13px}
+
 .btn{padding:8px 16px;border-radius:8px;font-size:13px;font-weight:600;cursor:pointer;border:none;transition:all .15s}
 .btn-primary{background:var(--blue);color:white}.btn-primary:hover{background:var(--blue-dark)}
 .btn-outline{background:white;color:var(--text);border:1.5px solid var(--border)}.btn-outline:hover{border-color:var(--blue);color:var(--blue)}
@@ -160,6 +183,7 @@ textarea{resize:vertical;min-height:120px}
     <div class="nav-item" onclick="showPage('leads')"><span class="nav-icon">👤</span> Leads</div>
     <div class="nav-item" onclick="showPage('traffic')"><span class="nav-icon">📈</span> Traffic</div>
     <div class="nav-item" onclick="showPage('media')"><span class="nav-icon">🖼️</span> Thư viện ảnh</div>
+    <div class="nav-item" onclick="showPage('audit')"><span class="nav-icon">📋</span> Audit Zalo</div>
   </nav>
   <div class="sidebar-bottom">ZaloMiniApp.vn Admin v1.0<br>by CNV CDP</div>
 </aside>
@@ -169,6 +193,19 @@ textarea{resize:vertical;min-height:120px}
   <div class="topbar">
     <div class="topbar-title" id="page-title">Dashboard</div>
     <div class="topbar-right">
+      <div class="notif-wrap" id="notif-wrap">
+        <button class="notif-btn" onclick="toggleNotif()" title="Thông báo lead mới">
+          🔔
+          <span class="notif-badge hidden" id="notif-badge">0</span>
+        </button>
+        <div class="notif-dropdown" id="notif-dropdown">
+          <div class="notif-header">
+            <h4>🔔 Lead mới</h4>
+            <a href="#" onclick="showPage('leads');closeNotif();return false">Xem tất cả →</a>
+          </div>
+          <div id="notif-list"><div class="notif-empty">Đang tải...</div></div>
+        </div>
+      </div>
       <a href="/" target="_blank" class="btn btn-outline">🌐 Xem trang web</a>
       <button class="btn btn-primary" id="topbar-action-btn" onclick="topbarAction()">+ Tạo bài viết</button>
     </div>
@@ -356,9 +393,9 @@ function showPage(page) {
   currentPage = page;
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   event.currentTarget.classList.add('active');
-  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh'};
+  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh',audit:'Audit Zalo'};
   document.getElementById('page-title').textContent = titles[page];
-  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh'};
+  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:''};
   document.getElementById('topbar-action-btn').textContent = actions[page] || '';
   document.getElementById('topbar-action-btn').style.display = actions[page] ? '' : 'none';
   loadPage(page);
@@ -379,6 +416,7 @@ async function loadPage(page) {
   else if (page === 'leads') await renderLeads();
   else if (page === 'traffic') await renderTraffic();
   else if (page === 'media') await renderMedia();
+  else if (page === 'audit') await renderAudit();
 }
 
 // ── API HELPERS ──
@@ -1284,6 +1322,248 @@ function formatBytes(bytes) {
 
 // ── INIT ──
 loadPage('dashboard');
+
+// ── NOTIFICATION SYSTEM ──
+let _notifLastCount = 0;
+let _notifLeads = [];
+
+async function loadNotifications(){
+  const leads = await api('/api/leads?status=new');
+  if(!leads) return;
+  _notifLeads = leads;
+  const count = leads.filter(l => l.status === 'new').length;
+
+  const badge = document.getElementById('notif-badge');
+  if(count > 0){
+    badge.textContent = count > 9 ? '9+' : count;
+    badge.classList.remove('hidden');
+    // Play subtle sound or pulse on new lead
+    if(count > _notifLastCount && _notifLastCount !== 0){
+      badge.style.animation = 'none';
+      setTimeout(()=>{ badge.style.animation = ''; }, 10);
+      // Browser notification if permitted
+      if(Notification && Notification.permission === 'granted'){
+        new Notification('Lead mới! 🔔', {
+          body: `Có ${count - _notifLastCount} khách hàng mới vừa điền form`,
+          icon: '/images/avatar.jpg'
+        });
+      }
+    }
+    _notifLastCount = count;
+  } else {
+    badge.classList.add('hidden');
+    _notifLastCount = 0;
+  }
+  renderNotifList(leads);
+}
+
+function renderNotifList(leads){
+  const el = document.getElementById('notif-list');
+  const newLeads = leads.filter(l => l.status === 'new').slice(0, 5);
+  if(newLeads.length === 0){
+    el.innerHTML = '<div class="notif-empty">✅ Không có lead mới</div>';
+    return;
+  }
+  el.innerHTML = newLeads.map(l => {
+    const time = timeAgo(l.created_at);
+    return `<div class="notif-item unread" onclick="goToLead(${l.id})">
+      <div class="notif-item-top">
+        <span class="notif-name">${l.name || 'Khách hàng'} ${l.industry ? '— ' + l.industry : ''}</span>
+        <span class="notif-time">${time}</span>
+      </div>
+      <div class="notif-phone">📞 ${l.phone || '—'}</div>
+      ${l.notes ? `<div class="notif-desc" style="margin-top:2px">${l.notes.slice(0,60)}${l.notes.length>60?'…':''}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function timeAgo(dateStr){
+  if(!dateStr) return '';
+  const diff = Math.floor((Date.now() - new Date(dateStr)) / 1000);
+  if(diff < 60) return 'Vừa xong';
+  if(diff < 3600) return Math.floor(diff/60) + ' phút trước';
+  if(diff < 86400) return Math.floor(diff/3600) + ' giờ trước';
+  return Math.floor(diff/86400) + ' ngày trước';
+}
+
+function toggleNotif(){
+  const dd = document.getElementById('notif-dropdown');
+  dd.classList.toggle('open');
+  if(dd.classList.contains('open')) loadNotifications();
+}
+
+function closeNotif(){
+  document.getElementById('notif-dropdown').classList.remove('open');
+}
+
+function goToLead(id){
+  closeNotif();
+  showPage('leads');
+}
+
+// Close dropdown khi click ngoài
+document.addEventListener('click', e => {
+  const wrap = document.getElementById('notif-wrap');
+  if(wrap && !wrap.contains(e.target)) closeNotif();
+});
+
+// Request browser notification permission
+if(Notification && Notification.permission === 'default'){
+  Notification.requestPermission();
+}
+
+// Poll mỗi 30 giây
+loadNotifications();
+setInterval(loadNotifications, 30000);
+
+
+// ── AUDIT RESULTS TAB ──────────────────────────────────
+async function renderAudit() {
+  const el = document.getElementById('content');
+  el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-s)">⏳ Đang tải...</div>';
+
+  const leads = await api('/api/leads');
+  if (!leads) return;
+
+  // Lọc audit leads: source = audit_tool HOẶC notes chứa 'Audit Tool' hoặc 'Brand:'
+  const auditLeads = leads.filter(l =>
+    l.source === 'audit_tool' ||
+    (l.notes && (l.notes.includes('Audit Tool') || l.notes.includes('[Brand:')))
+  );
+
+  // Parse notes để lấy brand + score + groups
+  function parseAuditNotes(notes) {
+    if (!notes) return {};
+    const brand = (notes.match(/\[Brand:\s*([^\]]+)\]/) || [])[1] || '';
+    const score = (notes.match(/Điểm:\s*(\d+)\/100/) || [])[1] || '';
+    const g1 = (notes.match(/G1:(\d+)\/12/) || [])[1] || '';
+    const g2 = (notes.match(/G2:(\d+)\/6/) || [])[1] || '';
+    const g3 = (notes.match(/G3:(\d+)\/8/) || [])[1] || '';
+    const g4 = (notes.match(/G4:(\d+)\/8/) || [])[1] || '';
+    const g5 = (notes.match(/G5:(\d+)\/6/) || [])[1] || '';
+    const g6 = (notes.match(/G6:(\d+)\/2/) || [])[1] || '';
+    return { brand, score, g1, g2, g3, g4, g5, g6 };
+  }
+
+  function scoreColor(s, max) {
+    const pct = max ? s/max : 0;
+    if (pct >= 0.75) return '#10b981';
+    if (pct >= 0.5) return '#f59e0b';
+    return '#ef4444';
+  }
+
+  function scoreBar(val, max) {
+    if (!val || !max) return '<span style="color:var(--text-s);font-size:12px">—</span>';
+    const pct = Math.round(val/max*100);
+    const col = scoreColor(parseInt(val), max);
+    return `<div style="display:flex;align-items:center;gap:8px">
+      <div style="flex:1;height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden">
+        <div style="width:${pct}%;height:100%;background:${col};border-radius:3px"></div>
+      </div>
+      <span style="font-size:12px;font-weight:700;color:${col};min-width:36px">${val}/${max}</span>
+    </div>`;
+  }
+
+  const statusBadge = s => `<span class="badge badge-${s}">${{new:'🆕 Mới',contacted:'📞 Đã liên hệ',converted:'✅ Chốt',lost:'❌ Mất'}[s]||s}</span>`;
+
+  const avgScore = auditLeads.length
+    ? Math.round(auditLeads.reduce((acc, l) => {
+        const p = parseAuditNotes(l.notes);
+        return acc + (parseInt(p.score) || 0);
+      }, 0) / auditLeads.length)
+    : 0;
+
+  el.innerHTML = `
+    <div class="stats-row" style="margin-bottom:20px">
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--blue)">${auditLeads.length}</div>
+        <div class="stat-card-label">Lượt Audit</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--orange)">${auditLeads.filter(l=>l.status==='new').length}</div>
+        <div class="stat-card-label">Chưa liên hệ</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--green)">${auditLeads.filter(l=>l.status==='converted').length}</div>
+        <div class="stat-card-label">Đã chốt</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-num" style="color:var(--yellow)">${avgScore}/100</div>
+        <div class="stat-card-label">Điểm TB</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+        <div>
+          <div class="card-title" style="margin:0">Kết quả Audit Zalo</div>
+          <div style="font-size:12px;color:var(--text-s);margin-top:4px">Dữ liệu từ công cụ "Soi Khám Zalo" tại /audit.html</div>
+        </div>
+        <a href="/audit.html" target="_blank" class="btn btn-outline btn-sm">🔗 Xem công cụ audit</a>
+      </div>
+
+      ${auditLeads.length === 0 ? `
+        <div class="empty">
+          <div class="empty-icon">📋</div>
+          <div>Chưa có lượt audit nào</div>
+          <div style="font-size:12px;color:var(--text-s);margin-top:8px">Chia sẻ link <strong>/audit.html</strong> cho khách hàng để nhận kết quả tại đây</div>
+        </div>` : `
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Thông tin</th>
+              <th>Brand / OA</th>
+              <th>Ngành</th>
+              <th style="text-align:center">Điểm tổng</th>
+              <th>Profile (G1/12)</th>
+              <th>Nội dung (G2/6)</th>
+              <th>Tương tác (G3/8)</th>
+              <th>ZNS/Auto (G4/8)</th>
+              <th>Trạng thái</th>
+              <th>Thao tác</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${auditLeads.map(l => {
+              const p = parseAuditNotes(l.notes);
+              const sc = parseInt(p.score) || 0;
+              const col = sc >= 75 ? '#10b981' : sc >= 50 ? '#f59e0b' : '#ef4444';
+              const verdict = sc >= 75 ? 'Tốt' : sc >= 50 ? 'Trung bình' : 'Cần cải thiện';
+              return `<tr>
+                <td>
+                  <div style="font-weight:700;font-size:13px">${l.name || '—'}</div>
+                  <div style="font-size:12px;color:var(--blue)">${l.phone || '—'}</div>
+                  <div style="font-size:11px;color:var(--text-s)">${l.created_at ? l.created_at.slice(0,10) : ''}</div>
+                </td>
+                <td style="font-weight:600;font-size:13px">${p.brand || '—'}</td>
+                <td style="font-size:12px">${l.industry || '—'}</td>
+                <td style="text-align:center">
+                  <div style="font-size:22px;font-weight:900;color:${col};line-height:1">${sc}</div>
+                  <div style="font-size:10px;color:${col};font-weight:600">${verdict}</div>
+                </td>
+                <td>${scoreBar(p.g1, 12)}</td>
+                <td>${scoreBar(p.g2, 6)}</td>
+                <td>${scoreBar(p.g3, 8)}</td>
+                <td>${scoreBar(p.g4, 8)}</td>
+                <td>${statusBadge(l.status)}</td>
+                <td>
+                  <select onchange="updateLeadStatus(${l.id},this.value)" style="padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px">
+                    <option value="new" ${l.status==='new'?'selected':''}>🆕 Mới</option>
+                    <option value="contacted" ${l.status==='contacted'?'selected':''}>📞 Liên hệ</option>
+                    <option value="converted" ${l.status==='converted'?'selected':''}>✅ Chốt</option>
+                    <option value="lost" ${l.status==='lost'?'selected':''}>❌ Mất</option>
+                  </select>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`}
+    </div>
+  `;
+}
+
 </script>
 </body>
 </html>

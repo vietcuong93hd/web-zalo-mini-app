@@ -724,8 +724,17 @@ def get_leads():
 def create_lead():
     d = request.json
     conn = get_db()
+    # Hỗ trợ cả 'notes' và 'note' (audit tool gửi 'note')
+    notes = d.get('notes') or d.get('note', '')
+    brand = d.get('brand', '')
+    if brand:
+        notes = f"[Brand: {brand}] {notes}" if notes else f"[Brand: {brand}]"
+    source = d.get('source', 'website')
+    # Audit tool tự set source trong note — detect từ notes
+    if 'Audit Tool' in notes and source == 'website':
+        source = 'audit_tool'
     c = conn.execute("INSERT INTO leads (phone,name,email,industry,source,notes) VALUES (?,?,?,?,?,?)",
-        (d.get('phone'), d.get('name'), d.get('email'), d.get('industry'), d.get('source','website'), d.get('notes','')))
+        (d.get('phone'), d.get('name'), d.get('email'), d.get('industry'), source, notes))
     conn.commit()
     lead_id = c.lastrowid
     conn.close()
