@@ -741,6 +741,19 @@ async function saveKeyword() {
 }
 
 
+async function syncGA4() {
+  const btn = document.getElementById('ga4-sync-btn');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang sync...'; }
+  const result = await api('/api/ga4/sync', 'POST');
+  if (result && result.ok) {
+    toast('✅ Sync GA4 xong! Cập nhật ' + result.synced + ' ngày');
+    setTimeout(() => renderTraffic(), 800);
+  } else {
+    toast('❌ ' + (result?.error || 'Lỗi sync GA4'));
+    if (btn) { btn.disabled = false; btn.textContent = '🔄 Sync data thật'; }
+  }
+}
+
 async function syncGSC() {
   const btn = document.getElementById('sync-btn');
   if (btn) { btn.disabled = true; btn.textContent = '⏳ Đang sync...'; }
@@ -830,14 +843,30 @@ function exportLeads() {
 
 // ── TRAFFIC ──
 async function renderTraffic() {
-  const traffic = await api('/api/traffic?days=30');
+  const [traffic, ga4St] = await Promise.all([
+    api('/api/traffic?days=30'),
+    api('/api/ga4/status'),
+  ]);
   if (!traffic) return;
   const total = traffic.reduce((a,b)=>a+b.sessions,0);
   const totalPV = traffic.reduce((a,b)=>a+b.pageviews,0);
   const avgBounce = traffic.length ? (traffic.reduce((a,b)=>a+b.bounce_rate,0)/traffic.length).toFixed(1) : 0;
   const avgDur = traffic.length ? Math.round(traffic.reduce((a,b)=>a+b.avg_duration,0)/traffic.length) : 0;
+  const ga4Ok = ga4St && ga4St.has_refresh_token;
 
   document.getElementById('content').innerHTML = `
+    ${ga4Ok
+      ? `<div style="background:#f0fdf4;border:1px solid #10b981;border-radius:10px;padding:12px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+           <div><span style="font-weight:700;color:#065f46">✅ Đã kết nối Google Analytics 4</span>
+           <span style="font-size:12px;color:#047857;margin-left:8px">Property: ${ga4St.property_id}</span></div>
+           <button class="btn btn-primary btn-sm" onclick="syncGA4()" id="ga4-sync-btn">🔄 Sync data thật</button>
+         </div>`
+      : `<div style="background:#fffbeb;border:1px solid #f59e0b;border-radius:10px;padding:14px 18px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+           <div><span style="font-weight:700;color:#92400e">⚠️ Đang hiện số liệu demo</span>
+           <span style="font-size:13px;color:#78350f;margin-left:8px">— Kết nối GA4 để xem traffic thật</span></div>
+           <a href="/admin/ga4/auth" class="btn btn-primary btn-sm" style="background:#f59e0b;border:none">🔗 Kết nối GA4</a>
+         </div>`
+    }
     <div class="stats-row" style="margin-bottom:20px">
       <div class="stat-card"><div class="stat-card-num">${total.toLocaleString()}</div><div class="stat-card-label">Sessions (30 ngày)</div></div>
       <div class="stat-card"><div class="stat-card-num">${totalPV.toLocaleString()}</div><div class="stat-card-label">Pageviews</div></div>
@@ -847,9 +876,6 @@ async function renderTraffic() {
     <div class="card">
       <div class="card-title">📈 Sessions & Pageviews — 30 ngày</div>
       <div class="chart-wrap" style="height:280px"><canvas id="traffic-main-chart"></canvas></div>
-    </div>
-    <div style="margin-top:16px;padding:14px 16px;background:#FFF3E0;border-radius:10px;border-left:3px solid var(--orange);font-size:13px;color:#E65100">
-      💡 <strong>Tích hợp Google Search Console & Analytics thật:</strong> Mở <code>app.py</code> và thay thế hàm <code>get_traffic()</code> bằng Google Analytics Data API v4. Hướng dẫn tích hợp có tại: <a href="https://developers.google.com/analytics/devguides/reporting/data/v1" target="_blank">Google Analytics API</a>
     </div>
   `;
 

@@ -25,6 +25,11 @@ GSC_REFRESH_TOKEN = os.environ.get('GOOGLE_REFRESH_TOKEN', '')
 GSC_SITE_URL      = os.environ.get('GSC_SITE_URL', 'sc-domain:zalominiapp.com')
 GSC_REDIRECT_URI  = os.environ.get('GSC_REDIRECT_URI', 'https://www.zalominiapp.com/admin/gsc/callback')
 
+GA4_PROPERTY_ID   = os.environ.get('GA4_PROPERTY_ID', '541653663')
+GA4_REFRESH_TOKEN = os.environ.get('GA4_REFRESH_TOKEN', '')
+GA4_REDIRECT_URI  = os.environ.get('GA4_REDIRECT_URI', 'https://www.zalominiapp.com/admin/ga4/callback')
+GA4_SCOPE         = 'https://www.googleapis.com/auth/analytics.readonly'
+
 app = Flask(__name__, static_folder='.')
 app.secret_key = os.environ.get('SECRET_KEY', 'zma-dev-key-change-in-prod-2025')
 
@@ -1121,6 +1126,137 @@ def delete_user(uid):
     conn.commit()
     conn.close()
     return jsonify({'ok': True})
+
+
+# GA4 ENDPOINTS
+@app.route('/admin/ga4/auth')
+@require_admin
+def ga4_auth():
+    if not GSC_CLIENT_ID:
+        return "Chua cau hinh GOOGLE_CLIENT_ID", 400
+    from urllib.parse import urlencode
+    params = {
+        'client_id': GSC_CLIENT_ID,
+        'redirect_uri': GA4_REDIRECT_URI,
+        'response_type': 'code',
+        'scope': GA4_SCOPE,
+        'access_type': 'offline',
+        'prompt': 'consent',
+    }
+    return redirect('https://accounts.google.com/o/oauth2/auth?' + urlencode(params))
+
+@app.route('/admin/ga4/callback')
+@require_admin
+def ga4_callback():
+    code = request.args.get('code')
+    if not code:
+        return "Loi: khong co code", 400
+    import urllib.request as _ur, urllib.parse as _up, json as _js
+    data = _up.urlencode({
+        'code': code,
+        'client_id': GSC_CLIENT_ID,
+        'client_secret': GSC_CLIENT_SECRET,
+        'redirect_uri': GA4_REDIRECT_URI,
+        'grant_type': 'authorization_code',
+    }).encode()
+    try:
+        req = _ur.urlopen('https://oauth2.googleapis.com/token', data)
+        tokens = _js.loads(req.read().decode())
+        rt = tokens.get('refresh_token', '')
+        if not rt:
+            return "Loi: khong lay duoc refresh_token. Thu lai.", 400
+        html = (
+            "<!DOCTYPE html><html><head><meta charset=UTF-8><style>"
+            "body{font-family:sans-serif;max-width:600px;margin:60px auto;padding:20px}"
+            ".box{background:#f0fdf4;border:1px solid #10b981;border-radius:12px;padding:24px}"
+            "code{background:#1e293b;color:#10b981;padding:12px 16px;border-radius:8px;"
+            "display:block;word-break:break-all;margin:12px 0;font-size:13px}"
+            "</style></head><body><div class=box>"
+            "<h2>Ket noi GA4 thanh cong!</h2>"
+            "<p>Copy GA4 Refresh Token va them vao Railway Variables:</p>"
+            "<code>GA4_REFRESH_TOKEN=" + rt + "</code>"
+            "<ol><li>Vao railway.app - project - Variables</li>"
+            "<li>Them: GA4_REFRESH_TOKEN = (paste token tren)</li>"
+            "<li>Railway tu redeploy</li>"
+            "<li>Quay lai Admin - Traffic - nhan Sync GA4</li></ol>"
+            "<a href=/admin style=background:#0d1b3e;color:#fff;padding:10px 20px;"
+            "border-radius:8px;text-decoration:none>Ve Admin</a>"
+            "</div></body></html>"
+        )
+        return html
+    except Exception as e:
+        return "Loi: " + str(e), 500
+
+@app.route('/api/ga4/status', methods=['GET'])
+@require_admin
+def ga4_status():
+    return jsonify({
+        'configured': bool(GA4_REFRESH_TOKEN),
+        'property_id': GA4_PROPERTY_ID,
+        'has_refresh_token': bool(GA4_REFRESH_TOKEN),
+    })
+
+@app.route('/api/ga4/sync', methods=['POST'])
+@require_admin
+def ga4_sync():
+    if not GA4_REFRESH_TOKEN:
+        return jsonify({'error': 'Chua cau hinh GA4_REFRESH_TOKEN. Vao /admin/ga4/auth de setup.'}), 400
+    if not GSC_AVAILABLE:
+        return jsonify({'error': 'Thieu google-api-python-client package'}), 500
+    try:
+        creds = Credentials(
+            token=None,
+            refresh_token=GA4_REFRESH_TOKEN,
+            token_uri='https://oauth2.googleapis.com/token',
+            client_id=GSC_CLIENT_ID,
+            client_secret=GSC_CLIENT_SECRET,
+            scopes=[GA4_SCOPE]
+        )
+        creds.refresh(Request())
+        service = googleapiclient.discovery.build('analyticsdata', 'v1beta', credentials=creds)
+        body = {
+            'dateRanges': [{'startDate': '30daysAgo', 'endDate': 'yesterday'}],
+            'dimensions': [{'name': 'date'}],
+            'metrics': [
+                {'name': 'sessions'},
+                {'name': 'screenPageViews'},
+                {'name': 'newUsers'},
+                {'name': 'bounceRate'},
+                {'name': 'averageSessionDuration'},
+            ],
+            'orderBys': [{'dimension': {'dimensionName': 'date'}}],
+        }
+        resp = service.properties().runReport(
+            property='properties/' + GA4_PROPERTY_ID, body=body).execute()
+        rows = resp.get('rows', [])
+        if not rows:
+            return jsonify({'ok': True, 'synced': 0, 'message': 'GA4 chua co data'})
+        conn = get_db()
+        synced = 0
+        for row in rows:
+            raw_date = row['dimensionValues'][0]['value']
+            date = raw_date[:4] + '-' + raw_date[4:6] + '-' + raw_date[6:]
+            vals = row['metricValues']
+            sessions  = int(float(vals[0]['value']))
+            pageviews = int(float(vals[1]['value']))
+            new_users = int(float(vals[2]['value']))
+            bounce    = round(float(vals[3]['value']) * 100, 1)
+            duration  = int(float(vals[4]['value']))
+            existing = conn.execute("SELECT id FROM traffic_daily WHERE date=?", (date,)).fetchone()
+            if existing:
+                conn.execute(
+                    "UPDATE traffic_daily SET sessions=?,pageviews=?,new_users=?,bounce_rate=?,avg_duration=? WHERE date=?",
+                    (sessions, pageviews, new_users, bounce, duration, date))
+            else:
+                conn.execute(
+                    "INSERT INTO traffic_daily (date,sessions,pageviews,new_users,bounce_rate,avg_duration) VALUES (?,?,?,?,?,?)",
+                    (date, sessions, pageviews, new_users, bounce, duration))
+            synced += 1
+        conn.commit()
+        conn.close()
+        return jsonify({'ok': True, 'synced': synced})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
 
 
 @require_admin
