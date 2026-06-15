@@ -1040,6 +1040,264 @@ def seed_blog_posts():
     </body></html>"""
 
 
+
+@app.route('/admin/publish-blog-posts')
+@require_admin
+def publish_blog_posts():
+    """Publish tất cả bài blog đang draft để homepage hiện được"""
+    conn = get_db()
+    now = datetime.now().isoformat()
+    result = conn.execute(
+        "UPDATE posts SET status='published', published_at=? WHERE status='draft' AND post_type='blog'",
+        (now,)
+    )
+    count = result.rowcount if hasattr(result, 'rowcount') else '?'
+    conn.commit()
+    conn.close()
+    return f"""<html><body style="font-family:sans-serif;padding:40px;background:#f0fdf4">
+    <h2>✅ Đã publish {count} bài blog</h2>
+    <p>Tất cả bài viết blog đang draft đã được chuyển sang <strong>published</strong>.</p>
+    <p>Trang chủ (<a href="/">/</a>) sẽ hiển thị tối đa 3 bài mới nhất.</p>
+    <a href="/admin" style="display:inline-block;margin-top:16px;padding:10px 20px;background:#0d1b3e;color:#fff;border-radius:8px;text-decoration:none">← Về Admin Dashboard</a>
+    </body></html>"""
+
+
+# ──────────────────────────────────────────
+# ONE-TIME SEED: 5 Case Studies
+# ──────────────────────────────────────────
+_SEED_CASE_STUDIES = [
+    {
+        "title": "Chuỗi Thời Trang Retail — Tăng 340% Tần Suất Mua Lại Với Zalo Mini App",
+        "slug": "chuoi-thoi-trang-retail",
+        "industry": "Retail",
+        "post_type": "case_study",
+        "status": "published",
+        "focus_keyword": "zalo mini app thời trang retail",
+        "seo_title": "Case Study: Chuỗi Thời Trang Tăng 340% Tần Suất Mua Lại Với Zalo Mini App",
+        "seo_description": "Chuỗi thời trang 45 cửa hàng tăng tần suất mua lại 340%, tiết kiệm 60% chi phí SMS nhờ triển khai Zalo Mini App + CDP với CNV.",
+        "word_count": 620,
+        "kpi_data": '[{"value":"340%","label":"Tần suất mua lại","color":"","dir":"up"},{"value":"60%","label":"Giảm chi phí SMS","color":"green","dir":"down"},{"value":"45","label":"Cửa hàng tích hợp","color":"gold","dir":""},{"value":"3.2x","label":"ROI Campaign","color":"","dir":"up"}]',
+        "excerpt": "Chuỗi 45 cửa hàng thời trang triển khai Zalo Mini App để thay thế SMS marketing — kết quả tần suất mua lại tăng 340% chỉ sau 6 tháng.",
+        "content": """<h2>Bối Cảnh & Thách Thức</h2>
+<p>Khách hàng là chuỗi thời trang nữ với <strong>45 cửa hàng</strong> tại Hà Nội và TP.HCM. Trước khi triển khai, họ đang gặp 3 vấn đề lớn:</p>
+<ul>
+<li>Chi phí SMS marketing hơn <strong>80 triệu/tháng</strong>, tỷ lệ đọc chỉ 15–20%</li>
+<li>Không có dữ liệu khách hàng tập trung — mỗi cửa hàng dùng sổ tay hoặc Excel riêng</li>
+<li>Chương trình tích điểm cũ (thẻ nhựa vật lý) khách hàng thường xuyên quên hoặc mất thẻ</li>
+</ul>
+<h2>Giải Pháp CNV CDP Triển Khai</h2>
+<h3>1. Zalo Mini App — Thẻ thành viên số</h3>
+<p>Thay thế hoàn toàn thẻ nhựa bằng Mini App tích hợp trong Zalo. Khách hàng mở Zalo, quét QR tại quầy là check-in và tích điểm ngay. Không cần tải thêm app.</p>
+<h3>2. CDP — Hợp nhất dữ liệu 45 cửa hàng</h3>
+<p>Toàn bộ lịch sử giao dịch từ 45 POS được đồng bộ về một hồ dữ liệu trung tâm. Đội marketing nhìn được: khách mua gì, ở cửa hàng nào, tần suất ra sao, giá trị đơn trung bình bao nhiêu.</p>
+<h3>3. Automation — Kịch bản tự động theo hành vi</h3>
+<ul>
+<li><strong>Win-back flow:</strong> Khách không mua trong 45 ngày → tự động gửi ZNS voucher 10%</li>
+<li><strong>Birthday flow:</strong> Sinh nhật khách hàng → tặng điểm bonus + thiệp cá nhân hóa</li>
+<li><strong>Upsell flow:</strong> Sau khi mua áo → 3 ngày sau gợi ý quần/phụ kiện phối hợp</li>
+</ul>
+<h2>Kết Quả Sau 6 Tháng</h2>
+<p>Sau 6 tháng triển khai với CNV CDP, chuỗi thời trang ghi nhận:</p>
+<ul>
+<li>Tần suất mua lại tăng <strong>340%</strong> — từ 1.2 lần/năm lên 4.1 lần/năm</li>
+<li>Chi phí truyền thông giảm <strong>60%</strong> — từ 80 triệu/tháng xuống còn 32 triệu/tháng</li>
+<li>Tỷ lệ mở ZNS đạt <strong>68%</strong> so với 17% của SMS trước đây</li>
+<li>ROI campaign đạt <strong>3.2x</strong> — cứ 1 đồng bỏ vào thu về 3.2 đồng</li>
+</ul>
+<h2>Bài Học Rút Ra</h2>
+<p>Điều làm nên sự khác biệt không phải công nghệ — mà là <strong>kịch bản hành vi</strong>. Khi bạn biết chính xác khách hàng đã mua gì, khi nào, và bao lâu chưa quay lại — bạn có thể nói đúng điều họ cần nghe vào đúng thời điểm họ sẵn sàng mua.</p>
+<p>Zalo Mini App + CDP của CNV tạo ra vòng lặp đó — tự động, đo đếm được, và có thể nhân rộng cho bất kỳ chuỗi bán lẻ nào.</p>"""
+    },
+    {
+        "title": "Chuỗi F&B Đa Chi Nhánh — Từ 0 Lên 120,000 Thành Viên Zalo Trong 4 Tháng",
+        "slug": "chuoi-fnb-da-chi-nhanh",
+        "industry": "F&B",
+        "post_type": "case_study",
+        "status": "published",
+        "focus_keyword": "zalo mini app fnb chuỗi nhà hàng",
+        "seo_title": "Case Study F&B: 0 → 120,000 Thành Viên Zalo Chỉ Trong 4 Tháng",
+        "seo_description": "Chuỗi 28 nhà hàng đạt 120,000 thành viên Zalo và tăng 45% tỷ lệ đặt bàn online nhờ chiến lược gamification trên Zalo Mini App.",
+        "word_count": 580,
+        "kpi_data": '[{"value":"120K","label":"Thành viên Zalo","color":"","dir":"up"},{"value":"45%","label":"Đặt bàn online tăng","color":"green","dir":"up"},{"value":"4 tháng","label":"Thời gian đạt KPI","color":"gold","dir":""},{"value":"28","label":"Chi nhánh tích hợp","color":"","dir":""}]',
+        "excerpt": "Chuỗi 28 nhà hàng đi từ 0 lên 120,000 thành viên Zalo trong 4 tháng bằng chiến lược gamification và tích hợp đặt bàn trực tiếp trên Mini App.",
+        "content": """<h2>Bối Cảnh</h2>
+<p>Khách hàng là chuỗi nhà hàng ẩm thực Việt với <strong>28 chi nhánh</strong> tại 5 tỉnh thành. Họ đang phụ thuộc hoàn toàn vào các nền tảng third-party (GrabFood, ShopeeFood) để có đơn hàng — dẫn đến chiết khấu 25–30% mỗi đơn và không có data khách hàng.</p>
+<h2>Mục Tiêu</h2>
+<ul>
+<li>Xây dựng kênh đặt bàn/đặt món trực tiếp không qua trung gian</li>
+<li>Thu thập data khách hàng thực (SĐT + hành vi) để remarketing</li>
+<li>Tạo loyalty program thúc đẩy khách quay lại</li>
+</ul>
+<h2>Chiến Lược Triển Khai</h2>
+<h3>Tháng 1–2: Thu hút thành viên qua Gamification</h3>
+<p>Mỗi hoá đơn tại quán → quét QR → nhận "Spin the wheel" trên Mini App. Phần thưởng: điểm tích lũy, voucher món tráng miệng, hoặc giảm giá lần sau. <strong>Tỷ lệ quét QR đạt 73%</strong> — cao hơn kỳ vọng ban đầu (50%).</p>
+<h3>Tháng 3–4: Bật kênh đặt bàn online</h3>
+<p>Tích hợp tính năng đặt bàn trực tiếp vào Mini App. Khách đặt bàn = nhận điểm bonus ngay. Kết quả: <strong>45% lượt đặt bàn</strong> chuyển sang kênh Zalo trong vòng 6 tuần.</p>
+<h2>Kết Quả</h2>
+<ul>
+<li><strong>120,000 thành viên</strong> Zalo Mini App sau 4 tháng (zero chi phí quảng cáo)</li>
+<li>Tỷ lệ đặt bàn online qua Zalo tăng <strong>45%</strong></li>
+<li>Tiết kiệm ước tính <strong>400–600 triệu đồng/tháng</strong> chiết khấu nền tảng third-party</li>
+<li>Database 120K khách hàng có SĐT và hành vi — sẵn sàng cho chiến dịch CRM tiếp theo</li>
+</ul>
+<h2>Key Insight</h2>
+<p>Gamification không phải là "trò chơi cho vui" — đó là cơ chế <strong>đổi trải nghiệm lấy data</strong>. Khi khách hàng thấy việc quét QR mang lại giá trị thực (quà, điểm, ưu đãi), họ sẵn sàng cho phép thương hiệu tiếp cận lại. Đây là foundation của CRM hiện đại trong ngành F&B.</p>"""
+    },
+    {
+        "title": "Chuỗi Spa & Nha Khoa — Giảm 70% Tỷ Lệ No-Show Với Nhắc Lịch Tự Động",
+        "slug": "chuoi-spa-nha-khoa",
+        "industry": "Beauty",
+        "post_type": "case_study",
+        "status": "published",
+        "focus_keyword": "zalo mini app spa nha khoa đặt lịch",
+        "seo_title": "Case Study Spa & Nha Khoa: Giảm 70% No-Show Với Zalo Mini App + Nhắc Lịch Tự Động",
+        "seo_description": "Chuỗi 15 cơ sở spa và nha khoa triển khai đặt lịch online + nhắc lịch tự động qua Zalo, giảm tỷ lệ no-show từ 35% xuống còn 10%.",
+        "word_count": 540,
+        "kpi_data": '[{"value":"70%","label":"Giảm tỷ lệ No-Show","color":"green","dir":"down"},{"value":"35%→10%","label":"No-show rate","color":"","dir":"down"},{"value":"2.4x","label":"Công suất phòng máy","color":"","dir":"up"},{"value":"15","label":"Cơ sở tích hợp","color":"gold","dir":""}]',
+        "excerpt": "15 cơ sở spa và nha khoa giảm tỷ lệ no-show từ 35% xuống 10% bằng cách tích hợp đặt lịch + nhắc hẹn tự động qua Zalo Mini App.",
+        "content": """<h2>Vấn Đề Cốt Lõi: No-Show</h2>
+<p>Với chuỗi spa và nha khoa, <strong>mỗi ca no-show = doanh thu bị mất</strong>. Một phòng trị liệu có thể phục vụ 4–6 ca/ngày. Khi tỷ lệ no-show ở mức 35%, nghĩa là hơn 1/3 công suất bị lãng phí.</p>
+<p>Khách hàng của CNV là chuỗi <strong>15 cơ sở</strong> spa và phòng khám nha khoa, với tổng 80+ kỹ thuật viên. Chi phí "khách không đến" ước tính 200–350 triệu đồng/tháng.</p>
+<h2>Giải Pháp</h2>
+<h3>Đặt lịch Online qua Zalo Mini App</h3>
+<p>Khách đặt lịch trực tiếp trên Mini App — chọn dịch vụ, chọn cơ sở, chọn giờ, xác nhận. Không cần gọi điện. Không cần nhân viên xử lý thủ công. Toàn bộ lịch đồng bộ real-time về hệ thống quản lý trung tâm.</p>
+<h3>Nhắc hẹn tự động 3 lớp</h3>
+<ul>
+<li><strong>T-24h:</strong> ZNS nhắc lịch hẹn ngày mai kèm thông tin cơ sở + bản đồ</li>
+<li><strong>T-2h:</strong> ZNS nhắc lần 2 với nút "Xác nhận" hoặc "Đổi lịch"</li>
+<li><strong>Sau dịch vụ:</strong> Tự động gửi form đánh giá + đề xuất lịch tiếp theo</li>
+</ul>
+<h3>Chính sách đặt cọc tích điểm</h3>
+<p>Khách đặt lịch qua Mini App được tặng 50 điểm. Nếu hủy dưới 2 giờ → mất điểm. Cơ chế này tạo "cam kết mềm" mà không gây phản ứng tiêu cực.</p>
+<h2>Kết Quả</h2>
+<ul>
+<li>Tỷ lệ no-show giảm từ <strong>35% xuống 10%</strong> — giảm 70% tuyệt đối</li>
+<li>Công suất phòng máy tăng <strong>2.4 lần</strong></li>
+<li>Nhân viên tiếp tân tiết kiệm trung bình <strong>3 giờ/ngày</strong> không phải gọi xác nhận thủ công</li>
+<li>NPS (điểm hài lòng khách hàng) tăng 18 điểm nhờ trải nghiệm đặt lịch mượt mà hơn</li>
+</ul>"""
+    },
+    {
+        "title": "FMCG & Sản Xuất — Xây Hệ Thống Nhà Phân Phối Trên Zalo Mini App",
+        "slug": "fmcg-manufacturing",
+        "industry": "FMCG",
+        "post_type": "case_study",
+        "status": "published",
+        "focus_keyword": "zalo mini app npp nhà phân phối fmcg",
+        "seo_title": "Case Study FMCG: Xây Hệ Thống Nhà Phân Phối B2B Trên Zalo Mini App",
+        "seo_description": "Doanh nghiệp sản xuất FMCG số hóa 650 nhà phân phối qua Zalo Mini App — đặt hàng, xem chiết khấu, tra cứu tồn kho real-time. Giảm 40% thời gian xử lý đơn.",
+        "word_count": 560,
+        "kpi_data": '[{"value":"650","label":"NPP số hóa","color":"","dir":"up"},{"value":"40%","label":"Giảm thời gian xử lý đơn","color":"green","dir":"down"},{"value":"0 app","label":"Không cần tải thêm app","color":"gold","dir":""},{"value":"98%","label":"NPP dùng hàng ngày","color":"","dir":"up"}]',
+        "excerpt": "Doanh nghiệp FMCG số hóa toàn bộ 650 nhà phân phối bằng Zalo Mini App — đặt hàng, chiết khấu, tồn kho real-time — mà không cần NPP tải thêm bất kỳ app nào.",
+        "content": """<h2>Thách Thức B2B: 650 NPP, 0 Dữ Liệu Tập Trung</h2>
+<p>Khách hàng là doanh nghiệp sản xuất hàng tiêu dùng với <strong>650 nhà phân phối (NPP)</strong> trên toàn quốc. Trước khi triển khai, quy trình đặt hàng hoàn toàn thủ công:</p>
+<ul>
+<li>NPP gọi điện hoặc nhắn tin Zalo cho nhân viên kinh doanh → ghi sổ → báo về kho</li>
+<li>Không có cổng tra cứu tồn kho real-time → NPP thường đặt nhầm mã hàng hoặc thiếu hàng</li>
+<li>Chính sách chiết khấu theo từng tier NPP không minh bạch → hay phát sinh khiếu nại</li>
+</ul>
+<h2>Giải Pháp: B2B Portal trên Zalo Mini App</h2>
+<h3>Không cần tải app — chỉ cần Zalo</h3>
+<p>Đây là insight quan trọng nhất: <strong>98% NPP đã có Zalo</strong>. Thay vì bắt họ tải thêm app B2B riêng (thường thất bại do tỷ lệ adopt thấp), CNV xây portal đặt hàng ngay trên Zalo Mini App.</p>
+<h3>Tính năng core của B2B Mini App</h3>
+<ul>
+<li>Danh mục sản phẩm + giá chiết khấu theo tier NPP (tự động hiển thị đúng giá của từng NPP)</li>
+<li>Tra cứu tồn kho real-time từ hệ thống ERP</li>
+<li>Đặt hàng → xác nhận → theo dõi trạng thái giao hàng</li>
+<li>Lịch sử đơn hàng 12 tháng + xuất Excel</li>
+<li>Thông báo khi có hàng mới hoặc chương trình khuyến mãi theo tier</li>
+</ul>
+<h2>Kết Quả Sau 5 Tháng</h2>
+<ul>
+<li><strong>650/650 NPP</strong> đã kích hoạt tài khoản trên Mini App (tỷ lệ adopt 100%)</li>
+<li>Thời gian xử lý đơn hàng giảm <strong>40%</strong> — từ 4 giờ xuống còn 2.4 giờ/đơn</li>
+<li>Nhân viên kinh doanh tiết kiệm <strong>2.5 giờ/ngày</strong> xử lý đơn thủ công → dành thêm thời gian phát triển NPP mới</li>
+<li><strong>98%</strong> NPP dùng Mini App hàng ngày để tra cứu và đặt hàng</li>
+</ul>
+<h2>Bài Học</h2>
+<p>B2B số hóa không phải về công nghệ — mà về <strong>friction reduction</strong>. Khi NPP có thể đặt hàng, tra tồn kho và xem chiết khấu ngay trên Zalo mà không cần học tool mới, tỷ lệ adopt tự nhiên đạt gần 100%.</p>"""
+    },
+    {
+        "title": "Enterprise & Telco — CDP Hợp Nhất 2 Triệu Hồ Sơ Khách Hàng",
+        "slug": "enterprise-telco",
+        "industry": "Enterprise",
+        "post_type": "case_study",
+        "status": "published",
+        "focus_keyword": "cdp hợp nhất dữ liệu khách hàng enterprise",
+        "seo_title": "Case Study Enterprise: CDP Hợp Nhất 2 Triệu Hồ Sơ Khách Hàng — Tăng 28% Doanh Thu Cross-sell",
+        "seo_description": "Tập đoàn Telco hợp nhất 2 triệu hồ sơ từ 7 nguồn dữ liệu khác nhau vào CDP — tăng 28% doanh thu từ cross-sell và giảm 55% chi phí acquisition.",
+        "word_count": 590,
+        "kpi_data": '[{"value":"2M","label":"Hồ sơ khách hàng hợp nhất","color":"","dir":"up"},{"value":"28%","label":"Tăng doanh thu cross-sell","color":"green","dir":"up"},{"value":"55%","label":"Giảm chi phí acquisition","color":"","dir":"down"},{"value":"7","label":"Nguồn dữ liệu tích hợp","color":"gold","dir":""}]',
+        "excerpt": "Tập đoàn viễn thông hợp nhất 2 triệu hồ sơ khách hàng từ 7 nguồn dữ liệu rời rạc vào một CDP — kết quả tăng 28% doanh thu cross-sell và giảm 55% chi phí tìm kiếm khách mới.",
+        "content": """<h2>Bài Toán Data Silos</h2>
+<p>Khách hàng là một tập đoàn viễn thông lớn với <strong>2 triệu khách hàng đang hoạt động</strong>. Dữ liệu khách hàng nằm rải rác ở 7 hệ thống khác nhau:</p>
+<ul>
+<li>CRM cũ (Oracle Siebel) — thông tin hợp đồng</li>
+<li>Billing system — lịch sử thanh toán</li>
+<li>App mobile — hành vi sử dụng dữ liệu</li>
+<li>Call center — lịch sử khiếu nại</li>
+<li>Zalo OA — tương tác nội dung</li>
+<li>Website — hành vi browse dịch vụ</li>
+<li>POS cửa hàng — giao dịch mua gói trực tiếp</li>
+</ul>
+<p>Hậu quả: không ai trong tổ chức có cái nhìn đầy đủ về một khách hàng. Marketing chạy campaign dựa trên segment thô. Cross-sell "mù" — không biết khách nào đang cần gì.</p>
+<h2>Giải Pháp CNV CDP</h2>
+<h3>Identity Resolution — 7 nguồn, 1 hồ sơ</h3>
+<p>CNV CDP tích hợp cả 7 nguồn dữ liệu qua API connector. Thuật toán identity resolution khớp dữ liệu theo SĐT, email, device ID, cookie — tạo ra <strong>Single Customer View</strong> cho từng khách hàng.</p>
+<h3>Segmentation thông minh theo hành vi</h3>
+<p>Với CDP, đội marketing có thể tạo segment như: "Khách dùng gói cơ bản, đã truy cập trang gói Pro 3+ lần trong 30 ngày, chưa có khiếu nại nào — tiềm năng upsell cao". Segment này trước đây không thể xây dựng vì data nằm ở 3 hệ thống khác nhau.</p>
+<h3>Zalo OA — Kênh activation</h3>
+<p>Sau khi có segment chính xác, chiến dịch cross-sell và upsell được kích hoạt qua Zalo OA với ZNS cá nhân hóa theo từng nhóm khách hàng.</p>
+<h2>Kết Quả</h2>
+<ul>
+<li><strong>2 triệu hồ sơ</strong> được hợp nhất thành công từ 7 nguồn (trong 3 tháng triển khai)</li>
+<li>Doanh thu từ cross-sell/upsell tăng <strong>28%</strong> trong quý đầu sau khi CDP live</li>
+<li>Chi phí acquisition khách mới giảm <strong>55%</strong> nhờ tái kích hoạt khách cũ chính xác hơn</li>
+<li>Thời gian tạo một campaign từ 2 tuần xuống còn <strong>2 ngày</strong></li>
+</ul>
+<h2>Takeaway</h2>
+<p>Data không có giá trị khi nằm trong silos. <strong>CDP biến data rời rạc thành intelligence có thể hành động được</strong>. Với enterprise, đây không phải là dự án IT — đây là dự án doanh thu.</p>"""
+    },
+]
+
+
+@app.route('/admin/seed-case-studies')
+@require_admin
+def seed_case_studies():
+    conn = get_db()
+    inserted, skipped = 0, 0
+    now = datetime.now().isoformat()
+    for p in _SEED_CASE_STUDIES:
+        existing = conn.execute("SELECT id FROM posts WHERE slug=?", (p['slug'],)).fetchone()
+        if existing:
+            skipped += 1
+            continue
+        conn.execute("""INSERT INTO posts
+            (title,slug,content,excerpt,industry,status,post_type,kpi_data,
+             focus_keyword,seo_title,seo_description,word_count,published_at)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (p['title'], p['slug'], p['content'], p.get('excerpt',''),
+             p['industry'], p['status'], p['post_type'], p.get('kpi_data','[]'),
+             p['focus_keyword'], p['seo_title'], p['seo_description'],
+             p['word_count'], now))
+        inserted += 1
+    conn.commit()
+    conn.close()
+    return f"""<html><body style="font-family:sans-serif;padding:40px;background:#f0fdf4">
+    <h2>✅ Seed Case Studies hoàn tất</h2>
+    <p>Đã thêm: <strong>{inserted} case study</strong> | Bỏ qua (đã có): <strong>{skipped}</strong></p>
+    <p>Các case study đã được publish tự động và có thể xem tại:</p>
+    <ul style="margin:12px 0 0 20px;line-height:2">
+      <li><a href="/case-study/chuoi-thoi-trang-retail">/case-study/chuoi-thoi-trang-retail</a></li>
+      <li><a href="/case-study/chuoi-fnb-da-chi-nhanh">/case-study/chuoi-fnb-da-chi-nhanh</a></li>
+      <li><a href="/case-study/chuoi-spa-nha-khoa">/case-study/chuoi-spa-nha-khoa</a></li>
+      <li><a href="/case-study/fmcg-manufacturing">/case-study/fmcg-manufacturing</a></li>
+      <li><a href="/case-study/enterprise-telco">/case-study/enterprise-telco</a></li>
+    </ul>
+    <a href="/admin" style="display:inline-block;margin-top:20px;padding:10px 20px;background:#0d1b3e;color:#fff;border-radius:8px;text-decoration:none">← Về Admin Dashboard</a>
+    </body></html>"""
+
+
 # Khoi tao DB khi module load (cho gunicorn/Railway)
 init_db()
 
