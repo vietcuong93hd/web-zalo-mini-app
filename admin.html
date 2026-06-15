@@ -1498,69 +1498,34 @@ async function renderAudit() {
   const el = document.getElementById('content');
   el.innerHTML = '<div style="padding:40px;text-align:center;color:var(--text-s)">⏳ Đang tải...</div>';
 
-  const leads = await api('/api/leads');
+  const leads = await api('/api/audit/leads');
   if (!leads) return;
-
-  // Lọc audit leads: source = audit_tool HOẶC notes chứa 'Audit Tool' hoặc 'Brand:'
-  const auditLeads = leads.filter(l =>
-    l.source === 'audit_tool' ||
-    (l.notes && (l.notes.includes('Audit Tool') || l.notes.includes('[Brand:')))
-  );
-
-  // Parse notes để lấy brand + score + groups
-  function parseAuditNotes(notes) {
-    if (!notes) return {};
-    const brand = (notes.match(/\[Brand:\s*([^\]]+)\]/) || [])[1] || '';
-    const score = (notes.match(/Điểm:\s*(\d+)\/100/) || [])[1] || '';
-    const g1 = (notes.match(/G1:(\d+)\/12/) || [])[1] || '';
-    const g2 = (notes.match(/G2:(\d+)\/6/) || [])[1] || '';
-    const g3 = (notes.match(/G3:(\d+)\/8/) || [])[1] || '';
-    const g4 = (notes.match(/G4:(\d+)\/8/) || [])[1] || '';
-    const g5 = (notes.match(/G5:(\d+)\/6/) || [])[1] || '';
-    const g6 = (notes.match(/G6:(\d+)\/2/) || [])[1] || '';
-    return { brand, score, g1, g2, g3, g4, g5, g6 };
-  }
-
-  function scoreColor(s, max) {
-    const pct = max ? s/max : 0;
-    if (pct >= 0.75) return '#10b981';
-    if (pct >= 0.5) return '#f59e0b';
-    return '#ef4444';
-  }
-
-  function scoreBar(val, max) {
-    if (!val || !max) return '<span style="color:var(--text-s);font-size:12px">—</span>';
-    const pct = Math.round(val/max*100);
-    const col = scoreColor(parseInt(val), max);
-    return `<div style="display:flex;align-items:center;gap:8px">
-      <div style="flex:1;height:6px;background:#e5e7eb;border-radius:3px;overflow:hidden">
-        <div style="width:${pct}%;height:100%;background:${col};border-radius:3px"></div>
-      </div>
-      <span style="font-size:12px;font-weight:700;color:${col};min-width:36px">${val}/${max}</span>
-    </div>`;
-  }
 
   const statusBadge = s => `<span class="badge badge-${s}">${{new:'🆕 Mới',contacted:'📞 Đã liên hệ',converted:'✅ Chốt',lost:'❌ Mất'}[s]||s}</span>`;
 
-  const avgScore = auditLeads.length
-    ? Math.round(auditLeads.reduce((acc, l) => {
-        const p = parseAuditNotes(l.notes);
-        return acc + (parseInt(p.score) || 0);
-      }, 0) / auditLeads.length)
+  const avgScore = leads.length
+    ? Math.round(leads.reduce((acc, l) => acc + (parseInt(l.score)||0), 0) / leads.length)
     : 0;
+
+  // Score color
+  const scoreCol = s => s >= 70 ? '#10b981' : s >= 40 ? '#f59e0b' : '#ef4444';
+  const scoreVerdict = s => s >= 70 ? 'Tốt' : s >= 40 ? 'Trung bình' : 'Cần cải thiện';
+
+  // Industry badge
+  const indLabels = {spa:'💆 Spa/Clinic',fnb:'🍜 F&B',retail:'👔 Bán lẻ',auto:'🚗 Auto',fmcg:'📦 FMCG',fitness:'💪 Fitness'};
 
   el.innerHTML = `
     <div class="stats-row" style="margin-bottom:20px">
       <div class="stat-card">
-        <div class="stat-card-num" style="color:var(--blue)">${auditLeads.length}</div>
-        <div class="stat-card-label">Lượt Audit</div>
+        <div class="stat-card-num" style="color:var(--blue)">${leads.length}</div>
+        <div class="stat-card-label">Tổng Audit Leads</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card-num" style="color:var(--orange)">${auditLeads.filter(l=>l.status==='new').length}</div>
+        <div class="stat-card-num" style="color:var(--orange)">${leads.filter(l=>l.status==='new').length}</div>
         <div class="stat-card-label">Chưa liên hệ</div>
       </div>
       <div class="stat-card">
-        <div class="stat-card-num" style="color:var(--green)">${auditLeads.filter(l=>l.status==='converted').length}</div>
+        <div class="stat-card-num" style="color:var(--green)">${leads.filter(l=>l.status==='converted').length}</div>
         <div class="stat-card-label">Đã chốt</div>
       </div>
       <div class="stat-card">
@@ -1572,59 +1537,58 @@ async function renderAudit() {
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
         <div>
-          <div class="card-title" style="margin:0">Kết quả Audit Zalo</div>
-          <div style="font-size:12px;color:var(--text-s);margin-top:4px">Dữ liệu từ công cụ "Soi Khám Zalo" tại /audit.html</div>
+          <div class="card-title" style="margin:0">Audit Leads — Từ trang /audit.html</div>
+          <div style="font-size:12px;color:var(--text-s);margin-top:4px">Khách hàng đã làm audit và để lại thông tin nhận kế hoạch</div>
         </div>
-        <a href="/audit.html" target="_blank" class="btn btn-outline btn-sm">🔗 Xem công cụ audit</a>
+        <a href="/audit.html" target="_blank" class="btn btn-outline btn-sm">🔗 Xem trang audit</a>
       </div>
 
-      ${auditLeads.length === 0 ? `
+      ${leads.length === 0 ? `
         <div class="empty">
           <div class="empty-icon">📋</div>
-          <div>Chưa có lượt audit nào</div>
-          <div style="font-size:12px;color:var(--text-s);margin-top:8px">Chia sẻ link <strong>/audit.html</strong> cho khách hàng để nhận kết quả tại đây</div>
+          <div>Chưa có lead nào từ trang audit</div>
+          <div style="font-size:12px;color:var(--text-s);margin-top:8px">Chia sẻ link <strong>zalominiapp.com/audit.html</strong> cho khách hàng</div>
         </div>` : `
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Thông tin</th>
-              <th>Brand / OA</th>
+              <th>Thông tin liên hệ</th>
+              <th>Công ty / Brand</th>
               <th>Ngành</th>
-              <th style="text-align:center">Điểm tổng</th>
-              <th>Profile (G1/12)</th>
-              <th>Nội dung (G2/6)</th>
-              <th>Tương tác (G3/8)</th>
-              <th>ZNS/Auto (G4/8)</th>
+              <th>Chi nhánh</th>
+              <th style="text-align:center">Điểm Audit</th>
+              <th>Vấn đề chính</th>
+              <th>Ngày</th>
               <th>Trạng thái</th>
-              <th>Thao tác</th>
             </tr>
           </thead>
           <tbody>
-            ${auditLeads.map(l => {
-              const p = parseAuditNotes(l.notes);
-              const sc = parseInt(p.score) || 0;
-              const col = sc >= 75 ? '#10b981' : sc >= 50 ? '#f59e0b' : '#ef4444';
-              const verdict = sc >= 75 ? 'Tốt' : sc >= 50 ? 'Trung bình' : 'Cần cải thiện';
+            ${leads.map(l => {
+              const sc = parseInt(l.score)||0;
+              const col = scoreCol(sc);
+              // Parse answers để lấy vấn đề
+              let answers = {};
+              try { answers = typeof l.answers === 'string' ? JSON.parse(l.answers) : (l.answers || {}); } catch(e){}
+              const q8map = {0:'Không biết bắt đầu',1:'KH không tương tác',2:'Không đo được hiệu quả',3:'Data rời rạc'};
+              const mainIssue = answers.q8 !== undefined ? q8map[answers.q8] : '—';
               return `<tr>
                 <td>
-                  <div style="font-weight:700;font-size:13px">${l.name || '—'}</div>
-                  <div style="font-size:12px;color:var(--blue)">${l.phone || '—'}</div>
-                  <div style="font-size:11px;color:var(--text-s)">${l.created_at ? l.created_at.slice(0,10) : ''}</div>
+                  <div style="font-weight:700;font-size:13px">${l.name||'—'}</div>
+                  <div style="font-size:12px;color:var(--blue)">${l.phone||'—'}</div>
+                  ${l.email ? `<div style="font-size:11px;color:var(--text-s)">${l.email}</div>`:''}
                 </td>
-                <td style="font-weight:600;font-size:13px">${p.brand || '—'}</td>
-                <td style="font-size:12px">${l.industry || '—'}</td>
+                <td style="font-weight:600;font-size:13px">${l.company||'—'}</td>
+                <td style="font-size:12px">${indLabels[l.industry]||l.industry_label||l.industry||'—'}</td>
+                <td style="font-size:12px;text-align:center">${l.branches||'1'}</td>
                 <td style="text-align:center">
-                  <div style="font-size:22px;font-weight:900;color:${col};line-height:1">${sc}</div>
-                  <div style="font-size:10px;color:${col};font-weight:600">${verdict}</div>
+                  <div style="font-size:24px;font-weight:900;color:${col};line-height:1">${sc}</div>
+                  <div style="font-size:10px;color:${col};font-weight:600">${scoreVerdict(sc)}</div>
                 </td>
-                <td>${scoreBar(p.g1, 12)}</td>
-                <td>${scoreBar(p.g2, 6)}</td>
-                <td>${scoreBar(p.g3, 8)}</td>
-                <td>${scoreBar(p.g4, 8)}</td>
-                <td>${statusBadge(l.status)}</td>
+                <td style="font-size:12px;color:var(--text-s);max-width:180px">${mainIssue}</td>
+                <td style="font-size:11px;color:var(--text-s)">${l.created_at ? l.created_at.slice(0,10) : ''}</td>
                 <td>
-                  <select onchange="updateLeadStatus(${l.id},this.value)" style="padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px">
+                  <select onchange="updateAuditLeadStatus(${l.id},this.value)" style="padding:5px 8px;border:1.5px solid var(--border);border-radius:6px;font-size:12px">
                     <option value="new" ${l.status==='new'?'selected':''}>🆕 Mới</option>
                     <option value="contacted" ${l.status==='contacted'?'selected':''}>📞 Liên hệ</option>
                     <option value="converted" ${l.status==='converted'?'selected':''}>✅ Chốt</option>
@@ -1638,6 +1602,10 @@ async function renderAudit() {
       </div>`}
     </div>
   `;
+}
+
+async function updateAuditLeadStatus(id, status) {
+  await api(`/api/audit/leads/${id}`, 'PUT', {status, notes:''});
 }
 
 

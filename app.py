@@ -274,6 +274,21 @@ def init_db():
                 score INTEGER,
                 created_at TIMESTAMPTZ DEFAULT NOW()
             )""",
+            """CREATE TABLE IF NOT EXISTS audit_leads (
+                id SERIAL PRIMARY KEY,
+                name TEXT NOT NULL,
+                phone TEXT NOT NULL,
+                email TEXT,
+                company TEXT,
+                industry TEXT,
+                industry_label TEXT,
+                branches TEXT,
+                score INTEGER,
+                answers JSONB,
+                status TEXT DEFAULT 'new',
+                notes TEXT,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )""",
         ]
         for sql in tables:
             c._raw.execute(sql)
@@ -325,6 +340,21 @@ def init_db():
             created_at TEXT DEFAULT (datetime('now','localtime')),
             FOREIGN KEY (post_id) REFERENCES posts(id)
         );
+        CREATE TABLE IF NOT EXISTS audit_leads (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            name TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            email TEXT,
+            company TEXT,
+            industry TEXT,
+            industry_label TEXT,
+            branches TEXT,
+            score INTEGER,
+            answers TEXT,
+            status TEXT DEFAULT 'new',
+            notes TEXT,
+            created_at TEXT DEFAULT (datetime('now','localtime'))
+        );
         """)
 
     # Seed dữ liệu mẫu nếu chưa có
@@ -347,6 +377,21 @@ def init_db():
             role TEXT NOT NULL DEFAULT 'editor',
             full_name TEXT,
             active INTEGER DEFAULT 1,
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        )""",
+        """CREATE TABLE IF NOT EXISTS audit_leads (
+            id SERIAL PRIMARY KEY,
+            name TEXT NOT NULL,
+            phone TEXT NOT NULL,
+            email TEXT,
+            company TEXT,
+            industry TEXT,
+            industry_label TEXT,
+            branches TEXT,
+            score INTEGER,
+            answers JSONB,
+            status TEXT DEFAULT 'new',
+            notes TEXT,
             created_at TIMESTAMPTZ DEFAULT NOW()
         )""",
     ]
@@ -869,6 +914,69 @@ def update_lead(lead_id):
     conn = get_db()
     conn.execute("UPDATE leads SET status=?, notes=? WHERE id=?",
         (d.get('status'), d.get('notes'), lead_id))
+    conn.commit()
+    conn.close()
+    return jsonify({'ok': True})
+
+
+# ──────────────────────────────────────────
+# API — AUDIT LEADS (public, no auth)
+# ──────────────────────────────────────────
+
+@app.route('/api/audit/submit', methods=['POST'])
+def audit_submit():
+    d = request.json or {}
+    name     = (d.get('name') or '').strip()
+    phone    = (d.get('phone') or '').strip()
+    email    = (d.get('email') or '').strip()
+    company  = (d.get('company') or '').strip()
+    industry = (d.get('industry') or '').strip()
+    industry_label = (d.get('industry_label') or '').strip()
+    branches = (d.get('branches') or '').strip()
+    score    = d.get('score', 0)
+    answers  = d.get('answers', {})
+
+    if not name or not phone:
+        return jsonify({'error': 'Thiếu tên hoặc SĐT'}), 400
+
+    answers_str = json.dumps(answers, ensure_ascii=False)
+
+    conn = get_db()
+    if PG_MODE:
+        conn.execute(
+            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (name, phone, email, company, industry, industry_label, branches, score, answers_str)
+        )
+    else:
+        conn.execute(
+            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers)
+               VALUES (?,?,?,?,?,?,?,?,?)""",
+            (name, phone, email, company, industry, industry_label, branches, score, answers_str)
+        )
+    conn.commit()
+    conn.close()
+    return jsonify({'ok': True}), 201
+
+@app.route('/api/audit/leads', methods=['GET'])
+@require_admin
+def get_audit_leads():
+    conn = get_db()
+    rows = conn.execute(
+        "SELECT * FROM audit_leads ORDER BY created_at DESC LIMIT 200"
+    ).fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+@app.route('/api/audit/leads/<int:lead_id>', methods=['PUT'])
+@require_admin
+def update_audit_lead(lead_id):
+    d = request.json or {}
+    conn = get_db()
+    conn.execute(
+        "UPDATE audit_leads SET status=?, notes=? WHERE id=?",
+        (d.get('status','new'), d.get('notes',''), lead_id)
+    )
     conn.commit()
     conn.close()
     return jsonify({'ok': True})
