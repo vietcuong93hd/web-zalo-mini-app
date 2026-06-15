@@ -902,7 +902,7 @@ def gsc_sync():
         resp = service.searchanalytics().query(siteUrl=GSC_SITE_URL, body=body).execute()
         rows = resp.get('rows', [])
         if not rows:
-            return jsonify({'ok': True, 'updated': 0, 'message': 'GSC chua co data'})
+            return jsonify({'ok': True, 'updated': 0, 'inserted': 0, 'message': 'GSC chua co data'})
         conn = get_db()
         updated, inserted = 0, 0
         for row in rows:
