@@ -52,7 +52,7 @@ def require_admin(f):
         if session.get('user_role') not in ('admin', None):  # None = legacy session
             if request.is_json or request.path.startswith('/api/'):
                 return jsonify({'error': 'Forbidden — yeu cau quyen Admin'}), 403
-            return redirect('/admin?error=forbidden')
+            return redirect('/admin/login?error=forbidden')
         return f(*args, **kwargs)
     return decorated
 
@@ -580,7 +580,7 @@ def get_current_user():
 
 @app.route('/admin')
 @app.route('/admin/')
-@require_admin
+@require_editor
 def admin_dashboard():
     return send_from_directory('.', 'admin.html')
 
