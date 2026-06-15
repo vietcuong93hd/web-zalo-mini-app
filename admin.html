@@ -184,6 +184,7 @@ textarea{resize:vertical;min-height:120px}
     <div class="nav-item" onclick="showPage('traffic')"><span class="nav-icon">📈</span> Traffic</div>
     <div class="nav-item" onclick="showPage('media')"><span class="nav-icon">🖼️</span> Thư viện ảnh</div>
     <div class="nav-item" onclick="showPage('audit')"><span class="nav-icon">📋</span> Audit Zalo</div>
+    <div class="nav-item admin-only" onclick="showPage('users')" id="nav-users"><span class="nav-icon">👥</span> Nhân sự</div>
   </nav>
   <div class="sidebar-bottom">ZaloMiniApp.vn Admin v1.0<br>by CNV CDP</div>
 </aside>
@@ -393,9 +394,9 @@ function showPage(page) {
   currentPage = page;
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   event.currentTarget.classList.add('active');
-  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh',audit:'Audit Zalo'};
+  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh',audit:'Audit Zalo',users:'Quản lý Nhân sự'};
   document.getElementById('page-title').textContent = titles[page];
-  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:''};
+  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:'',users:'+ Thêm nhân sự'};
   document.getElementById('topbar-action-btn').textContent = actions[page] || '';
   document.getElementById('topbar-action-btn').style.display = actions[page] ? '' : 'none';
   loadPage(page);
@@ -417,6 +418,7 @@ async function loadPage(page) {
   else if (page === 'traffic') await renderTraffic();
   else if (page === 'media') await renderMedia();
   else if (page === 'audit') await renderAudit();
+  else if (page === 'users') await renderUsers();
 }
 
 // ── API HELPERS ──
@@ -1609,6 +1611,160 @@ async function renderAudit() {
       </div>`}
     </div>
   `;
+}
+
+
+// ── USERS (NHAN SU) ──────────────────────────────────
+let _currentUserRole = null;
+
+async function initUserRole() {
+  const me = await api('/api/me');
+  if (me) {
+    _currentUserRole = me.role;
+    // Hien nav Nhan su chi voi admin
+    const navUsers = document.getElementById('nav-users');
+    if (navUsers) navUsers.style.display = me.role === 'admin' ? '' : 'none';
+    // Editor: an cac menu khong duoc phep
+    if (me.role === 'editor') {
+      document.querySelectorAll('.nav-item').forEach(n => {
+        if (['keywords','traffic','audit'].some(k => n.textContent.includes('SEO') || n.textContent.includes('Traffic') || n.textContent.includes('Audit'))) {
+          // gia nguyen, chi an Nhan su
+        }
+      });
+    }
+  }
+}
+initUserRole();
+
+async function renderUsers() {
+  const el = document.getElementById('content');
+  const users = await api('/api/users');
+  if (!users) { el.innerHTML = '<div style="padding:40px;color:red">Không có quyền truy cập.</div>'; return; }
+
+  const roleLabel = r => r === 'admin'
+    ? '<span style="background:#fef3c7;color:#92400e;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700">👑 Admin</span>'
+    : '<span style="background:#e0f2fe;color:#0369a1;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:700">✏️ Editor</span>';
+
+  const statusBadgeU = a => a
+    ? '<span style="background:#d1fae5;color:#065f46;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">✅ Hoạt động</span>'
+    : '<span style="background:#fee2e2;color:#991b1b;padding:3px 10px;border-radius:20px;font-size:12px;font-weight:600">⛔ Tạm khóa</span>';
+
+  el.innerHTML = `
+    <div class="card">
+      <div style="margin-bottom:16px;padding:12px 16px;background:#f0fdf4;border:1px solid #10b981;border-radius:10px;font-size:13px;color:#065f46">
+        <strong>Admin</strong> — toàn quyền hệ thống &nbsp;|&nbsp;
+        <strong>Editor</strong> — chỉ được tạo/sửa bài viết, xem leads
+      </div>
+      <table>
+        <thead><tr>
+          <th>Họ tên</th><th>Username</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th></th>
+        </tr></thead>
+        <tbody>
+          ${users.map(u => `<tr>
+            <td style="font-weight:600">${u.full_name || '—'}</td>
+            <td style="font-family:monospace;color:var(--text-s)">${u.username}</td>
+            <td>${roleLabel(u.role)}</td>
+            <td>${statusBadgeU(u.active)}</td>
+            <td style="font-size:12px;color:var(--text-s)">${(u.created_at||'').slice(0,10)}</td>
+            <td style="display:flex;gap:6px">
+              <button class="btn btn-sm" onclick="openUserModal(${u.id},'${u.username}','${u.full_name||''}','${u.role}',${u.active})"
+                style="background:#f0f9ff;color:#0369a1;border:1px solid #bae6fd;padding:5px 10px;font-size:12px">✏️ Sửa</button>
+              <button class="btn btn-sm" onclick="toggleUserActive(${u.id},${u.active})"
+                style="background:${u.active?'#fff7ed':'#f0fdf4'};color:${u.active?'#c2410c':'#15803d'};border:1px solid ${u.active?'#fed7aa':'#bbf7d0'};padding:5px 10px;font-size:12px">
+                ${u.active ? '⛔ Khóa' : '✅ Mở khóa'}</button>
+            </td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Modal thêm/sửa user -->
+    <div id="user-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center">
+      <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
+        <h3 id="user-modal-title" style="margin-bottom:20px;font-size:18px">Thêm nhân sự</h3>
+        <input type="hidden" id="user-id">
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Họ và tên</label>
+          <input type="text" id="user-fullname" class="form-control" placeholder="Nguyễn Văn A">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Username</label>
+          <input type="text" id="user-username" class="form-control" placeholder="nguyenvana">
+        </div>
+        <div class="form-group" style="margin-bottom:14px">
+          <label class="form-label">Mật khẩu <span id="user-pw-hint" style="font-weight:400;color:var(--text-s)">(để trống = không đổi)</span></label>
+          <input type="password" id="user-password" class="form-control" placeholder="••••••••">
+        </div>
+        <div class="form-group" style="margin-bottom:20px">
+          <label class="form-label">Vai trò</label>
+          <select id="user-role" class="form-control">
+            <option value="editor">✏️ Editor — chỉ đăng bài</option>
+            <option value="admin">👑 Admin — toàn quyền</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-primary" onclick="saveUser()" style="flex:1">💾 Lưu</button>
+          <button class="btn" onclick="closeUserModal()" style="flex:1;background:#f1f5f9">Hủy</button>
+        </div>
+      </div>
+    </div>
+  `;
+  // Show modal nếu action button được click (đây là page users)
+  document.getElementById('user-modal').style.display = 'none';
+}
+
+function openUserModal(id, username, fullname, role, active) {
+  const modal = document.getElementById('user-modal');
+  if (!modal) { renderUsers().then(() => openUserModal(id,username,fullname,role,active)); return; }
+  modal.style.display = 'flex';
+  document.getElementById('user-id').value = id || '';
+  document.getElementById('user-username').value = username || '';
+  document.getElementById('user-fullname').value = fullname || '';
+  document.getElementById('user-role').value = role || 'editor';
+  document.getElementById('user-password').value = '';
+  document.getElementById('user-modal-title').textContent = id ? 'Sửa nhân sự' : 'Thêm nhân sự';
+  document.getElementById('user-pw-hint').style.display = id ? '' : 'none';
+  document.getElementById('user-username').readOnly = !!id;
+}
+
+function closeUserModal() {
+  const modal = document.getElementById('user-modal');
+  if (modal) modal.style.display = 'none';
+}
+
+async function saveUser() {
+  const id = document.getElementById('user-id').value;
+  const payload = {
+    username: document.getElementById('user-username').value.trim(),
+    full_name: document.getElementById('user-fullname').value.trim(),
+    role: document.getElementById('user-role').value,
+    password: document.getElementById('user-password').value,
+  };
+  if (!payload.username) { toast('⚠️ Nhập username'); return; }
+  if (!id && !payload.password) { toast('⚠️ Nhập mật khẩu cho user mới'); return; }
+  let result;
+  if (id) {
+    result = await api(`/api/users/${id}`, 'PUT', payload);
+  } else {
+    result = await api('/api/users', 'POST', payload);
+  }
+  if (result?.ok) {
+    toast('✅ Đã lưu');
+    closeUserModal();
+    renderUsers();
+  } else {
+    toast('❌ ' + (result?.error || 'Lỗi lưu user'));
+  }
+}
+
+async function toggleUserActive(id, current) {
+  const result = await api(`/api/users/${id}`, 'PUT', { active: current ? 0 : 1 });
+  if (result?.ok) {
+    toast(current ? '⛔ Đã khóa tài khoản' : '✅ Đã mở khóa');
+    renderUsers();
+  } else {
+    toast('❌ ' + (result?.error || 'Lỗi'));
+  }
 }
 
 </script>

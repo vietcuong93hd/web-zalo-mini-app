@@ -8,6 +8,7 @@ import json, os, re, functools
 from datetime import datetime, timedelta
 import random  # dùng cho mock data SEO (trước khi tích hợp GSC thật)
 from werkzeug.utils import secure_filename
+from werkzeug.security import generate_password_hash, check_password_hash
 
 # Google Search Console API
 try:
@@ -36,6 +37,22 @@ ADMIN_PASS = os.environ.get('ADMIN_PASSWORD', 'cnv@2025')
 # ──────────────────────────────────────────
 
 def require_admin(f):
+    """Chi admin (role=admin) moi vao duoc."""
+    @functools.wraps(f)
+    def decorated(*args, **kwargs):
+        if not session.get('admin_logged_in'):
+            if request.is_json or request.path.startswith('/api/'):
+                return jsonify({'error': 'Unauthorized'}), 401
+            return redirect('/admin/login')
+        if session.get('user_role') not in ('admin', None):  # None = legacy session
+            if request.is_json or request.path.startswith('/api/'):
+                return jsonify({'error': 'Forbidden — yeu cau quyen Admin'}), 403
+            return redirect('/admin?error=forbidden')
+        return f(*args, **kwargs)
+    return decorated
+
+def require_editor(f):
+    """Admin hoac Editor deu vao duoc."""
     @functools.wraps(f)
     def decorated(*args, **kwargs):
         if not session.get('admin_logged_in'):
@@ -232,6 +249,15 @@ def init_db():
                 bounce_rate REAL DEFAULT 0,
                 avg_duration INTEGER DEFAULT 0
             )""",
+            """CREATE TABLE IF NOT EXISTS users (
+                id SERIAL PRIMARY KEY,
+                username TEXT UNIQUE NOT NULL,
+                password_hash TEXT NOT NULL,
+                role TEXT NOT NULL DEFAULT 'editor',
+                full_name TEXT,
+                active INTEGER DEFAULT 1,
+                created_at TIMESTAMPTZ DEFAULT NOW()
+            )""",
             """CREATE TABLE IF NOT EXISTS ai_analyses (
                 id SERIAL PRIMARY KEY,
                 post_id INTEGER REFERENCES posts(id),
@@ -276,6 +302,15 @@ def init_db():
             date TEXT NOT NULL, sessions INTEGER DEFAULT 0, pageviews INTEGER DEFAULT 0,
             new_users INTEGER DEFAULT 0, bounce_rate REAL DEFAULT 0, avg_duration INTEGER DEFAULT 0
         );
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'editor',
+            full_name TEXT,
+            active INTEGER DEFAULT 1,
+            created_at TEXT DEFAULT (datetime('now','localtime'))
+        );
         CREATE TABLE IF NOT EXISTS ai_analyses (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
             post_id INTEGER, analysis TEXT, suggestions TEXT, score INTEGER,
@@ -306,6 +341,21 @@ def init_db():
                 c._raw.execute(migration)
         except Exception:
             pass  # Cot da ton tai
+
+    # Seed admin user neu chua co
+    try:
+        from werkzeug.security import generate_password_hash
+        conn2 = get_db()
+        existing = conn2.execute("SELECT id FROM users WHERE username=?", (ADMIN_USER,)).fetchone()
+        if not existing:
+            conn2.execute(
+                "INSERT INTO users (username, password_hash, role, full_name) VALUES (?,?,?,?)",
+                (ADMIN_USER, generate_password_hash(ADMIN_PASS), 'admin', 'Admin')
+            )
+            conn2.commit()
+        conn2.close()
+    except Exception as e:
+        pass  # users table chua ton tai o db cu — se duoc tao o lan deploy tiep
 
     conn.commit()
     conn.close()
@@ -466,17 +516,47 @@ def admin_login():
         return redirect('/admin')
     error = ''
     if request.method == 'POST':
-        if (request.form.get('username') == ADMIN_USER and
-                request.form.get('password') == ADMIN_PASS):
+        uname = request.form.get('username', '').strip()
+        upass = request.form.get('password', '')
+        logged_in = False
+        role = 'admin'
+        full_name = uname
+        # Kiem tra DB truoc
+        conn = get_db()
+        row = conn.execute("SELECT * FROM users WHERE username=? AND active=1", (uname,)).fetchone()
+        conn.close()
+        if row:
+            if check_password_hash(row['password_hash'], upass):
+                logged_in = True
+                role = row['role']
+                full_name = row['full_name'] or uname
+        elif uname == ADMIN_USER and upass == ADMIN_PASS:
+            # Fallback: env var admin
+            logged_in = True
+            role = 'admin'
+            full_name = 'Admin'
+        if logged_in:
             session['admin_logged_in'] = True
+            session['user_role'] = role
+            session['user_name'] = full_name
+            session['user_username'] = uname
             return redirect('/admin')
         error = 'Sai tên đăng nhập hoặc mật khẩu'
     return render_template_string(_LOGIN_HTML, error=error)
 
 @app.route('/admin/logout')
 def admin_logout():
-    session.pop('admin_logged_in', None)
+    session.clear()
     return redirect('/admin/login')
+
+@app.route('/api/me', methods=['GET'])
+@require_editor
+def get_current_user():
+    return jsonify({
+        'username': session.get('user_username', ADMIN_USER),
+        'name': session.get('user_name', 'Admin'),
+        'role': session.get('user_role', 'admin'),
+    })
 
 @app.route('/admin')
 @app.route('/admin/')
@@ -944,6 +1024,86 @@ def gsc_status():
 # ──────────────────────────────────────────
 # API — TRAFFIC & DASHBOARD
 # ──────────────────────────────────────────
+
+# ──────────────────────────────────────────
+# API — USER MANAGEMENT
+# ──────────────────────────────────────────
+
+@app.route('/api/users', methods=['GET'])
+@require_admin
+def list_users():
+    conn = get_db()
+    rows = conn.execute("SELECT id,username,role,full_name,active,created_at FROM users ORDER BY id").fetchall()
+    conn.close()
+    return jsonify([dict(r) for r in rows])
+
+@app.route('/api/users', methods=['POST'])
+@require_admin
+def create_user():
+    d = request.json or {}
+    username = d.get('username','').strip()
+    password = d.get('password','').strip()
+    role = d.get('role','editor')
+    full_name = d.get('full_name','').strip()
+    if not username or not password:
+        return jsonify({'error': 'Thieu username hoac password'}), 400
+    if role not in ('admin','editor'):
+        return jsonify({'error': 'Role khong hop le'}), 400
+    try:
+        conn = get_db()
+        conn.execute(
+            "INSERT INTO users (username,password_hash,role,full_name,active) VALUES (?,?,?,?,1)",
+            (username, generate_password_hash(password), role, full_name)
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({'ok': True}), 201
+    except Exception as e:
+        return jsonify({'error': str(e)}), 400
+
+@app.route('/api/users/<int:uid>', methods=['PUT'])
+@require_admin
+def update_user(uid):
+    d = request.json or {}
+    conn = get_db()
+    row = conn.execute("SELECT * FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({'error': 'Khong tim thay user'}), 404
+    full_name = d.get('full_name', row['full_name'])
+    role = d.get('role', row['role'])
+    active = d.get('active', row['active'])
+    if role not in ('admin','editor'):
+        conn.close()
+        return jsonify({'error': 'Role khong hop le'}), 400
+    if 'password' in d and d['password']:
+        new_hash = generate_password_hash(d['password'])
+        conn.execute("UPDATE users SET full_name=?,role=?,active=?,password_hash=? WHERE id=?",
+                     (full_name, role, active, new_hash, uid))
+    else:
+        conn.execute("UPDATE users SET full_name=?,role=?,active=? WHERE id=?",
+                     (full_name, role, active, uid))
+    conn.commit()
+    conn.close()
+    return jsonify({'ok': True})
+
+@app.route('/api/users/<int:uid>', methods=['DELETE'])
+@require_admin
+def delete_user(uid):
+    # Khong cho xoa chinh minh
+    conn = get_db()
+    row = conn.execute("SELECT username FROM users WHERE id=?", (uid,)).fetchone()
+    if not row:
+        conn.close()
+        return jsonify({'error': 'Khong tim thay user'}), 404
+    if row['username'] == session.get('user_username'):
+        conn.close()
+        return jsonify({'error': 'Khong the xoa chinh minh'}), 400
+    conn.execute("DELETE FROM users WHERE id=?", (uid,))
+    conn.commit()
+    conn.close()
+    return jsonify({'ok': True})
+
 
 @require_admin
 @app.route('/api/traffic', methods=['GET'])
