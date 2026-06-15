@@ -201,6 +201,14 @@ ul{list-style:none}
 .svc-price-val{font-size:15px;font-weight:800;color:var(--navy)}
 .svc-btn{width:100%;padding:12px;border-radius:10px;font-size:14.5px;font-weight:700;cursor:pointer;transition:.2s;border:1.5px solid var(--navy);background:#fff;color:var(--navy);font-family:inherit}
 .svc-btn:hover{background:var(--navy);color:#fff}
+.svc-proof{display:flex;gap:16px;margin-bottom:16px;padding:10px 14px;background:#F0F7FF;border-radius:10px}
+.svc-proof-item{text-align:center}
+.svc-proof-val{font-size:16px;font-weight:800;color:var(--navy)}
+.svc-proof-lbl{font-size:10px;color:#6b7280;margin-top:1px;white-space:nowrap}
+.svc-quote{background:#FFFBEB;border-left:3px solid var(--gold);border-radius:0 8px 8px 0;padding:10px 14px;margin-bottom:16px}
+.svc-quote-text{font-size:12.5px;color:#374151;line-height:1.6;font-style:italic}
+.svc-quote-author{font-size:11px;color:#6b7280;font-weight:600;margin-top:5px}
+.svc-guarantee{display:flex;align-items:center;gap:8px;background:#F0FFF4;border:1px solid #A7F3D0;border-radius:8px;padding:8px 12px;margin-bottom:16px;font-size:12px;color:#065F46;font-weight:600}
 
 /* ABOUT */
 .about-grid{display:grid;grid-template-columns:420px 1fr;gap:60px;align-items:start}
@@ -523,13 +531,28 @@ ul{list-style:none}
         <span class="svc-icon">🔍</span>
         <h3>Soi Khám <em>Zalo</em></h3>
         <div class="svc-tagline">Zalo Health Check · 2–3 giờ</div>
-        <p>Anh/chị đang dùng Zalo OA, Zalo Mini App nhưng không rõ hiệu quả? Tôi sẽ audit toàn bộ và chỉ ra chính xác đang thất thoát ở đâu, cần sửa gì ngay.</p>
-        <div class="svc-points">
-          <div class="svc-point">Audit Zalo OA: followers, interaction rate, kịch bản ZNS</div>
-          <div class="svc-point">Audit Mini App: UX flow, tỷ lệ chuyển đổi từng bước</div>
-          <div class="svc-point">Chỉ ra top 3–5 điểm thất thoát doanh thu cụ thể</div>
-          <div class="svc-point">Deliverable: Báo cáo + Roadmap ưu tiên hành động</div>
+
+        <div class="svc-proof">
+          <div class="svc-proof-item"><div class="svc-proof-val">50+</div><div class="svc-proof-lbl">Doanh nghiệp đã audit</div></div>
+          <div class="svc-proof-item"><div class="svc-proof-val">100%</div><div class="svc-proof-lbl">Tìm ra vấn đề cụ thể</div></div>
+          <div class="svc-proof-item"><div class="svc-proof-val">3–5</div><div class="svc-proof-lbl">Điểm thất thoát tìm thấy</div></div>
         </div>
+
+        <p>Anh/chị đang dùng Zalo OA, Zalo Mini App nhưng không rõ hiệu quả? Tôi audit toàn bộ và chỉ ra chính xác đang thất thoát ở đâu — bằng số liệu, không phải cảm tính.</p>
+        <div class="svc-points">
+          <div class="svc-point">Audit Zalo OA: followers, open rate, tỷ lệ tương tác, kịch bản ZNS</div>
+          <div class="svc-point">Audit Mini App: UX flow, drop-off rate từng bước, tính năng thừa/thiếu</div>
+          <div class="svc-point">Chỉ ra top 3–5 điểm thất thoát doanh thu & cơ hội cải thiện ngay</div>
+          <div class="svc-point">Deliverable: Báo cáo PDF + Roadmap ưu tiên hành động theo tuần</div>
+        </div>
+
+        <div class="svc-guarantee">🛡️ Cam kết: Không tìm ra vấn đề nào — hoàn tiền 100%</div>
+
+        <div class="svc-quote">
+          <div class="svc-quote-text">"Sau buổi audit mới biết Mini App đang mất 40% người dùng ở bước đăng nhập. Sửa xong tỷ lệ hoàn thành tăng gần gấp đôi."</div>
+          <div class="svc-quote-author">— Marketing Manager, chuỗi F&B 15 chi nhánh</div>
+        </div>
+
         <div class="svc-price">
           <span class="svc-price-label">Chi phí</span>
           <span class="svc-price-val">3.000.000đ / buổi</span>
@@ -542,14 +565,29 @@ ul{list-style:none}
         <span class="svc-num">02</span>
         <span class="svc-icon">📣</span>
         <h3>Khởi Tạo <em>Zalo OA</em></h3>
-        <div class="svc-tagline">OA Setup Chiến Lược · 1–2 tuần</div>
-        <p>Setup Zalo OA đúng chuẩn từ đầu: menu, kịch bản ZNS, flow chăm sóc tự động theo hành vi — không phải "mở OA rồi đăng bài".</p>
-        <div class="svc-points">
-          <div class="svc-point">Thiết kế menu OA theo customer journey ngành</div>
-          <div class="svc-point">Xây kịch bản ZNS: chào mừng, nhắc nhở, win-back</div>
-          <div class="svc-point">Cấu hình auto-reply & phân loại tag khách hàng</div>
-          <div class="svc-point">Deliverable: Tài liệu chiến lược + hướng dẫn vận hành</div>
+        <div class="svc-tagline">OA Setup Chiến Lược · 7–10 ngày làm việc</div>
+
+        <div class="svc-proof">
+          <div class="svc-proof-item"><div class="svc-proof-val">80+</div><div class="svc-proof-lbl">OA đã setup</div></div>
+          <div class="svc-proof-item"><div class="svc-proof-val">10 ngày</div><div class="svc-proof-lbl">Bàn giao tối đa</div></div>
+          <div class="svc-proof-item"><div class="svc-proof-val">F&B · Spa · Retail</div><div class="svc-proof-lbl">Ngành đã làm</div></div>
         </div>
+
+        <p>Setup Zalo OA đúng chuẩn từ đầu: menu, kịch bản ZNS, flow chăm sóc tự động theo hành vi — không phải "mở OA rồi đăng bài chờ khách".</p>
+        <div class="svc-points">
+          <div class="svc-point">Thiết kế menu OA theo customer journey từng ngành cụ thể</div>
+          <div class="svc-point">Xây 3–5 kịch bản ZNS: chào mừng, nhắc lịch, win-back, sinh nhật</div>
+          <div class="svc-point">Cấu hình auto-reply thông minh & hệ thống tag phân loại khách hàng</div>
+          <div class="svc-point">Hướng dẫn đội ngũ vận hành — bàn giao tài liệu SOP đầy đủ</div>
+        </div>
+
+        <div class="svc-guarantee">🛡️ Cam kết: OA hoạt động đúng kịch bản khi bàn giao — sửa miễn phí 30 ngày</div>
+
+        <div class="svc-quote">
+          <div class="svc-quote-text">"Trước đây OA chỉ dùng để đăng bài. Sau khi setup lại với anh Cường, ZNS tự động nhắc lịch giúp no-show giảm 28% chỉ sau 1 tháng."</div>
+          <div class="svc-quote-author">— Chủ chuỗi Spa 4 chi nhánh, Hà Nội</div>
+        </div>
+
         <div class="svc-price">
           <span class="svc-price-label">Chi phí</span>
           <span class="svc-price-val">2.000.000đ / dự án</span>
@@ -563,15 +601,30 @@ ul{list-style:none}
         <span class="svc-icon">📱</span>
         <h3>Xây <em>Zalo Mini App</em></h3>
         <div class="svc-tagline">Tư vấn PMC · Theo dự án</div>
-        <p>Nhiều doanh nghiệp xây Mini App xong mới phát hiện sai bài toán hoặc chọn sai vendor. Tôi tham gia từ đầu — giúp doanh nghiệp đi đúng hướng <strong>trước khi ký hợp đồng phát triển</strong>.</p>
+
+        <div class="svc-proof">
+          <div class="svc-proof-item"><div class="svc-proof-val">20+</div><div class="svc-proof-lbl">Dự án Mini App</div></div>
+          <div class="svc-proof-item"><div class="svc-proof-val">Kim Cương</div><div class="svc-proof-lbl">Đối tác Zalo</div></div>
+          <div class="svc-proof-item"><div class="svc-proof-val">0</div><div class="svc-proof-lbl">Dự án build sai hướng</div></div>
+        </div>
+
+        <p>Nhiều doanh nghiệp xây Mini App xong mới phát hiện sai bài toán hoặc chọn sai vendor. Tôi tham gia từ đầu — giúp đi đúng hướng <strong>trước khi ký hợp đồng phát triển</strong>.</p>
         <div class="svc-points">
-          <div class="svc-point">Workshop 2h khám phá bài toán kinh doanh & hành vi khách hàng trên Zalo</div>
-          <div class="svc-point">Define tính năng cốt lõi theo từng giai đoạn (MVP → Scale)</div>
+          <div class="svc-point">Workshop 2h khám phá bài toán kinh doanh & hành vi KH trên Zalo</div>
+          <div class="svc-point">Define tính năng cốt lõi theo từng giai đoạn MVP → Scale</div>
           <div class="svc-point">Đánh giá & lựa chọn vendor phù hợp — so sánh proposal kỹ thuật</div>
           <div class="svc-point">Review wireframe / demo trước khi build chính thức</div>
           <div class="svc-point">Oversight quá trình build — đảm bảo đúng yêu cầu, đúng timeline</div>
           <div class="svc-point">Bàn giao: Business Requirement Doc + User Story + Acceptance Criteria</div>
         </div>
+
+        <div class="svc-guarantee">🛡️ Cam kết: Review không giới hạn lần trong suốt giai đoạn build</div>
+
+        <div class="svc-quote">
+          <div class="svc-quote-text">"Anh Cường review lại toàn bộ requirement của vendor — phát hiện 3 điểm sai hướng trước khi chúng tôi ký hợp đồng. Tiết kiệm ít nhất 80 triệu phát sinh."</div>
+          <div class="svc-quote-author">— CMO, thương hiệu thời trang miền Bắc</div>
+        </div>
+
         <div class="svc-price">
           <span class="svc-price-label">Chi phí</span>
           <span class="svc-price-val">5.000.000đ / plan</span>
