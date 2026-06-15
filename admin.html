@@ -406,6 +406,7 @@ function topbarAction() {
   if (currentPage === 'posts' || currentPage === 'dashboard') openPostModal();
   else if (currentPage === 'keywords') openAddKeyword();
   else if (currentPage === 'media') triggerMediaUpload();
+  else if (currentPage === 'users') openUserModal();
 }
 
 async function loadPage(page) {
@@ -1686,7 +1687,7 @@ async function renderUsers() {
     </div>
 
     <!-- Modal thêm/sửa user -->
-    <div id="user-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center">
+    <div id="user-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:center;justify-content:center">
       <div style="background:#fff;border-radius:16px;padding:32px;width:100%;max-width:440px;box-shadow:0 20px 60px rgba(0,0,0,.3)">
         <h3 id="user-modal-title" style="margin-bottom:20px;font-size:18px">Thêm nhân sự</h3>
         <input type="hidden" id="user-id">
