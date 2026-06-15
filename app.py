@@ -332,6 +332,15 @@ def init_db():
         "ALTER TABLE keywords ADD COLUMN impressions INTEGER DEFAULT 0",
         "ALTER TABLE keywords ADD COLUMN ctr REAL DEFAULT 0",
         "ALTER TABLE keywords ADD COLUMN updated_at TEXT",
+        """CREATE TABLE IF NOT EXISTS users (
+            id SERIAL PRIMARY KEY,
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            role TEXT NOT NULL DEFAULT 'editor',
+            full_name TEXT,
+            active INTEGER DEFAULT 1,
+            created_at TIMESTAMPTZ DEFAULT NOW()
+        )""",
     ]
     for migration in migrations:
         try:
