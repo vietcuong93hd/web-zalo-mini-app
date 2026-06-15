@@ -175,6 +175,24 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
 .success-sub{font-size:13px;color:var(--gray);line-height:1.7;margin-bottom:16px}
 .success-next{background:var(--teal-lt);border-radius:10px;padding:14px;font-size:12px;color:var(--teal);font-weight:600;line-height:1.6}
 
+/* MONEY LOSS BANNER */
+.money-loss{background:linear-gradient(135deg,#7F1D1D,#991B1B);border-radius:14px;padding:18px 20px;margin-bottom:16px;display:flex;gap:14px;align-items:center}
+.money-loss-icon{font-size:28px;flex-shrink:0}
+.money-loss-val{font-size:22px;font-weight:900;color:#FCA5A5;line-height:1}
+.money-loss-lbl{font-size:12px;color:rgba(255,255,255,.7);margin-top:2px}
+.money-loss-note{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px}
+
+/* CASE STUDY SOCIAL PROOF */
+.case-study{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
+.cs-header{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.cs-badge{background:var(--teal-lt);color:var(--teal);font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px}
+.cs-title{font-size:13px;font-weight:700;color:var(--navy)}
+.cs-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
+.cs-metric{background:var(--gray-lt);border-radius:8px;padding:8px;text-align:center}
+.cs-metric-val{font-size:16px;font-weight:800;color:var(--teal)}
+.cs-metric-lbl{font-size:10px;color:var(--gray);margin-top:2px}
+.cs-quote{font-size:12px;color:var(--text-m);line-height:1.6;font-style:italic;border-left:2px solid var(--gold);padding-left:10px}
+
 /* TOAST */
 .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(60px);background:var(--navy);color:#fff;padding:12px 20px;border-radius:10px;font-size:13px;font-weight:500;z-index:100;opacity:0;transition:all .3s;white-space:nowrap}
 .toast.show{transform:translateX(-50%) translateY(0);opacity:1}
@@ -341,24 +359,30 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
       </div>
       <div class="locked-overlay">
         <div class="lock-box">
-          <div class="lock-icon">🔓</div>
-          <div class="lock-title">Nhận kế hoạch cải thiện MIỄN PHÍ</div>
-          <div class="lock-sub">CNV sẽ phân tích chi tiết và gửi kế hoạch cá nhân hóa trong vòng 24h làm việc</div>
+          <div class="lock-icon">📅</div>
+          <div class="lock-title">Đặt lịch tư vấn 30 phút — Miễn phí</div>
+          <div class="lock-sub">Chuyên gia CNV sẽ phân tích chi tiết và đề xuất giải pháp cụ thể cho ngành của bạn</div>
           <div class="lock-items">
-            <div class="lock-item">3 Quick Win làm ngay trong 14 ngày</div>
-            <div class="lock-item">Roadmap 90 ngày theo ngành của bạn</div>
-            <div class="lock-item">Gói giải pháp + báo giá chi tiết</div>
-            <div class="lock-item">1 buổi tư vấn miễn phí với chuyên gia</div>
+            <div class="lock-item">Phân tích sâu toàn bộ điểm yếu vừa tìm thấy</div>
+            <div class="lock-item">Roadmap 90 ngày cá nhân hóa cho doanh nghiệp bạn</div>
+            <div class="lock-item">Đề xuất gói giải pháp + ROI ước tính cụ thể</div>
+            <div class="lock-item">Không bắt buộc mua — tư vấn hoàn toàn miễn phí</div>
           </div>
-          <button class="btn-unlock" onclick="showContactForm()">Nhận kế hoạch miễn phí →</button>
+          <button class="btn-unlock" onclick="showContactForm()">Đặt lịch tư vấn ngay →</button>
+          <div style="margin-top:10px;font-size:11px;color:#9CA3AF">🔒 Miễn phí 100% · Đã tư vấn 500+ doanh nghiệp</div>
         </div>
       </div>
     </div>
 
     <!-- CONTACT FORM -->
     <div class="contact-form-wrap" id="contact-form" style="display:none">
-      <div class="contact-form-title">📋 Để lại thông tin nhận kế hoạch</div>
-      <div class="contact-form-sub">CNV sẽ gửi báo cáo chi tiết + kế hoạch cải thiện qua Zalo trong 24h làm việc. Hoàn toàn miễn phí.</div>
+      <div style="background:var(--teal-lt);border-radius:10px;padding:12px 14px;margin-bottom:16px;display:flex;gap:10px;align-items:flex-start">
+        <span style="font-size:18px">📅</span>
+        <div>
+          <div style="font-size:13px;font-weight:700;color:var(--teal)">Đặt lịch tư vấn 30 phút với chuyên gia CNV</div>
+          <div style="font-size:12px;color:#065F46;margin-top:2px">Chuyên gia sẽ gọi điện xác nhận lịch trong <strong>2h làm việc</strong></div>
+        </div>
+      </div>
       <div class="form-field">
         <label>Họ và tên <span class="required">*</span></label>
         <input type="text" id="lead-name" placeholder="Nguyễn Văn A">
@@ -368,26 +392,47 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
         <input type="tel" id="lead-phone" placeholder="0901 234 567">
       </div>
       <div class="form-field">
+        <label>Khung giờ thuận tiện</label>
+        <select id="lead-time" style="width:100%;padding:10px 13px;font-size:13px;font-family:inherit;color:var(--text);background:#F9FAFB;border:1.5px solid var(--border);border-radius:9px;outline:none">
+          <option value="sang">Buổi sáng (8h–12h)</option>
+          <option value="chieu">Buổi chiều (13h–17h)</option>
+          <option value="toi">Buổi tối (18h–20h)</option>
+          <option value="bat_ky">Linh hoạt — giờ nào cũng được</option>
+        </select>
+      </div>
+      <div class="form-field">
         <label>Email (không bắt buộc)</label>
         <input type="email" id="lead-email" placeholder="email@congty.com">
       </div>
       <button class="btn-submit" id="btn-submit" onclick="submitLead()">
-        Gửi và nhận kế hoạch miễn phí 🚀
+        📅 Đặt lịch tư vấn miễn phí ngay
       </button>
-      <div class="privacy-note">🔒 Thông tin của bạn được bảo mật tuyệt đối. CNV cam kết không spam.</div>
+      <div style="display:flex;justify-content:center;gap:16px;margin-top:12px;flex-wrap:wrap">
+        <span style="font-size:11px;color:var(--gray);display:flex;align-items:center;gap:4px">🔒 Miễn phí 100%</span>
+        <span style="font-size:11px;color:var(--gray);display:flex;align-items:center;gap:4px">✅ Không bắt buộc mua</span>
+        <span style="font-size:11px;color:var(--gray);display:flex;align-items:center;gap:4px">⚡ Xác nhận trong 2h</span>
+      </div>
     </div>
 
     <!-- SUCCESS -->
     <div id="success-section" style="display:none">
       <div class="success-card">
-        <div class="success-icon">🎉</div>
-        <div class="success-title">CNV đã nhận thông tin của bạn!</div>
-        <div class="success-sub">Chuyên gia CNV CDP sẽ liên hệ qua Zalo trong vòng <strong>24h làm việc</strong> để gửi kế hoạch cải thiện cá nhân hóa cho <strong id="success-company"></strong>.</div>
-        <div class="success-next">
-          📌 Bước tiếp theo:<br>
-          1. Lưu số Zalo CNV: <strong>0xxx xxx xxx</strong> để không bỏ lỡ tin nhắn<br>
-          2. Theo dõi OA CNV CDP để nhận thêm kiến thức miễn phí
+        <div class="success-icon">✅</div>
+        <div class="success-title">Đã đặt lịch thành công!</div>
+        <div class="success-sub">Chuyên gia CNV sẽ gọi điện cho <strong id="success-company"></strong> trong vòng <strong>2h làm việc</strong> để xác nhận lịch hẹn và chuẩn bị nội dung tư vấn phù hợp.</div>
+        <div class="success-next" style="text-align:left">
+          <div style="font-weight:700;margin-bottom:8px">📋 Chuẩn bị 3 điều trước buổi tư vấn:</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div>1. <strong>Số liệu hiện tại:</strong> doanh thu tháng gần nhất, số KH mới vs KH cũ</div>
+            <div>2. <strong>Vấn đề ưu tiên:</strong> bạn muốn giải quyết điều gì nhất trong 3 tháng tới?</div>
+            <div>3. <strong>Ngân sách dự kiến:</strong> không cần chính xác, chỉ cần biết biên độ để tư vấn đúng gói</div>
+          </div>
         </div>
+      </div>
+      <div style="background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:16px;text-align:center;margin-bottom:8px">
+        <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">Trong lúc chờ — theo dõi OA CNV CDP</div>
+        <div style="font-size:12px;color:var(--gray);line-height:1.6">Nhận thêm kiến thức Zalo Marketing miễn phí mỗi tuần từ đội ngũ CNV</div>
+        <a href="https://zalo.me/cnvcdp" target="_blank" style="display:inline-block;margin-top:10px;padding:9px 20px;background:var(--blue);color:#fff;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none">+ Quan tâm OA CNV CDP</a>
       </div>
       <div style="text-align:center;margin-top:8px">
         <a href="/" style="font-size:13px;color:var(--blue);font-weight:600;text-decoration:none">← Về trang chủ</a>
@@ -529,6 +574,59 @@ const PROBLEMS = {
 };
 
 // ═══════════════════════════════════════════════════════
+// CASE STUDIES theo ngành
+// ═══════════════════════════════════════════════════════
+const CASE_STUDIES = {
+  spa:{
+    brand:'Chuỗi Spa 6 chi nhánh, Hà Nội',before:34,
+    metrics:[{val:'-31%',lbl:'No-show rate'},{val:'+28%',lbl:'Tỷ lệ rebooking'},{val:'3.200',lbl:'KH kích hoạt lại'}],
+    quote:'Trước đây nhân viên phải gọi nhắc lịch cho từng khách. Sau khi cài ZNS tự động, no-show giảm ngay tháng đầu và đội nhóm có thêm thời gian chăm sóc trực tiếp.'
+  },
+  fnb:{
+    brand:'Chuỗi F&B 12 chi nhánh, TP.HCM',before:38,
+    metrics:[{val:'+23%',lbl:'Doanh thu KH cũ'},{val:'×2.1',lbl:'Tần suất quay lại'},{val:'89%',lbl:'Tỷ lệ mở ZNS'}],
+    quote:'Broadcast đại trà cũ chỉ đạt 8% open rate. Sau khi phân nhóm KH theo hành vi và gửi đúng giờ cao điểm, con số tăng lên 89% — doanh thu cuối tuần tăng rõ rệt.'
+  },
+  retail:{
+    brand:'Chuỗi thời trang 8 cửa hàng',before:41,
+    metrics:[{val:'+34%',lbl:'Doanh thu KH cũ'},{val:'×3.2',lbl:'Hiệu quả remarketing'},{val:'-62%',lbl:'Chi phí reactivation'}],
+    quote:'Trước đây mỗi đợt sale phải chạy quảng cáo từ đầu rất tốn. Giờ có data KH cũ trong CDP, push ZNS đúng tệp — chi phí giảm 62% mà doanh thu tăng.'
+  },
+  auto:{
+    brand:'Hệ thống Garage ô tô 5 điểm',before:29,
+    metrics:[{val:'+41%',lbl:'Booking bảo dưỡng'},{val:'-27%',lbl:'KH không quay lại'},{val:'4.800',lbl:'Hồ sơ xe số hóa'}],
+    quote:'Khách hay quên lịch bảo dưỡng, mình cứ phải gọi thủ công. Sau khi cài ZNS nhắc tự động theo km, booking tăng 41% và đội chăm sóc bớt việc hẳn.'
+  },
+  fmcg:{
+    brand:'Nhà sản xuất FMCG, 200 đại lý',before:22,
+    metrics:[{val:'+56%',lbl:'Đơn hàng online'},{val:'3x',lbl:'Tốc độ thông báo NPP'},{val:'-44%',lbl:'Chi phí thông tin đại lý'}],
+    quote:'Group Zalo hàng trăm đại lý rất loạn, thông báo chìm ngay. Sau khi chuyển sang ZNS OA, tỷ lệ đọc thông báo chương trình tăng từ 20% lên 91%.'
+  },
+  fitness:{
+    brand:'Chuỗi Gym 4 cơ sở, Hà Nội',before:36,
+    metrics:[{val:'-38%',lbl:'Churn rate thẻ'},{val:'+29%',lbl:'Gia hạn thẻ đúng hạn'},{val:'2.100',lbl:'Member tái kích hoạt'}],
+    quote:'Member hay để thẻ hết hạn rồi bỏ luôn. Sau khi cài ZNS nhắc trước 7 ngày và 1 ngày, tỷ lệ gia hạn đúng hạn tăng 29% chỉ trong 2 tháng đầu.'
+  },
+};
+
+// ═══════════════════════════════════════════════════════
+// TÍNH TIỀN BỎ PHÍ ước tính
+// ═══════════════════════════════════════════════════════
+function calcMoneyLoss(score, followerTier, industry){
+  // Base theo follower (triệu/tháng nếu tối ưu 100%)
+  const basePotential = [5, 20, 60, 150][followerTier] || 5;
+  // Ngành multiplier
+  const indMult = {spa:1.0, fnb:1.2, retail:1.3, auto:0.9, fmcg:1.5, fitness:0.8};
+  const mult = indMult[industry] || 1.0;
+  // Tiền bỏ phí = potential * (1 - score/100) * efficiency
+  const efficiency = score < 40 ? 0.7 : score < 70 ? 0.45 : 0.2;
+  const loss = basePotential * mult * efficiency;
+  const lo = Math.round(loss * 0.7);
+  const hi = Math.round(loss * 1.3);
+  return { range: `${lo}–${hi} triệu` };
+}
+
+// ═══════════════════════════════════════════════════════
 // STATE
 // ═══════════════════════════════════════════════════════
 let selectedInd = null;
@@ -661,6 +759,18 @@ function buildResult(){
     <div class="kpi-chip"><div class="kpi-val bad">${critical}</div><div class="kpi-lbl">Điểm yếu cần sửa</div></div>
     <div class="kpi-chip"><div class="kpi-val mid">${opp}</div><div class="kpi-lbl">Cơ hội/tháng</div></div>`;
 
+  // ── MONEY LOSS BANNER ──
+  const moneyLoss = calcMoneyLoss(pct, answers['q2']||0, selectedInd);
+  document.getElementById('problems-container').insertAdjacentHTML('beforebegin', `
+    <div class="money-loss">
+      <div class="money-loss-icon">💸</div>
+      <div>
+        <div class="money-loss-val">${moneyLoss.range}</div>
+        <div class="money-loss-lbl">doanh thu bỏ phí ước tính mỗi tháng từ kênh Zalo</div>
+        <div class="money-loss-note">Dựa trên điểm ${pct}/100 và quy mô hiện tại của bạn</div>
+      </div>
+    </div>`);
+
   // Problems
   const probs = getProblems();
   document.getElementById('problems-container').innerHTML = probs.map(p=>`
@@ -672,6 +782,20 @@ function buildResult(){
         <div class="problem-loss">${p.loss}</div>
       </div>
     </div>`).join('');
+
+  // ── CASE STUDY cùng ngành ──
+  const cs = CASE_STUDIES[selectedInd] || CASE_STUDIES['fnb'];
+  document.getElementById('problems-container').insertAdjacentHTML('afterend', `
+    <div class="case-study">
+      <div class="cs-header">
+        <div class="cs-badge">📌 Case study cùng ngành</div>
+        <div class="cs-title">${cs.brand} — điểm ban đầu: ${cs.before}/100</div>
+      </div>
+      <div class="cs-metrics">
+        ${cs.metrics.map(m=>`<div class="cs-metric"><div class="cs-metric-val">${m.val}</div><div class="cs-metric-lbl">${m.lbl}</div></div>`).join('')}
+      </div>
+      <div class="cs-quote">"${cs.quote}"</div>
+    </div>`);
 
   // Show locked
   document.getElementById('locked-section').style.display='block';
