@@ -152,7 +152,7 @@ footer a{color:rgba(255,255,255,.8)}
 <nav class="navbar">
   <div class="inner">
     <a href="/" class="nav-logo">
-      <div class="nav-avatar">C</div>
+      <img class="nav-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'nav-avatar\'>C</div>'">
       <div>
         <div class="nav-name">Nguyễn Viết Cường</div>
         <div class="nav-title">Chuyên gia Zalo Marketing</div>
@@ -184,7 +184,7 @@ footer a{color:rgba(255,255,255,.8)}
         <h1 class="post-title" id="post-title"></h1>
         <div class="post-meta">
           <div class="post-author">
-            <div class="post-author-avatar">C</div>
+            <img class="post-author-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'post-author-avatar\'>C</div>'">
             <div class="post-author-info">
               <strong>Nguyễn Viết Cường</strong>
               <span>Giám đốc KD Miền Bắc · CNV CDP</span>
@@ -203,7 +203,7 @@ footer a{color:rgba(255,255,255,.8)}
         <button class="share-btn" onclick="copyLink()">🔗 Copy link</button>
       </div>
       <div class="author-box">
-        <div class="author-box-avatar">C</div>
+        <img class="author-box-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'author-box-avatar\'>C</div>'">
         <div>
           <div class="author-box-name">Nguyễn Viết Cường</div>
           <div class="author-box-title">Giám đốc Kinh doanh Miền Bắc · CNV CDP</div>
@@ -241,7 +241,7 @@ footer a{color:rgba(255,255,255,.8)}
 
 <footer>
   <div style="max-width:1160px;margin:0 auto;padding:0 24px">
-    <p>© 2025 Nguyễn Viết Cường · CNV CDP · <a href="/blog">Blog</a> · <a href="/">Trang chủ</a></p>
+    <p>© 2026 Nguyễn Viết Cường · CNV CDP · <a href="/blog">Blog</a> · <a href="/">Trang chủ</a></p>
   </div>
 </footer>
 
@@ -284,6 +284,20 @@ function formatDate(str){
   catch(e){ return ''; }
 }
 
+function renderContent(raw){
+  if(!raw) return '';
+  // Nếu đã có thẻ HTML thì render thẳng
+  if(/<[a-z][\s\S]*>/i.test(raw)) return raw;
+  // Plain text: tách đoạn theo dòng trống hoặc dấu ----
+  return raw
+    .replace(/\r\n/g,'\n')
+    .split(/\n{2,}|-{4,}/)
+    .map(p => p.trim())
+    .filter(p => p.length > 0)
+    .map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`)
+    .join('');
+}
+
 async function loadPost(){
   try {
     const r = await fetch(`/api/posts/slug/${slug}`);
@@ -310,15 +324,16 @@ async function loadPost(){
     document.head.appendChild(s);
 
     // Render
-    document.getElementById('bc-title').textContent = p.title;
+    const displayTitle = p.title.toUpperCase() === p.title ? p.title.charAt(0).toUpperCase() + p.title.slice(1).toLowerCase() : p.title;
+    document.getElementById('bc-title').textContent = displayTitle;
     document.getElementById('post-industry').textContent = p.industry || 'Zalo';
     document.getElementById('post-kw').textContent = p.focus_keyword || '';
     if (!p.focus_keyword) document.getElementById('post-kw').style.display='none';
-    document.getElementById('post-title').textContent = p.title;
+    document.getElementById('post-title').textContent = displayTitle;
     document.getElementById('post-date').textContent = formatDate(p.published_at || p.created_at);
     document.getElementById('post-read').textContent = Math.max(1,Math.round((p.word_count||500)/200)) + ' phút';
     document.getElementById('post-views').textContent = (p.views||0).toLocaleString('vi-VN');
-    document.getElementById('post-content').innerHTML = p.content || '';
+    document.getElementById('post-content').innerHTML = renderContent(p.content || '');
 
     document.getElementById('post-loading').style.display='none';
     document.getElementById('post-body').style.display='block';

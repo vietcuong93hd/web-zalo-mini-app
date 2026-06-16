@@ -57,8 +57,10 @@ img{max-width:100%;display:block}
 .blog-hero h1{font-size:clamp(24px,3vw,38px);font-weight:800;color:#fff;margin-bottom:12px}
 .blog-hero p{font-size:16px;color:rgba(255,255,255,.75);max-width:560px;margin:0 auto}
 /* FILTER */
-.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:0}
-.filter-bar .inner{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;padding-top:12px;padding-bottom:12px}
+.filter-bar{background:#fff;border-bottom:1px solid var(--border);padding:0;position:relative}
+.filter-bar .inner{max-width:1160px;margin:0 auto;padding:0 24px;display:flex;gap:4px;overflow-x:auto;padding-top:12px;padding-bottom:12px;scrollbar-width:none;-ms-overflow-style:none}
+.filter-bar .inner::-webkit-scrollbar{display:none}
+@media(max-width:640px){.filter-bar::after{content:'';position:absolute;right:0;top:0;bottom:0;width:40px;background:linear-gradient(to right,transparent,#fff);pointer-events:none}}
 .filter-btn{padding:7px 18px;border-radius:20px;font-size:13.5px;font-weight:600;border:1.5px solid var(--border);background:#fff;color:var(--text-m);cursor:pointer;white-space:nowrap;transition:.2s;font-family:inherit}
 .filter-btn:hover,.filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 /* GRID */
@@ -125,7 +127,7 @@ footer a{color:rgba(255,255,255,.8)}
 <nav class="navbar">
   <div class="inner">
     <a href="/" class="nav-logo">
-      <div class="nav-avatar">C</div>
+      <img class="nav-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'nav-avatar\'>C</div>'">
       <div>
         <div class="nav-name">Nguyễn Viết Cường</div>
         <div class="nav-title">Chuyên gia Zalo Marketing</div>
@@ -183,7 +185,7 @@ footer a{color:rgba(255,255,255,.8)}
 
 <footer>
   <div class="container">
-    <p>© 2025 Nguyễn Viết Cường · CNV CDP · Đối tác Kim Cương Zalo · <a href="/">Trang chủ</a></p>
+    <p>© 2026 Nguyễn Viết Cường · CNV CDP · Đối tác Kim Cương Zalo · <a href="/">Trang chủ</a></p>
   </div>
 </footer>
 
@@ -225,10 +227,13 @@ function renderGrid(posts) {
   }
   empty.style.display = 'none';
   grid.style.display = 'grid';
-  grid.innerHTML = posts.map(p => `
+  const normalizeTitle = t => t.toUpperCase() === t ? t.charAt(0).toUpperCase() + t.slice(1).toLowerCase() : t;
+  grid.innerHTML = posts.map(p => {
+    const title = normalizeTitle(p.title);
+    return `
     <article class="post-card">
       <div class="post-card-img">
-        ${p.image_url ? `<img src="${p.image_url}" alt="${p.title}" loading="lazy">` : postEmoji(p.industry)}
+        ${p.image_url ? `<img src="${p.image_url}" alt="${title}" loading="lazy">` : postEmoji(p.industry)}
       </div>
       <div class="post-card-body">
         <div class="post-meta">
@@ -236,18 +241,18 @@ function renderGrid(posts) {
           <span class="post-date">${formatDate(p.published_at || p.created_at)}</span>
           <span class="post-read">${readTime(p.word_count)}</span>
         </div>
-        <h2><a href="/blog/${p.slug}">${p.title}</a></h2>
+        <h2><a href="/blog/${p.slug}">${title}</a></h2>
         <p class="post-excerpt">${p.excerpt || p.seo_description || ''}</p>
         <div class="post-footer">
           <div class="post-author">
-            <div class="post-author-avatar">C</div>
+            <img class="post-author-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'post-author-avatar\'>C</div>'">
             <span class="post-author-name">Nguyễn Viết Cường</span>
           </div>
           <a href="/blog/${p.slug}" class="post-cta">Đọc tiếp →</a>
         </div>
       </div>
     </article>
-  `).join('');
+  `}).join('');
 }
 
 function filterPosts(industry, btn) {

@@ -1247,7 +1247,7 @@ ul{list-style:none}
     </div>
   </div>
   <div class="footer-bottom">
-    <div class="footer-bottom-text">© 2025 Nguyễn Viết Cường. Tư vấn độc lập cá nhân.</div>
+    <div class="footer-bottom-text">© 2026 Nguyễn Viết Cường. Tư vấn độc lập cá nhân.</div>
     <div class="footer-badge">💎 Giám đốc KD – <strong>CNV CDP · Kim Cương Zalo</strong></div>
   </div>
 </footer>
@@ -1445,6 +1445,11 @@ sections.forEach(s=>new IntersectionObserver(entries=>{
 }
 #fab-consult:hover { transform: translateY(-3px); box-shadow: 0 10px 32px rgba(13,27,62,.55); }
 #fab-consult .fab-icon { font-size: 18px; }
+@media(max-width:480px){
+  #fab-consult{padding:11px 16px;font-size:13px;bottom:20px;right:16px}
+  .zalo-float{bottom:70px;right:16px}
+  .zalo-float a{padding:8px 13px;font-size:12px}
+}
 
 /* Modal Overlay */
 #modal-consult {
@@ -1880,8 +1885,8 @@ function toggleFaq(i, btn) {
     setTimeout(()=>{ popup.style.display='none'; }, 400);
   };
 
-  // Trigger 1: Sau 10 giây
-  const timer = setTimeout(openAuditPopup, 10000);
+  // Trigger 1: Sau 20 giây
+  const timer = setTimeout(openAuditPopup, 20000);
 
   // Trigger 2: Exit intent (chuột rời khỏi viewport phía trên)
   document.addEventListener('mouseleave', function onLeave(e){
@@ -1895,7 +1900,7 @@ function toggleFaq(i, btn) {
   // Trigger 3: Scroll 60% trang
   window.addEventListener('scroll', function onScroll(){
     const pct = window.scrollY / (document.body.scrollHeight - window.innerHeight);
-    if(pct >= 0.6){
+    if(pct >= 0.7){
       clearTimeout(timer);
       window.removeEventListener('scroll', onScroll);
       openAuditPopup();

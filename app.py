@@ -505,6 +505,7 @@ def slugify(text):
     text = re.sub(r'[đ]', 'd', text)
     text = re.sub(r'[^a-z0-9\s-]', '', text)
     text = re.sub(r'\s+', '-', text.strip())
+    text = re.sub(r'-+', '-', text).strip('-')
     return text
 
 def calc_seo_score(title, content, focus_kw, seo_desc, word_count):
@@ -632,6 +633,10 @@ def admin_dashboard():
 @app.route('/uploads/<path:filename>')
 def serve_upload(filename):
     return send_from_directory(UPLOAD_FOLDER, filename)
+
+@app.route('/audit')
+def audit_page():
+    return send_from_directory('.', 'audit.html')
 
 @app.route('/blog')
 def blog_listing():
