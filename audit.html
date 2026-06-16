@@ -469,12 +469,12 @@ const QUESTIONS = [
     ]
   },
   {
-    id:'q2', label:'Số lượng follower Zalo OA hiện tại?',
+    id:'q2', label:'Tỷ lệ mở tin nhắn Broadcast gần nhất của bạn là bao nhiêu?',
     opts:[
-      {l:'Chưa có hoặc dưới 100 follower', s:0},
-      {l:'100 – 1.000 follower', s:5},
-      {l:'1.000 – 10.000 follower', s:10},
-      {l:'Trên 10.000 follower', s:15},
+      {l:'Chưa từng gửi Broadcast', s:0},
+      {l:'Có gửi nhưng không biết tỷ lệ mở', s:3},
+      {l:'Dưới 10% open rate', s:6},
+      {l:'Trên 15% open rate', s:15},
     ]
   },
   {
@@ -523,12 +523,12 @@ const QUESTIONS = [
     ]
   },
   {
-    id:'q8', label:'Vấn đề lớn nhất bạn đang gặp với Zalo OA?',
+    id:'q8', label:'Trong 30 ngày qua, bạn có tính được doanh thu đến từ Zalo OA không?',
     opts:[
-      {l:'Không biết bắt đầu từ đâu', s:0, tag:'nostart'},
-      {l:'Khách follow rồi không tương tác nữa', s:0, tag:'noengage'},
-      {l:'Không đo được hiệu quả từ Zalo OA', s:0, tag:'nomeasure'},
-      {l:'Data khách rời rạc, không khai thác được', s:0, tag:'nodata'},
+      {l:'Không biết / Chưa bao giờ đo', s:0},
+      {l:'Có ước tính nhưng không chắc chắn', s:5},
+      {l:'Biết con số nhưng phải tính thủ công', s:10},
+      {l:'Có dashboard tự động theo dõi ROI từ Zalo', s:15},
     ]
   },
 ];
@@ -570,6 +570,18 @@ const PROBLEMS = {
     desc:'Khách mua xong không được chăm sóc tự động là lãng phí nhất. Chi phí giữ chân KH cũ chỉ bằng 1/5 chi phí tìm KH mới.',
     loss:'Tỷ lệ quay lại tăng 15–25% khi có flow chăm sóc sau mua',
     icon:'🔄', severity:'amber'
+  },
+  q2:{
+    title:'Broadcast đang gửi mà không biết ai đọc',
+    desc:'Open rate thấp hoặc không đo được = không biết nội dung gì hiệu quả, không tối ưu được. Gửi nhiều mà khách không đọc còn gây mất follower.',
+    loss:'OA có open rate dưới 10% tương đương đang "nói chuyện với bức tường"',
+    icon:'📨', severity:'amber'
+  },
+  q8:{
+    title:'Zalo OA đang chạy nhưng không biết hiệu quả thật sự',
+    desc:'Không đo được doanh thu từ Zalo = không có cơ sở để tăng ngân sách hay tối ưu. Kênh tốt mà không đo được sẽ bị cắt ngân sách oan.',
+    loss:'Doanh nghiệp không đo ROI từng kênh thường lãng phí 30–40% ngân sách marketing',
+    icon:'💰', severity:'red'
   },
 };
 
