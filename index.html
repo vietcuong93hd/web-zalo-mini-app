@@ -353,8 +353,8 @@ ul{list-style:none}
 .scroll-top.show{display:flex}
 
 /* ZALO FLOATING */
-.zalo-float{position:fixed;bottom:82px;right:28px;z-index:998}
-.zalo-float a{display:flex;align-items:center;gap:8px;background:#0068FF;color:#fff;padding:10px 16px;border-radius:28px;font-size:13px;font-weight:700;box-shadow:0 4px 16px rgba(0,104,255,.4);transition:.2s;white-space:nowrap}
+.zalo-float{position:fixed;bottom:90px;right:28px;z-index:998}
+.zalo-float a{display:flex;align-items:center;gap:8px;background:#0068FF;color:#fff;padding:11px 18px;border-radius:28px;font-size:13.5px;font-weight:700;box-shadow:0 4px 16px rgba(0,104,255,.4);transition:.2s;white-space:nowrap}
 .zalo-float a:hover{background:#0057d9;transform:translateY(-2px)}
 
 /* RESPONSIVE */
@@ -1479,7 +1479,7 @@ sections.forEach(s=>new IntersectionObserver(entries=>{
 <style>
 /* Floating Button */
 #fab-consult {
-  position: fixed; bottom: 28px; right: 28px; z-index: 9000;
+  position: fixed; bottom: 32px; right: 28px; z-index: 9000;
   background: linear-gradient(135deg, #0d1b3e, #1a3a6e);
   color: #fff; border: none; border-radius: 50px;
   padding: 14px 22px; font-size: 15px; font-weight: 700;
@@ -1541,30 +1541,6 @@ sections.forEach(s=>new IntersectionObserver(entries=>{
 .modal-success h4 { font-size: 18px; font-weight: 800; color: #0d1b3e; margin-bottom: 8px; }
 .modal-success p { font-size: 14px; color: #64748b; }
 
-/* Exit popup */
-#exit-popup {
-  display: none; position: fixed; inset: 0; z-index: 10000;
-  background: rgba(0,0,0,.6); backdrop-filter: blur(4px);
-  align-items: center; justify-content: center; padding: 16px;
-}
-#exit-popup.open { display: flex; }
-.exit-box {
-  background: #fff; border-radius: 20px; max-width: 420px; width: 100%;
-  padding: 36px 32px; text-align: center; position: relative;
-  box-shadow: 0 24px 80px rgba(0,0,0,.3);
-  animation: slideUp .25s ease;
-}
-.exit-box .exit-emoji { font-size: 48px; margin-bottom: 12px; }
-.exit-box h3 { font-size: 20px; font-weight: 800; color: #0d1b3e; margin-bottom: 10px; }
-.exit-box p { font-size: 14px; color: #64748b; margin-bottom: 24px; line-height: 1.6; }
-.exit-cta {
-  display: block; width: 100%; padding: 13px;
-  background: linear-gradient(135deg,#0d1b3e,#1a3a6e);
-  color: #fff; border: none; border-radius: 10px; font-size: 15px;
-  font-weight: 700; cursor: pointer; font-family: inherit; margin-bottom: 10px;
-}
-.exit-skip { background: none; border: none; color: #94a3b8; font-size: 13px; cursor: pointer; font-family: inherit; }
-.exit-skip:hover { color: #475569; }
 </style>
 
 <!-- Floating Button -->
@@ -1623,21 +1599,6 @@ sections.forEach(s=>new IntersectionObserver(entries=>{
   </div>
 </div>
 
-<!-- Exit Intent Popup -->
-<div id="exit-popup">
-  <div class="exit-box">
-    <div class="exit-emoji">🎯</div>
-    <h3>Chờ một chút!</h3>
-    <p>Bạn đang tìm giải pháp Zalo cho doanh nghiệp?<br>
-    Để lại số điện thoại — tôi sẽ gọi tư vấn <strong>miễn phí 30 phút</strong> trong hôm nay.</p>
-    <div style="display:flex;gap:10px;margin-bottom:16px">
-      <input type="tel" id="exit-phone" placeholder="Số điện thoại của bạn"
-        style="flex:1;padding:11px 14px;border:1.5px solid #e5e7eb;border-radius:10px;font-size:14px;outline:none;font-family:inherit">
-    </div>
-    <button class="exit-cta" onclick="submitExitLead()">Nhận tư vấn miễn phí →</button>
-    <button class="exit-skip" onclick="closeExitPopup()">Không cảm ơn, tôi tự nghiên cứu</button>
-  </div>
-</div>
 
 <script>
 // ── Modal ──
@@ -1676,36 +1637,6 @@ async function submitConsult() {
   }
 }
 
-// ── Exit Intent ──
-let exitShown = false;
-document.addEventListener('mouseleave', function(e) {
-  if (e.clientY <= 5 && !exitShown && !sessionStorage.getItem('exitShown')) {
-    exitShown = true;
-    sessionStorage.setItem('exitShown', '1');
-    document.getElementById('exit-popup').classList.add('open');
-    document.body.style.overflow = 'hidden';
-  }
-});
-function closeExitPopup() {
-  document.getElementById('exit-popup').classList.remove('open');
-  document.body.style.overflow = '';
-}
-async function submitExitLead() {
-  const phone = document.getElementById('exit-phone').value.trim();
-  if (!phone) { document.getElementById('exit-phone').focus(); return; }
-  try {
-    await fetch('/api/leads', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({ phone, source: 'exit-popup', notes: 'Exit intent popup' })
-    });
-    if (typeof gtag !== 'undefined') gtag('event', 'lead_submit', {event_category: 'exit_popup'});
-  } catch(e) {}
-  document.querySelector('.exit-box').innerHTML = `
-    <div class="exit-emoji">✅</div>
-    <h3>Đã nhận!</h3>
-    <p>Tôi sẽ gọi lại cho bạn trong hôm nay.<br>Cảm ơn bạn đã quan tâm!</p>`;
-  setTimeout(closeExitPopup, 2500);
-}
 
 // ── FAQ ──
 const faqs = [
