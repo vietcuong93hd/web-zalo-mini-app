@@ -33,6 +33,13 @@ GA4_SCOPE         = 'https://www.googleapis.com/auth/analytics.readonly'
 app = Flask(__name__, static_folder='.')
 app.secret_key = os.environ.get('SECRET_KEY', 'zma-dev-key-change-in-prod-2025')
 
+@app.before_request
+def redirect_to_www():
+    host = request.host.split(':')[0]
+    if host == 'zalominiapp.com':
+        url = request.url.replace('://zalominiapp.com', '://www.zalominiapp.com', 1)
+        return redirect(url, code=301)
+
 ADMIN_USER = os.environ.get('ADMIN_USERNAME', 'admin')
 ADMIN_PASS = os.environ.get('ADMIN_PASSWORD', 'cnv@2025')
 
