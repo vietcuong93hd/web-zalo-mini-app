@@ -362,7 +362,7 @@ async function loadPost(){
     };
     document.getElementById('schema-article').textContent = JSON.stringify(articleSchema);
 
-    // FAQ Schema
+    // FAQ Schema — parse trước, render SAU khi set content
     let faqItems = [];
     try { faqItems = p.faq_data ? (typeof p.faq_data === 'string' ? JSON.parse(p.faq_data) : p.faq_data) : []; } catch(e){}
     if(faqItems && faqItems.length > 0){
@@ -374,9 +374,6 @@ async function loadPost(){
         }))
       };
       document.getElementById('schema-faq').textContent = JSON.stringify(faqSchema);
-      // Render FAQ block in content
-      const faqHtml = `<div class="faq-block"><h2>Câu hỏi thường gặp</h2>${faqItems.map(q=>`<details class="faq-item"><summary>${q.q}</summary><div class="faq-ans">${q.a}</div></details>`).join('')}</div>`;
-      document.getElementById('post-content').insertAdjacentHTML('beforeend', faqHtml);
     }
 
     // Render
@@ -390,6 +387,11 @@ async function loadPost(){
     document.getElementById('post-read').textContent = Math.max(1,Math.round((p.word_count||500)/200)) + ' phút';
     document.getElementById('post-views').textContent = (p.views||0).toLocaleString('vi-VN');
     document.getElementById('post-content').innerHTML = renderContent(p.content || '');
+    // Append FAQ block sau khi content đã set
+    if(faqItems && faqItems.length > 0){
+      const faqHtml = `<div class="faq-block"><h2>Câu hỏi thường gặp</h2>${faqItems.map(q=>`<details class="faq-item"><summary>${q.q}</summary><div class="faq-ans">${q.a}</div></details>`).join('')}</div>`;
+      document.getElementById('post-content').insertAdjacentHTML('beforeend', faqHtml);
+    }
 
     document.getElementById('post-loading').style.display='none';
     document.getElementById('post-body').style.display='block';
