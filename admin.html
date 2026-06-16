@@ -169,12 +169,79 @@ textarea{resize:vertical;min-height:120px}
 .upload-remove:hover{background:var(--red)}
 .upload-progress{height:4px;background:var(--blue);border-radius:2px;width:0;transition:width .3s;margin-top:8px}
 .thumb-img{width:40px;height:32px;object-fit:cover;border-radius:5px;border:1px solid var(--border);vertical-align:middle}
+
+/* ── MOBILE RESPONSIVE ── */
+.hamburger{display:none;background:none;border:none;font-size:22px;cursor:pointer;padding:4px 8px;color:var(--text);line-height:1}
+.sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:49}
+.sidebar-overlay.open{display:block}
+
+@media(max-width:768px){
+  :root{--sidebar:240px}
+
+  /* Sidebar: ẩn bên trái, slide in khi open */
+  .sidebar{transform:translateX(-100%);transition:transform .25s ease;z-index:60}
+  .sidebar.open{transform:translateX(0)}
+
+  /* Main: full width */
+  .main{margin-left:0}
+
+  /* Topbar */
+  .hamburger{display:flex;align-items:center}
+  .topbar{padding:0 14px;gap:10px}
+  .topbar-title{font-size:15px}
+
+  /* Content padding */
+  .content{padding:14px}
+
+  /* Stats grid: 2 cột */
+  .stats-row{grid-template-columns:1fr 1fr;gap:12px}
+  .stat-card{padding:14px 16px}
+  .stat-card-num{font-size:22px}
+
+  /* Search bar full width */
+  .search-bar{flex-direction:column;gap:8px}
+  .search-bar input{max-width:100%}
+
+  /* Form row: 1 cột */
+  .form-row{grid-template-columns:1fr}
+
+  /* Tabs scroll */
+  .tabs{width:100%;overflow-x:auto;white-space:nowrap;display:flex;padding:4px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+
+  /* Modal full screen */
+  .modal{width:100%;max-width:100%;min-height:100vh;border-radius:0;margin:0}
+  .modal-overlay{align-items:flex-end}
+  .modal-overlay.open .modal{border-radius:16px 16px 0 0;min-height:80vh}
+
+  /* Table: horizontal scroll, thu nhỏ padding */
+  .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table{font-size:12.5px;min-width:480px}
+  th,td{padding:8px 10px}
+
+  /* Chart */
+  .chart-wrap{height:200px}
+
+  /* Notif dropdown full width */
+  .notif-dropdown{width:calc(100vw - 28px);right:-50px}
+
+  /* Toast bottom safe area */
+  #toast{bottom:16px;right:12px;left:12px;text-align:center}
+}
+
+@media(max-width:480px){
+  .stats-row{grid-template-columns:1fr 1fr}
+  .stat-card-num{font-size:20px}
+}
 </style>
 </head>
 <body>
 
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
 <!-- SIDEBAR -->
-<aside class="sidebar">
+<aside class="sidebar" id="sidebar">
   <div class="sidebar-logo">Zalo<span>MiniApp</span>.vn</div>
   <nav class="sidebar-nav">
     <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">📊</span> Dashboard</div>
@@ -192,6 +259,7 @@ textarea{resize:vertical;min-height:120px}
 <!-- MAIN -->
 <div class="main">
   <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Menu">☰</button>
     <div class="topbar-title" id="page-title">Dashboard</div>
     <div class="topbar-right">
       <div class="notif-wrap" id="notif-wrap">
@@ -390,6 +458,15 @@ let trafficChart = null;
 const API = '';  // same origin
 
 // ── NAVIGATION ──
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar(){
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
 function showPage(page) {
   currentPage = page;
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
@@ -399,6 +476,8 @@ function showPage(page) {
   const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:'',users:'+ Thêm nhân sự'};
   document.getElementById('topbar-action-btn').textContent = actions[page] || '';
   document.getElementById('topbar-action-btn').style.display = actions[page] ? '' : 'none';
+  // Đóng sidebar khi chọn menu trên mobile
+  if(window.innerWidth <= 768) closeSidebar();
   loadPage(page);
 }
 
