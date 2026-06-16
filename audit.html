@@ -806,19 +806,6 @@ function buildResult(){
     date: new Date().toISOString()
   }));
 
-  // Show report button after score card
-  setTimeout(()=>{
-    const existing = document.getElementById('view-report-btn');
-    if(!existing){
-      document.getElementById('score-card').insertAdjacentHTML('afterend', `
-        <div style="text-align:center;margin-bottom:24px">
-          <a href="/audit-report" target="_blank" style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--navy);color:#fff;border-radius:10px;font-size:13px;font-weight:700;text-decoration:none" id="view-report-btn">
-            📋 Xem báo cáo chi tiết 26 tiêu chí →
-          </a>
-          <div style="font-size:11px;color:var(--gray);margin-top:8px">Mở tab mới · Có thể in / xuất PDF</div>
-        </div>`);
-    }
-  },100);
 
   // Update lead score in backend
   updateLeadScore(pct);

@@ -996,6 +996,15 @@ def get_audit_leads():
     conn.close()
     return jsonify([dict(r) for r in rows])
 
+@app.route('/api/audit/leads/<int:lead_id>', methods=['GET'])
+def get_audit_lead(lead_id):
+    conn = get_db()
+    row = conn.execute("SELECT * FROM audit_leads WHERE id=?", (lead_id,)).fetchone()
+    conn.close()
+    if not row:
+        return jsonify({'error': 'Not found'}), 404
+    return jsonify(dict(row))
+
 @app.route('/api/audit/leads/<int:lead_id>', methods=['PUT'])
 @require_admin
 def update_audit_lead(lead_id):

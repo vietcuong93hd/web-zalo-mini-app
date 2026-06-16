@@ -152,12 +152,13 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--te
 </head>
 <body>
 
-<!-- PRINT BAR -->
-<div class="print-bar no-print">
+<!-- PRINT BAR (ẩn khi trong iframe) -->
+<div class="print-bar no-print" id="print-bar">
   <a href="/audit" class="btn-back-link">← Quay lại audit</a>
   <div class="print-bar-title" id="bar-title">Báo cáo Zalo OA</div>
   <button class="btn-print" onclick="window.print()">🖨 In / Xuất PDF</button>
 </div>
+<script>if(window.self!==window.top){document.getElementById('print-bar').style.display='none';}</script>
 
 <!-- COVER PAGE -->
 <div class="cover" id="cover">
@@ -511,23 +512,48 @@ const PACKAGES = {
 // ═══════════════════════════════════════════════════════
 // RENDER FUNCTIONS
 // ═══════════════════════════════════════════════════════
-function init(){
-  const raw = localStorage.getItem('cnv_audit');
-  let d = raw ? JSON.parse(raw) : null;
-
-  // Demo data if no audit found
-  if(!d){
-    d = {
-      company:'Doanh nghiệp mẫu',
-      name:'Khách hàng',
-      industry:'spa',
-      industryLabel:'Spa / Thẩm mỹ / Clinic',
-      branches:'2-3',
-      score:38,
-      answers:{q1:1,q2:0,q3:0,q4:0,q5:1,q6:1,q7:1,q8:0},
-      date:new Date().toISOString()
-    };
+async function loadData(){
+  const params = new URLSearchParams(location.search);
+  const leadId = params.get('id');
+  if(leadId){
+    try{
+      const res = await fetch(`/api/audit/leads/${leadId}`);
+      if(res.ok){
+        const row = await res.json();
+        let answers = {};
+        try{ answers = typeof row.answers==='string'?JSON.parse(row.answers):(row.answers||{}); }catch(e){}
+        return {
+          company: row.company||row.name||'Doanh nghiệp',
+          name: row.name||'',
+          phone: row.phone||'',
+          industry: row.industry||'fnb',
+          industryLabel: row.industry_label||IND_LABELS[row.industry]||row.industry,
+          branches: row.branches||'1',
+          score: parseInt(row.score)||0,
+          answers,
+          date: row.created_at||new Date().toISOString()
+        };
+      }
+    }catch(e){}
   }
+  // Fallback: localStorage (from public audit flow)
+  const raw = localStorage.getItem('cnv_audit');
+  if(raw) return JSON.parse(raw);
+  // Demo
+  return {
+    company:'Doanh nghiệp mẫu',
+    name:'Khách hàng',
+    industry:'spa',
+    industryLabel:'Spa / Thẩm mỹ / Clinic',
+    branches:'2-3',
+    score:38,
+    answers:{q1:1,q2:0,q3:0,q4:0,q5:1,q6:1,q7:1,q8:0},
+    date:new Date().toISOString()
+  };
+}
+
+async function init(){
+  const d = await loadData();
 
   const score = d.score ?? 0;
   const ind = d.industry || 'spa';

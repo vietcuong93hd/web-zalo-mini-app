@@ -1882,10 +1882,11 @@ function openAuditDetail(lead) {
     </div>
 
     <!-- Tabs -->
-    <div id="audit-tabs" style="display:flex;border-bottom:2px solid #f3f4f6;background:#fff">
+    <div id="audit-tabs" style="display:flex;border-bottom:2px solid #f3f4f6;background:#fff;flex-wrap:wrap">
       <button onclick="switchAuditTab(0)" id="atab-0" style="padding:12px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#185FA5;border-bottom:2px solid #185FA5;margin-bottom:-2px">📊 Phân tích</button>
       <button onclick="switchAuditTab(1)" id="atab-1" style="padding:12px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280">📞 Kịch bản gọi điện</button>
       <button onclick="switchAuditTab(2)" id="atab-2" style="padding:12px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280">🚀 Quick Win + Roadmap</button>
+      <button onclick="switchAuditTab(3)" id="atab-3" style="padding:12px 20px;font-size:13px;font-weight:600;border:none;background:none;cursor:pointer;color:#6b7280">📋 Báo cáo 26 tiêu chí</button>
     </div>
 
     <!-- Tab 0: Phân tích -->
@@ -1950,23 +1951,47 @@ function openAuditDetail(lead) {
       </div>
     </div>
 
+    <!-- Tab 3: Báo cáo 26 tiêu chí -->
+    <div id="atab-content-3" style="display:none;height:620px;overflow:hidden">
+      <iframe id="audit-report-iframe" src="" style="width:100%;height:100%;border:none" loading="lazy"></iframe>
+    </div>
+
     <!-- Footer actions -->
-    <div style="padding:16px 24px;background:#F9FAFB;border-top:1px solid #E5E7EB;display:flex;gap:10px;justify-content:flex-end">
+    <div style="padding:16px 24px;background:#F9FAFB;border-top:1px solid #E5E7EB;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap">
       <button onclick="document.getElementById('audit-modal').style.display='none'" style="padding:10px 18px;border:1.5px solid #E5E7EB;border-radius:8px;background:#fff;font-size:13px;font-weight:600;cursor:pointer">Đóng</button>
-      <button onclick="markAuditContacted(${lead.id})" style="padding:10px 18px;border:none;border-radius:8px;background:#f59e0b;color:#fff;font-size:13px;font-weight:700;cursor:pointer">📞 Đánh dấu đã liên hệ</button>
-      <button onclick='copyAuditData(${JSON.stringify(lead).replace(/'/g,"&#39;")})' style="padding:10px 18px;border:none;border-radius:8px;background:#0D2153;color:#fff;font-size:13px;font-weight:700;cursor:pointer">📋 Copy dữ liệu cho Claude</button>
+      <button onclick="markAuditContacted(${lead.id})" style="padding:10px 18px;border:none;border-radius:8px;background:#f59e0b;color:#fff;font-size:13px;font-weight:700;cursor:pointer">📞 Đã liên hệ</button>
+      <button onclick='copyAuditData(${JSON.stringify(lead).replace(/'/g,"&#39;")})' style="padding:10px 18px;border:none;border-radius:8px;background:#0D2153;color:#fff;font-size:13px;font-weight:700;cursor:pointer">📋 Copy dữ liệu</button>
+      <button onclick="openReportNewTab(${lead.id})" style="padding:10px 18px;border:none;border-radius:8px;background:#0F6E56;color:#fff;font-size:13px;font-weight:700;cursor:pointer">🔗 Gửi báo cáo cho khách →</button>
     </div>
   `;
+  // Store report URL + reset iframe src for lazy load
+  window._currentAuditReportUrl = '/audit-report?id=' + (lead.id || '');
+  const iframe = document.getElementById('audit-report-iframe');
+  if(iframe) iframe.src = '';
   document.getElementById('audit-modal').style.display='block';
 }
 
 function switchAuditTab(idx){
-  [0,1,2].forEach(i=>{
-    document.getElementById('atab-content-'+i).style.display=i===idx?'block':'none';
+  [0,1,2,3].forEach(i=>{
+    const content = document.getElementById('atab-content-'+i);
+    if(content) content.style.display=i===idx?'block':'none';
     const btn=document.getElementById('atab-'+i);
-    if(i===idx){btn.style.color='#185FA5';btn.style.borderBottom='2px solid #185FA5';btn.style.marginBottom='-2px';}
-    else{btn.style.color='#6b7280';btn.style.borderBottom='none';btn.style.marginBottom='0';}
+    if(btn){
+      if(i===idx){btn.style.color='#185FA5';btn.style.borderBottom='2px solid #185FA5';btn.style.marginBottom='-2px';}
+      else{btn.style.color='#6b7280';btn.style.borderBottom='none';btn.style.marginBottom='0';}
+    }
   });
+  // Lazy-load report iframe when tab 3 opened
+  if(idx===3){
+    const iframe = document.getElementById('audit-report-iframe');
+    if(iframe && !iframe.src.includes('/audit-report?id=')){
+      iframe.src = window._currentAuditReportUrl || '';
+    }
+  }
+}
+
+function openReportNewTab(leadId){
+  window.open('/audit-report?id='+leadId, '_blank');
 }
 
 async function markAuditContacted(id){
