@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Báo Cáo Kiểm Tra Sức Khoẻ Zalo OA — CNV CDP</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800;900&display=swap">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0D2153;--navy-d:#081640;--navy-l:#1A3570;
+  --blue:#185FA5;--blue-mid:#378ADD;--blue-lt:#E6F1FB;
+  --teal:#0F6E56;--teal-lt:#E1F5EE;
+  --red:#A32D2D;--red-lt:#FCEBEB;
+  --amber:#854F0B;--amber-lt:#FAEEDA;
+  --gold:#E8A020;--gold-lt:#FEF3CD;
+  --gray:#6B7280;--border:#E5E7EB;--text:#1F2937;--text-m:#4B5563;
+  --bg:#F8F7F3;
+}
+body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
+@media print{body{background:#fff}.no-print{display:none!important}.page-break{page-break-before:always}}
+
+/* ── COVER ── */
+.cover{background:linear-gradient(135deg,var(--navy) 0%,#1A3570 60%,#0D3A73 100%);min-height:100vh;display:flex;flex-direction:column;padding:60px 48px;position:relative;overflow:hidden}
+.cover::before{content:'';position:absolute;top:-100px;right:-100px;width:500px;height:500px;background:radial-gradient(circle,rgba(24,95,165,.25) 0%,transparent 70%);pointer-events:none}
+.cover::after{content:'';position:absolute;bottom:-80px;left:-80px;width:400px;height:400px;background:radial-gradient(circle,rgba(232,160,32,.1) 0%,transparent 70%);pointer-events:none}
+.cover-logo{display:flex;align-items:center;gap:12px;margin-bottom:auto}
+.cover-logo-mark{width:48px;height:48px;background:var(--gold);border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;color:var(--navy)}
+.cover-logo-text{color:#fff;font-size:18px;font-weight:700}
+.cover-logo-sub{color:rgba(255,255,255,.5);font-size:12px}
+.cover-body{margin-top:80px;flex:1}
+.cover-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(232,160,32,.15);border:1px solid rgba(232,160,32,.35);border-radius:20px;padding:6px 16px;font-size:12px;font-weight:700;color:var(--gold);letter-spacing:.06em;margin-bottom:24px}
+.cover-title{font-size:clamp(28px,4vw,48px);font-weight:900;color:#fff;line-height:1.15;margin-bottom:20px}
+.cover-title span{color:var(--gold)}
+.cover-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:520px;margin-top:40px}
+.cover-meta-item{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:16px 20px}
+.cover-meta-lbl{font-size:11px;color:rgba(255,255,255,.45);letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px}
+.cover-meta-val{font-size:16px;font-weight:700;color:#fff}
+.cover-score-big{position:absolute;right:60px;top:50%;transform:translateY(-50%);text-align:center}
+.score-ring-wrap{width:160px;height:160px;margin:0 auto 12px;position:relative}
+.score-ring-svg{transform:rotate(-90deg)}
+.score-ring-bg{fill:none;stroke:rgba(255,255,255,.1);stroke-width:10}
+.score-ring-fill{fill:none;stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset 1.5s ease}
+.score-num-big{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.score-num-big-val{font-size:38px;font-weight:900;color:#fff;line-height:1}
+.score-num-big-max{font-size:14px;color:rgba(255,255,255,.4)}
+.score-badge-lbl{font-size:14px;font-weight:700;color:rgba(255,255,255,.8)}
+@media(max-width:700px){.cover-score-big{position:static;transform:none;margin-top:40px}}
+
+/* ── BODY ── */
+.report-body{max-width:860px;margin:0 auto;padding:48px 24px 80px}
+
+/* ── SECTION ── */
+.section{margin-bottom:48px}
+.section-title{font-size:11px;font-weight:800;color:var(--blue);text-transform:uppercase;letter-spacing:.1em;margin-bottom:6px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:'';flex:1;height:2px;background:var(--blue-lt)}
+.section-heading{font-size:22px;font-weight:800;color:var(--navy);margin-bottom:20px}
+
+/* ── SUMMARY ── */
+.summary-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:560px){.summary-grid{grid-template-columns:1fr}}
+.summary-chip{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:18px 16px;text-align:center}
+.summary-chip-val{font-size:26px;font-weight:900;margin-bottom:4px}
+.summary-chip-val.red{color:var(--red)}
+.summary-chip-val.amber{color:#D97706}
+.summary-chip-val.green{color:var(--teal)}
+.summary-chip-val.blue{color:var(--blue)}
+.summary-chip-lbl{font-size:11px;color:var(--gray)}
+.exec-box{background:#fff;border-radius:14px;border-left:4px solid var(--blue);padding:20px 24px;font-size:13px;line-height:1.8;color:var(--text-m)}
+
+/* ── CRITERIA TABLE ── */
+.criteria-group{margin-bottom:24px}
+.criteria-group-title{font-size:13px;font-weight:700;color:var(--navy);padding:10px 14px;background:var(--navy);color:#fff;border-radius:10px 10px 0 0;display:flex;align-items:center;gap:8px}
+.criteria-table{width:100%;border-collapse:collapse;background:#fff;border-radius:0 0 10px 10px;overflow:hidden;border:1.5px solid var(--border)}
+.criteria-table tr:not(:last-child){border-bottom:1px solid var(--border)}
+.criteria-table td{padding:11px 16px;font-size:12.5px}
+.criteria-table td:first-child{color:var(--text)}
+.criteria-table td:last-child{width:110px;text-align:center}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap}
+.badge.pass{background:var(--teal-lt);color:var(--teal)}
+.badge.partial{background:var(--amber-lt);color:var(--amber)}
+.badge.fail{background:var(--red-lt);color:var(--red)}
+.criteria-summary{display:flex;gap:16px;margin-top:12px;flex-wrap:wrap}
+.cs-pill{padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600}
+.cs-pill.pass{background:var(--teal-lt);color:var(--teal)}
+.cs-pill.partial{background:var(--amber-lt);color:var(--amber)}
+.cs-pill.fail{background:var(--red-lt);color:var(--red)}
+
+/* ── REVENUE LOSS ── */
+.loss-card{background:#fff;border-radius:14px;overflow:hidden;margin-bottom:16px;border:1.5px solid var(--border)}
+.loss-card-header{padding:16px 20px;display:flex;align-items:flex-start;gap:14px}
+.loss-card-header.sev-red{border-left:5px solid #DC2626}
+.loss-card-header.sev-amber{border-left:5px solid #D97706}
+.loss-rank{font-size:22px;font-weight:900;color:var(--border);flex-shrink:0;line-height:1;margin-top:2px}
+.loss-title{font-size:15px;font-weight:700;color:var(--navy);margin-bottom:4px}
+.loss-desc{font-size:12.5px;color:var(--text-m);line-height:1.6}
+.loss-impact{display:flex;gap:12px;padding:12px 20px 16px;border-top:1px solid var(--border);flex-wrap:wrap}
+.loss-impact-item{flex:1;min-width:140px;background:var(--bg);border-radius:8px;padding:10px 14px}
+.loss-impact-lbl{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.loss-impact-val{font-size:13px;font-weight:700;color:var(--red)}
+.loss-fix{padding:10px 20px;background:var(--blue-lt);font-size:12px;color:var(--blue);font-weight:600;border-top:1px solid #BFDBF7}
+.loss-fix::before{content:'→ Giải pháp: '}
+
+/* ── ROADMAP ── */
+.roadmap-month{margin-bottom:32px}
+.month-header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.month-badge{width:60px;height:60px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;flex-shrink:0;font-weight:900;font-size:11px;color:#fff;text-align:center;line-height:1.2}
+.month-badge.m1{background:var(--blue)}
+.month-badge.m2{background:var(--teal)}
+.month-badge.m3{background:var(--navy)}
+.month-badge-num{font-size:24px;font-weight:900;line-height:1}
+.month-title{font-size:17px;font-weight:800;color:var(--navy)}
+.month-sub{font-size:12px;color:var(--gray);margin-top:2px}
+.roadmap-weeks{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+@media(max-width:560px){.roadmap-weeks{grid-template-columns:1fr}}
+.week-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px 16px}
+.week-label{font-size:10px;font-weight:700;color:var(--blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.week-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:6px}
+.week-tasks{display:flex;flex-direction:column;gap:4px}
+.week-task{font-size:12px;color:var(--text-m);display:flex;align-items:flex-start;gap:7px}
+.week-task::before{content:'•';color:var(--blue);flex-shrink:0;margin-top:1px}
+.week-kpi{margin-top:8px;font-size:11px;font-weight:700;color:var(--teal);background:var(--teal-lt);border-radius:6px;padding:4px 10px;display:inline-block}
+
+/* ── PACKAGE ── */
+.pkg-card{background:linear-gradient(135deg,var(--navy) 0%,#1A3570 100%);border-radius:16px;padding:28px;color:#fff;margin-bottom:16px;position:relative;overflow:hidden}
+.pkg-card::before{content:'';position:absolute;top:-40px;right:-40px;width:200px;height:200px;background:radial-gradient(circle,rgba(232,160,32,.2) 0%,transparent 70%)}
+.pkg-name{font-size:20px;font-weight:800;margin-bottom:4px}
+.pkg-price{font-size:32px;font-weight:900;color:var(--gold);line-height:1;margin-bottom:8px}
+.pkg-price span{font-size:14px;color:rgba(255,255,255,.5);font-weight:400}
+.pkg-items{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:16px 0}
+@media(max-width:500px){.pkg-items{grid-template-columns:1fr}}
+.pkg-item{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;color:rgba(255,255,255,.85)}
+.pkg-item-check{width:18px;height:18px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;font-weight:800;color:var(--navy);flex-shrink:0;margin-top:1px}
+.pkg-roi{background:rgba(255,255,255,.08);border-radius:10px;padding:14px 18px;margin-top:4px}
+.pkg-roi-title{font-size:12px;color:rgba(255,255,255,.55);margin-bottom:6px}
+.pkg-roi-row{display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px}
+
+/* ── CTA ── */
+.cta-section{background:var(--gold-lt);border:2px solid var(--gold);border-radius:16px;padding:28px;text-align:center;margin-top:40px}
+.cta-title{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.cta-sub{font-size:13px;color:var(--text-m);margin-bottom:20px;line-height:1.6}
+.cta-btn{display:inline-block;padding:14px 36px;background:var(--navy);color:#fff;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;margin:4px}
+.cta-btn.secondary{background:#fff;color:var(--navy);border:2px solid var(--navy)}
+
+/* ── PRINT BTN ── */
+.print-bar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between}
+.print-bar-title{font-size:13px;font-weight:700;color:var(--navy)}
+.btn-print{padding:8px 20px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
+.btn-back-link{font-size:12px;color:var(--blue);text-decoration:none;font-weight:600}
+</style>
+</head>
+<body>
+
+<!-- PRINT BAR -->
+<div class="print-bar no-print">
+  <a href="/audit" class="btn-back-link">← Quay lại audit</a>
+  <div class="print-bar-title" id="bar-title">Báo cáo Zalo OA</div>
+  <button class="btn-print" onclick="window.print()">🖨 In / Xuất PDF</button>
+</div>
+
+<!-- COVER PAGE -->
+<div class="cover" id="cover">
+  <div class="cover-logo">
+    <div class="cover-logo-mark">CNV</div>
+    <div>
+      <div class="cover-logo-text">CNV CDP</div>
+      <div class="cover-logo-sub">Đối tác Kim Cương Zalo</div>
+    </div>
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-tag">📋 BÁO CÁO KIỂM TRA SỨC KHOẺ ZALO OA</div>
+    <div class="cover-title">Phân tích 26 tiêu chí<br><span>Zalo OA</span> của<br><span id="cover-company">Doanh nghiệp</span></div>
+
+    <div class="cover-meta">
+      <div class="cover-meta-item">
+        <div class="cover-meta-lbl">Ngành</div>
+        <div class="cover-meta-val" id="cover-industry">—</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cover-meta-lbl">Quy mô</div>
+        <div class="cover-meta-val" id="cover-branches">—</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cover-meta-lbl">Ngày lập báo cáo</div>
+        <div class="cover-meta-val" id="cover-date">—</div>
+      </div>
+      <div class="cover-meta-item">
+        <div class="cover-meta-lbl">Chuyên gia phụ trách</div>
+        <div class="cover-meta-val">CNV CDP Team</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cover-score-big">
+    <div class="score-ring-wrap">
+      <svg class="score-ring-svg" width="160" height="160" viewBox="0 0 160 160">
+        <circle class="score-ring-bg" cx="80" cy="80" r="68"/>
+        <circle class="score-ring-fill" id="cover-ring" cx="80" cy="80" r="68"
+          stroke="#E8A020"
+          stroke-dasharray="427.3"
+          stroke-dashoffset="427.3"/>
+      </svg>
+      <div class="score-num-big">
+        <div class="score-num-big-val" id="cover-score">0</div>
+        <div class="score-num-big-max">/100</div>
+      </div>
+    </div>
+    <div class="score-badge-lbl" id="cover-score-label">Đang tính...</div>
+  </div>
+</div>
+
+<!-- REPORT BODY -->
+<div class="report-body">
+
+  <!-- 1. EXECUTIVE SUMMARY -->
+  <div class="section">
+    <div class="section-title">01 — Tổng quan</div>
+    <div class="section-heading">Kết quả đánh giá tổng thể</div>
+
+    <div class="summary-grid" id="summary-grid">
+      <!-- dynamic -->
+    </div>
+
+    <div class="exec-box" id="exec-box">
+      <!-- dynamic -->
+    </div>
+  </div>
+
+  <!-- 2. CRITERIA CHECKLIST -->
+  <div class="section page-break">
+    <div class="section-title">02 — Bảng kiểm tra</div>
+    <div class="section-heading">26 tiêu chí sức khoẻ Zalo OA</div>
+
+    <div class="criteria-summary" id="criteria-summary"></div>
+    <div style="height:20px"></div>
+
+    <div id="criteria-container"></div>
+  </div>
+
+  <!-- 3. REVENUE LOSS -->
+  <div class="section page-break">
+    <div class="section-title">03 — Điểm thất thoát</div>
+    <div class="section-heading" id="loss-heading">3 điểm thất thoát doanh thu lớn nhất</div>
+    <div id="loss-container"></div>
+  </div>
+
+  <!-- 4. ROADMAP 90 NGÀY -->
+  <div class="section page-break">
+    <div class="section-title">04 — Lộ trình hành động</div>
+    <div class="section-heading">Roadmap 90 ngày — cá nhân hóa theo ngành</div>
+    <div id="roadmap-container"></div>
+  </div>
+
+  <!-- 5. GÓI ĐỀ XUẤT -->
+  <div class="section">
+    <div class="section-title">05 — Đề xuất giải pháp</div>
+    <div class="section-heading">Gói giải pháp phù hợp & mức đầu tư</div>
+    <div id="pkg-container"></div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-section no-print">
+    <div class="cta-title">Sẵn sàng triển khai trong 21 ngày?</div>
+    <div class="cta-sub">Đặt lịch tư vấn 1:1 với chuyên gia CNV — phân tích chính xác hơn dựa trên<br>dữ liệu thực tế của doanh nghiệp bạn, không phải công thức chung chung.</div>
+    <a href="tel:0901234567" class="cta-btn">📞 Gọi ngay cho chuyên gia</a>
+    <a href="/audit" class="cta-btn secondary">← Làm lại audit</a>
+  </div>
+
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// DATA DEFINITIONS
+// ═══════════════════════════════════════════════════════
+
+const IND_LABELS = {
+  spa:'Spa / Thẩm mỹ / Clinic',
+  fnb:'F&B / Nhà hàng / Chuỗi',
+  retail:'Bán lẻ / Thời trang',
+  auto:'Auto / Garage / Ô tô',
+  fmcg:'FMCG / D2C / Nhà sản xuất',
+  fitness:'Fitness / Gym / Yoga',
+};
+
+// 26 criteria mapping
+function buildCriteria(a){
+  const q1=a.q1??0, q2=a.q2??0, q3=a.q3??0, q4=a.q4??0;
+  const q5=a.q5??0, q6=a.q6??0, q7=a.q7??0, q8=a.q8??0;
+  return [
+    {cat:'🏗 Nền tảng Zalo OA', icon:'📱', items:[
+      {l:'OA đã được xác minh tích vàng (Official Account)',      s: q1>=1?'pass':'fail'},
+      {l:'OA có đầy đủ thông tin thương hiệu (ảnh, bio, địa chỉ)', s: q1>=1?'pass':'fail'},
+      {l:'Menu OA được cấu hình đúng chức năng bán hàng',         s: q1>=2?'pass':q1>=1?'partial':'fail'},
+      {l:'Zalo Mini App đã được kết nối với OA',                   s: q1>=3?'pass':'fail'},
+      {l:'OA kết nối CDP/CRM để quản lý toàn bộ data KH',         s: q1>=3?'pass':'fail'},
+    ]},
+    {cat:'📢 Nội dung & Broadcast', icon:'📨', items:[
+      {l:'Gửi Broadcast đều đặn (tối thiểu 2 lần/tháng)',         s: q2>=1?'pass':'fail'},
+      {l:'Open rate Broadcast đạt ≥ 15%',                          s: q2>=3?'pass':q2>=2?'partial':'fail'},
+      {l:'Nội dung phân nhóm Audience trước khi gửi (không spam đại trà)', s: q2>=3?'pass':q2>=2?'partial':'fail'},
+      {l:'Theo dõi & tối ưu hiệu quả từng bản tin',                s: q2>=2?'partial':'fail'},
+    ]},
+    {cat:'🔔 ZNS & Thông báo tự động', icon:'⚡', items:[
+      {l:'Có ≥ 3 ZNS template được Zalo phê duyệt',               s: q3>=3?'pass':q3>=2?'partial':'fail'},
+      {l:'ZNS nhắc lịch / nhắc bảo dưỡng hoạt động tự động',      s: q3>=2?'partial':'fail'},
+      {l:'ZNS xác nhận giao dịch / đặt hàng real-time',           s: q3>=3?'pass':'fail'},
+      {l:'ZNS win-back cho KH lâu không quay lại (≥ 30 ngày)',     s: q3>=3?'pass':'fail'},
+    ]},
+    {cat:'🎯 Loyalty & Tích điểm', icon:'⭐', items:[
+      {l:'Chương trình tích điểm tự động hoạt động trên Zalo',    s: q4>=3?'pass':q4>=2?'partial':'fail'},
+      {l:'Phân hạng thành viên (Bạc / Vàng / Kim cương)',         s: q4>=3?'pass':'fail'},
+      {l:'Điểm tích đồng bộ đa kênh (offline + online)',           s: q4>=3?'pass':'fail'},
+    ]},
+    {cat:'🔄 Chăm sóc & Automation', icon:'🤖', items:[
+      {l:'Flow chào mừng KH mới khi follow OA lần đầu',           s: q5>=3?'pass':q5>=2?'partial':'fail'},
+      {l:'Flow chăm sóc tự động sau mua / sau dịch vụ',           s: q7>=3?'pass':q7>=2?'partial':'fail'},
+      {l:'Chuỗi win-back tự động cho KH bỏ quên > 30 ngày',       s: q5>=3?'pass':'fail'},
+      {l:'Phân nhóm KH theo hành vi để gửi đúng nội dung',        s: q5>=3?'pass':q5>=2?'partial':'fail'},
+    ]},
+    {cat:'📊 Data & CRM', icon:'🗄', items:[
+      {l:'Data KH tập trung về 1 hệ thống duy nhất (không rải rác)', s: q6>=3?'pass':q6>=2?'partial':'fail'},
+      {l:'POS / hệ thống bán hàng đã tích hợp với Zalo OA',       s: q6>=3?'pass':'fail'},
+      {l:'Có thể lọc/segment KH theo tổng chi tiêu & tần suất mua', s: q6>=3?'pass':'fail'},
+    ]},
+    {cat:'💰 Đo lường & ROI', icon:'📈', items:[
+      {l:'Có dashboard theo dõi KPI Zalo OA (open rate, click, lead)', s: q8>=3?'pass':q8>=2?'partial':'fail'},
+      {l:'Đo được doanh thu cụ thể từ từng chiến dịch Zalo',      s: q8>=2?'partial':'fail'},
+      {l:'Tính được ROI thực tế từ kênh Zalo (không phải ước tính)', s: q8>=3?'pass':'fail'},
+    ]},
+  ];
+}
+
+// Revenue loss definitions
+const LOSS_DEFS = {
+  q1_low:{
+    title:'OA chưa khai thác — đang mất 60–70% cơ hội remarketing',
+    desc:'Zalo OA đang hoạt động ở mức cơ bản (chỉ đăng tin hoặc chưa dùng). Chưa có automation, Mini App, hay ZNS — đồng nghĩa với mỗi khách tương tác một lần rồi biến mất mà không được nuôi dưỡng thêm.',
+    impacts:['Mỗi 1.000 follower = bỏ phí ~15–25 triệu/tháng cơ hội remarketing','No-show rate cao hơn 25% so với OA có ZNS nhắc lịch','Chi phí tìm KH mới cao gấp 5 lần giữ KH cũ'],
+    fix:'Upgrade OA lên Official + kết nối Mini App + bật ZNS trong tuần 1. Timeline: 7 ngày.',
+    sev:'red'
+  },
+  q2_low:{
+    title:'Broadcast đang gửi nhưng không ai đọc — lãng phí 4 suất tin miễn phí/tháng',
+    desc:'Open rate dưới 10% hoặc không đo được là dấu hiệu nội dung chưa đúng tệp, gửi sai thời điểm, hoặc không có CTA rõ ràng. 4 tin miễn phí/tháng/follow là tài sản cực quý — đang bị đốt mà không đo được.',
+    impacts:['4 tin Broadcast/tháng x Số follower = tài sản marketing bị bỏ phí','Open rate <10% = 90% KH không thấy ưu đãi bạn gửi','Không đo = không tối ưu = xuống dần theo từng tháng'],
+    fix:'Phân nhóm Audience trước khi gửi. Gửi đúng người đúng lúc. Target: open rate ≥ 15% sau 2 tháng.',
+    sev:'amber'
+  },
+  q3_low:{
+    title:'Không có ZNS — nhân viên đang làm việc mà máy có thể làm',
+    desc:'ZNS nhắc lịch, xác nhận đặt chỗ, thông báo điểm sắp hết hạn — tất cả đều có thể tự động hoàn toàn. Không có ZNS = nhân viên nhắn thủ công (tốn thời gian + hay quên) hoặc khách bị bỏ quên (mất doanh thu).',
+    impacts:['No-show rate tăng 20–30% khi không có nhắc lịch tự động','Mỗi nhân viên mất 1–2h/ngày nhắn tin thủ công có thể được thay bằng $0','KH chờ quá lâu không được phản hồi → đi tìm chỗ khác'],
+    fix:'Setup 3 ZNS template cơ bản: nhắc lịch + xác nhận + cảm ơn. Zalo duyệt trong 3 ngày làm việc.',
+    sev:'red'
+  },
+  q4_low:{
+    title:'Không có loyalty — không có lý do để KH quay lại',
+    desc:'Không có chương trình tích điểm tự động = mỗi lần mua là quyết định độc lập. KH không cảm thấy "thiệt" khi không quay lại. Nghiên cứu cho thấy 60–70% doanh thu của doanh nghiệp ổn định đến từ KH quay lại.',
+    impacts:['Doanh nghiệp không có loyalty mất 60% doanh thu từ KH cũ mỗi năm','CLV (Lifetime Value) của KH có thẻ loyalty cao gấp 2.5 lần KH thường','Chi phí giữ chân KH cũ thấp hơn 5–7 lần tìm KH mới'],
+    fix:'Triển khai Mini App tích điểm tự động. Go-live trong 7–14 ngày với CNV Basic.',
+    sev:'red'
+  },
+  q5_low:{
+    title:'Giữ chân bằng tay — không thể scale khi khách hàng tăng',
+    desc:'Nhân viên gọi điện / nhắn tay là cách giữ chân không thể mở rộng. Khi số lượng KH tăng gấp đôi, chất lượng chăm sóc sẽ giảm một nửa — trừ khi có automation thay thế.',
+    impacts:['70% KH rời bỏ vì không được chăm sóc đúng lúc (không phải vì giá)','1 nhân viên chỉ quản lý được 200–300 KH; automation quản lý không giới hạn','Win-back automation có ROI trung bình 15–25% tăng tỉ lệ quay lại'],
+    fix:'Setup Flow automation: chào mừng → chăm sóc sau mua → win-back 30 ngày. Tốn 2–3 ngày.',
+    sev:'amber'
+  },
+  q6_low:{
+    title:'Data khách hàng rời rạc — không remarketing được, không đo ROI được',
+    desc:'Data ở Excel, POS, Zalo riêng biệt = không biết ai là KH VIP, ai sắp rời đi, ai chưa mua lại. Không segment được = gửi đại trà = open rate thấp = hiệu quả thấp. Vòng lặp thất thoát.',
+    impacts:['Remarketing sai tệp = tỉ lệ chuyển đổi thấp hơn 3–5 lần so với đúng tệp','Không biết CLV của từng KH = không biết nên đầu tư bao nhiêu để giữ họ','Không có data thống nhất = mọi quyết định marketing đều dựa trên cảm tính'],
+    fix:'Tích hợp POS/CRM với Zalo qua API hoặc Webhook. Data tự đổ về CDP thống nhất.',
+    sev:'amber'
+  },
+  q7_low:{
+    title:'Không có chăm sóc sau mua — đang bỏ phí KH đã bỏ tiền ra mua',
+    desc:'Thời điểm vàng để giữ KH là 48–72h sau khi mua. Không có tin cảm ơn, không có đánh giá, không có cross-sell = KH cảm thấy bị bỏ rơi ngay sau khi trả tiền. Đây là lý do chính KH không quay lại.',
+    impacts:['Tỉ lệ quay lại tăng 15–25% khi có flow chăm sóc sau mua chuẩn','Chi phí giữ KH cũ chỉ bằng 1/5 chi phí tìm KH mới','Review sau mua tự động tăng tín nhiệm thương hiệu + giảm lo ngại của KH mới'],
+    fix:'Flow đầy đủ: Cảm ơn (giờ 1) → Hỏi đánh giá (ngày 2) → Cross-sell (ngày 7). Setup 1 buổi sáng.',
+    sev:'amber'
+  },
+  q8_low:{
+    title:'Không đo được ROI từ Zalo — không có cơ sở để tăng đầu tư hay tối ưu',
+    desc:'Đang chi tiền vận hành Zalo OA nhưng không biết mang lại bao nhiêu doanh thu. Không có số liệu = không thể thuyết phục ban lãnh đạo tăng ngân sách, không biết tối ưu chỗ nào, không biết khi nào nên dừng.',
+    impacts:['30–40% ngân sách marketing bị lãng phí vì không đo được ROI từng kênh','Zalo có thể đang là kênh hiệu quả nhất nhưng không được đầu tư đúng mức','Không có dashboard = mọi báo cáo phải làm tay = mất 2–4h mỗi tuần'],
+    fix:'Setup dashboard UTM + theo dõi conversion từ Zalo. Có kết quả sau 2 tuần đầu tiên.',
+    sev:'amber'
+  },
+};
+
+// Roadmap by industry
+const ROADMAPS = {
+  spa:{
+    m1:{title:'Nền tảng & Vận hành cơ bản',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Setup OA chuẩn + ZNS',tasks:['Xác minh OA tích vàng','Đăng ký 3 ZNS template: nhắc lịch, xác nhận booking, cảm ơn sau liệu trình','Setup Mini App tích điểm cơ bản'],kpi:'ZNS được Zalo duyệt trong 3 ngày'},
+      {w:'Tuần 3',title:'Flow chào mừng + Loyalty Hub',tasks:['Build flow chào mừng KH mới follow OA','Cài Loyalty Hub cho nhân viên (miễn phí 10 user)','Tích điểm tự động mỗi liệu trình'],kpi:'Flow chạy tự động không cần can thiệp'},
+      {w:'Tuần 4',title:'Go-live + Broadcast đầu tiên',tasks:['Train toàn bộ nhân viên (2h)','Gửi Broadcast ra mắt Mini App tích điểm','Thu data KH hiện có vào hệ thống'],kpi:'≥ 100 KH đầu tiên follow + tích điểm'},
+    ]},
+    m2:{title:'Automation & Loyalty nâng cao',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'ZNS automation đầy đủ',tasks:['ZNS nhắc lịch trước 24h tự động','ZNS điểm sắp hết hạn (trước 7 ngày)','Flow win-back: KH 30 ngày chưa quay lại'],kpi:'Giảm 20% no-show rate'},
+      {w:'Tuần 7',title:'Phân hạng thành viên',tasks:['Thiết lập Bạc/Vàng/Kim cương theo số liệu trình','Ưu đãi riêng từng hạng (discount % tăng dần)','Broadcast thông báo lên hạng'],kpi:'≥ 30% KH active có hạng'},
+      {w:'Tuần 8',title:'Gamification + Đo KPI',tasks:['Triển khai Vòng quay sau liệu trình thứ 5','Đo baseline: open rate, tỉ lệ quay lại, revenue/KH','Tối ưu nội dung Broadcast dựa trên data'],kpi:'Open rate Broadcast ≥ 15%'},
+    ]},
+    m3:{title:'Scale & Tối ưu ROI',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Topup + Tích hợp đặt lịch',tasks:['Triển khai thẻ trả trước (Topup) — thu tiền trước','Booking online qua Mini App Zalo','Segment KH theo dịch vụ yêu thích'],kpi:'20% KH nạp thẻ trả trước'},
+      {w:'Tuần 11',title:'Dashboard ROI',tasks:['Setup báo cáo tự động: revenue từ Zalo, tỉ lệ giữ chân','Đo ROI từng chiến dịch Broadcast/ZNS','So sánh CLV KH có loyalty vs không có'],kpi:'Báo cáo hàng tuần tự động'},
+      {w:'Tuần 12',title:'Review 90 ngày + Plan Q2',tasks:['Đánh giá toàn bộ KPI 90 ngày','Xác định top 3 điểm cần tối ưu tiếp','Lên kế hoạch chiến dịch mùa sale lớn tiếp theo'],kpi:'So sánh chỉ số trước/sau triển khai'},
+    ]},
+  },
+  fnb:{
+    m1:{title:'Nền tảng & Khai trương Mini App',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Setup OA + ZNS đặt bàn',tasks:['Xác minh OA tích vàng','ZNS xác nhận đặt bàn + nhắc trước 2h','Mini App tích điểm: 10.000đ = 1 điểm'],kpi:'ZNS live trong tuần 2'},
+      {w:'Tuần 3',title:'Tích điểm + Loyalty Hub',tasks:['Setup tích điểm tự động theo hóa đơn','Loyalty Hub cho thu ngân scan QR','Flow chào mừng KH mới follow OA'],kpi:'≥ 200 KH tích điểm tuần đầu'},
+      {w:'Tuần 4',title:'Launch + Broadcast mời chào',tasks:['Broadcast thông báo chương trình điểm đến toàn bộ follower','Ưu đãi khai trương: 2x điểm trong 7 ngày','Train thu ngân + phục vụ'],kpi:'≥ 15% follower tham gia'},
+    ]},
+    m2:{title:'Win-back & Upsell',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Win-back + Flash sale',tasks:['ZNS win-back: KH 14 ngày chưa quay lại','Flat-sale: ưu đãi khung giờ vắng (14h–17h)','Flow sinh nhật: ưu đãi tự động ngày sinh'],kpi:'Win-back rate ≥ 15%'},
+      {w:'Tuần 7',title:'Phân hạng + Upsell',tasks:['Bạc/Vàng/Kim cương theo tổng chi tiêu','Ưu đãi Topping miễn phí cho hạng Vàng+','Broadcast segmented: gửi riêng KH VIP'],kpi:'AOV tăng 10% qua Topping/Upsell'},
+      {w:'Tuần 8',title:'Gamification + KPI check',tasks:['Vòng quay may mắn sau mỗi 10 lần ghé','Đo: tần suất ghé, revenue/KH, open rate','Tối ưu thời gian gửi Broadcast (test 3 khung giờ)'],kpi:'Tần suất ghé tăng từ X → X+1 lần/tháng'},
+    ]},
+    m3:{title:'Scale & Data Intelligence',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Topup thẻ nạp trước',tasks:['Thẻ nạp tiền trước qua Mini App (giảm 5% khi nạp)','KH nạp = doanh thu trước, chỉ phục vụ sau','ZNS nhắc số dư sắp hết'],kpi:'20% KH thường xuyên dùng Topup'},
+      {w:'Tuần 11',title:'Tích hợp POS + Dashboard',tasks:['Kết nối POS về CDP — data tự động','Segment KH theo món ăn yêu thích','Dashboard: revenue from Zalo, CLV, churn risk'],kpi:'100% giao dịch đồng bộ tự động'},
+      {w:'Tuần 12',title:'Review + Plan mùa sale',tasks:['So sánh KPI trước/sau 90 ngày','Lên kế hoạch Gamification mùa Tết / mùa hè','Mở rộng: Affiliate KH giới thiệu KH'],kpi:'Report tự động mỗi thứ Hai'},
+    ]},
+  },
+  retail:{
+    m1:{title:'Loyalty + Ecommerce trên Zalo',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Setup OA + ZNS đơn hàng',tasks:['ZNS xác nhận đơn + thông báo giao hàng','Mini App tích điểm theo giá trị đơn','Kết nối POS (Sapo miễn phí / POS khác 8.4tr)'],kpi:'ZNS xác nhận đơn live ngay tuần 2'},
+      {w:'Tuần 3',title:'Membership Tiers',tasks:['Bạc/Vàng/Kim cương theo tổng chi tiêu năm','Ưu đãi early access bộ sưu tập mới cho KH VIP','Flow chào mừng thành viên mới'],kpi:'70% KH mới được gắn hạng Bạc'},
+      {w:'Tuần 4',title:'Launch + Broadcast phân nhóm',tasks:['Broadcast ra mắt chương trình thành viên','Gửi riêng KH VIP vs KH mới (2 phiên bản)','Track: ai click, ai mua sau Broadcast'],kpi:'CTR Broadcast ≥ 8%'},
+    ]},
+    m2:{title:'Automation & Affiliate',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Mua X Tặng Y + Flash sale',tasks:['Setup Mua X tặng Y tự động — trừ kho real-time','Flat-sale cuối tuần cho KH chưa mua trong 30 ngày','Đánh giá sau mua → tự động tặng voucher tiếp'],kpi:'Conversion từ Broadcast ≥ 5%'},
+      {w:'Tuần 7',title:'Affiliate CTV',tasks:['Ra mắt chương trình CTV giới thiệu KH','Mỗi CTV có mã = SĐT riêng, hoa hồng tự tính','Flow chăm sóc KH do CTV giới thiệu'],kpi:'≥ 20 CTV active trong tháng đầu'},
+      {w:'Tuần 8',title:'Gamification ra mắt BST mới',tasks:['Vòng quay khi xem BST mới online','Lắc cầu may: giảm giá cho KH visit Mini App','Đo: traffic Zalo vs website'],kpi:'Mini App traffic chiếm ≥ 30% tổng traffic'},
+    ]},
+    m3:{title:'D2C Intelligence & Scale',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Ecommerce chuẩn + Thẻ bảo hành',tasks:['Giao diện Ecommerce chuẩn trên Mini App','Thẻ bảo hành điện tử QR — không cần giấy','Segment KH theo category mua nhiều nhất'],kpi:'≥ 30% đơn hàng qua Mini App Zalo'},
+      {w:'Tuần 11',title:'Dashboard Revenue từng kênh',tasks:['Revenue breakdown: Zalo / offline / web','CLV theo hạng thành viên','Top 10% KH đóng góp bao nhiêu % doanh thu'],kpi:'Rõ ROI từng kênh trong 1 dashboard'},
+      {w:'Tuần 12',title:'Review + Scale CTV',tasks:['Mở rộng Affiliate sang Nâng cao (3 nhóm hoa hồng)','Kế hoạch: Bộ sưu tập mới x Gamification','Benchmark vs ngành: open rate, CLV, churn'],kpi:'Tăng 25% LTV so với trước triển khai'},
+    ]},
+  },
+  auto:{
+    m1:{title:'Nhắc bảo dưỡng & Tích điểm dịch vụ',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'ZNS nhắc bảo dưỡng tự động',tasks:['ZNS nhắc bảo dưỡng dựa trên ngày mua / km','ZNS xác nhận lịch hẹn sửa xe','Mini App: lịch sử dịch vụ + điểm tích lũy'],kpi:'Tỉ lệ đặt lịch bảo dưỡng tăng 15%'},
+      {w:'Tuần 3',title:'Tích điểm theo giá trị sửa chữa',tasks:['10.000đ sửa xe = 1 điểm','Flow chào mừng KH mới mang xe vào','Loyalty Hub cho advisor scan QR khi nghiệm thu'],kpi:'≥ 150 xe được tích điểm tuần đầu'},
+      {w:'Tuần 4',title:'Launch + Broadcast KH cũ',tasks:['Broadcast thông báo chương trình điểm đến KH cũ','Ưu đãi: đặt lịch online qua Mini App được ưu tiên','Train advisor + kỹ thuật viên'],kpi:'≥ 30% KH cũ kết nối OA'},
+    ]},
+    m2:{title:'Win-back & Chăm sóc sau dịch vụ',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Flow sau dịch vụ + Win-back',tasks:['ZNS hỏi đánh giá 48h sau sửa xe','Flow win-back: xe chưa vào garage 60 ngày','ZNS nhắc đăng kiểm (dựa trên ngày đăng ký)'],kpi:'NPS ≥ 8/10 sau flow chăm sóc'},
+      {w:'Tuần 7',title:'Phân hạng KH',tasks:['Bạc (≥ 5 triệu/năm) / Vàng (≥ 15 triệu) / Kim cương (≥ 30 triệu)','KH Vàng+ được ưu tiên lịch hẹn, check-in nhanh','Broadcast riêng: ưu đãi phụ tùng cho KH VIP'],kpi:'20% KH lên hạng Vàng+'},
+      {w:'Tuần 8',title:'Khảo sát + Cross-sell',tasks:['Phiếu khảo sát sau mỗi lần sửa (tự động)','Cross-sell: phụ tùng + dầu nhớt theo xe','Đo: tỉ lệ quay lại đúng hẹn bảo dưỡng'],kpi:'Tỉ lệ bảo dưỡng đúng hẹn ≥ 60%'},
+    ]},
+    m3:{title:'Data xe + ROI Dashboard',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Quản lý xe & lịch sử dịch vụ',tasks:['Mỗi xe có profile: biển số, năm SX, lịch sử sửa','KH xem lịch sử xe trên Mini App bất cứ lúc nào','Tích hợp odoo nếu đang dùng'],kpi:'100% xe có hồ sơ số hoá'},
+      {w:'Tuần 11',title:'Dashboard doanh thu từ Zalo',tasks:['Revenue từ KH có / không có loyalty','Chi phí trung bình/lần ghé theo hạng','Top KH theo CLV — target upsell'],kpi:'Rõ ROI từ mỗi chiến dịch ZNS'},
+      {w:'Tuần 12',title:'Review + Mùa cao điểm',tasks:['So sánh: tỉ lệ bảo dưỡng đúng hẹn trước/sau','Kế hoạch: chiến dịch cuối năm (tặng điểm x2)','Mở rộng: ra mắt app đặt lịch từ Zalo'],kpi:'Tăng 20% revenue từ KH cũ'},
+    ]},
+  },
+  fmcg:{
+    m1:{title:'Thu data end-user qua đại lý',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Webhook + ZNS hệ thống phân phối',tasks:['Kết nối webhook từ hệ thống đơn hàng','ZNS thông báo đơn cho KH cuối (qua đại lý)','Mini App: đăng ký bảo hành sản phẩm'],kpi:'Data đại lý tự đổ về CDP real-time'},
+      {w:'Tuần 3',title:'QR tích điểm trên sản phẩm',tasks:['In QR trên bao bì → KH quét → tích điểm + follow OA','Data end-user về trực tiếp CDP (bỏ qua đại lý)','Flow chào mừng KH mới quét QR'],kpi:'≥ 10% sản phẩm bán ra được quét QR'},
+      {w:'Tuần 4',title:'Launch + Broadcast ngành',tasks:['Broadcast đến đại lý về chương trình KH cuối','Gamification trên sản phẩm: quét = quay thưởng','Train team sales về cách push đại lý'],kpi:'≥ 500 end-user tham gia tuần đầu'},
+    ]},
+    m2:{title:'Affiliate đại lý + D2C channel',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Affiliate system cho đại lý',tasks:['Mỗi đại lý có link/QR riêng — hoa hồng tự tính','Đại lý thúc đẩy KH cuối mua để tăng hoa hồng','Bảng xếp hạng đại lý realtime'],kpi:'≥ 80% đại lý tham gia affiliate'},
+      {w:'Tuần 7',title:'D2C kênh Zalo',tasks:['Mini App bán trực tiếp cho end-user (bypass đại lý)','ZNS nhắc đặt hàng lại khi sắp hết sản phẩm','Audience: KH theo khu vực địa lý'],kpi:'D2C chiếm ≥ 15% tổng doanh thu online'},
+      {w:'Tuần 8',title:'Gamification campaign',tasks:['Campaign theo mùa: "Mua X – Quay Y lần"','Bắt quà bay cho KH giới thiệu KH mới','Đo: sell-through rate từng SKU'],kpi:'Tăng sell-through rate ≥ 10%'},
+    ]},
+    m3:{title:'Intelligence & Scale kênh D2C',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Data Hub đa nguồn',tasks:['Tổng hợp: data đại lý + QR sản phẩm + D2C Zalo','Segment end-user theo sản phẩm, khu vực, tần suất','Forecast sell-through rate theo mùa vụ'],kpi:'360° view mỗi end-user dù mua ở đâu'},
+      {w:'Tuần 11',title:'Dashboard phân phối + ROI',tasks:['Revenue: D2C Zalo vs kênh truyền thống','Top sản phẩm bán chạy qua Zalo','ROI từng chiến dịch Gamification'],kpi:'Dashboard báo cáo tự động mỗi sáng Thứ 2'},
+      {w:'Tuần 12',title:'Review + Scale Affiliate',tasks:['Nâng Affiliate lên Mở rộng (5 nhóm hoa hồng, đa tầng)','Kế hoạch D2C: bán thẳng không qua đại lý ≥ 30%','Benchmark KPI vs trước triển khai'],kpi:'Tăng 30% data end-user so với trước'},
+    ]},
+  },
+  fitness:{
+    m1:{title:'Nhắc gia hạn & Tích điểm buổi tập',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'ZNS gia hạn + Check-in điểm',tasks:['ZNS nhắc gia hạn trước 14 ngày hết hạn','ZNS nhắc lịch tập theo đăng ký','Check-in bằng QR tại quầy → tự động cộng điểm'],kpi:'ZNS gia hạn gửi tự động 100% thành viên sắp hết'},
+      {w:'Tuần 3',title:'Mini App thành viên',tasks:['Xem lịch tập, số buổi còn lại, điểm tích lũy','Flow chào mừng thành viên mới (7 ngày đầu)','Gói tập: gắn ngày hết hạn tự động'],kpi:'≥ 80% thành viên kết nối Mini App'},
+      {w:'Tuần 4',title:'Launch + Broadcast mời gia hạn',tasks:['Broadcast đến thành viên sắp hết hạn 30 ngày','Ưu đãi: gia hạn sớm được tặng X buổi','Train lễ tân + PT về quy trình mới'],kpi:'Renewal rate tháng đầu ≥ 70%'},
+    ]},
+    m2:{title:'PT Upsell & Retention',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Gói PT + Flow onboarding',tasks:['Bán gói PT qua Mini App (đặt cọc + lịch tập)','Flow onboarding 7 ngày cho thành viên mới','ZNS nhắc buổi tập với PT 2h trước'],kpi:'10% thành viên standard upsell lên PT'},
+      {w:'Tuần 7',title:'Loyalty Tiers + Gamification',tasks:['Bạc/Vàng (≥ 6 tháng) / Kim cương (≥ 1 năm)','Challenge: "30 buổi trong 30 ngày" — có leaderboard','Vòng quay may mắn khi đạt milestone'],kpi:'Attendance rate tăng 15%'},
+      {w:'Tuần 8',title:'Birthday flow + Win-back',tasks:['Flow sinh nhật: tặng 1 buổi tập miễn phí','Win-back: thành viên 14 ngày không check-in','Đo: NPS, renewal rate, attendance rate'],kpi:'Churn rate giảm 20%'},
+    ]},
+    m3:{title:'Scale & Revenue Intelligence',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Topup thẻ nạp buổi tập',tasks:['Thẻ nạp trước 10 buổi / 20 buổi — giảm 5–10%','ZNS nhắc khi còn 3 buổi','Referral: giới thiệu bạn — cả 2 được 1 buổi miễn phí'],kpi:'30% thành viên dùng Topup'},
+      {w:'Tuần 11',title:'Dashboard Retention + Revenue',tasks:['Renewal rate theo gói (standard / PT / VIP)','CLV trung bình theo thời gian là thành viên','Dự báo doanh thu tháng tới dựa trên hạn gói'],kpi:'Báo cáo tự động mỗi sáng Thứ 2'},
+      {w:'Tuần 12',title:'Review 90 ngày + Mùa sale',tasks:['So sánh KPI trước/sau triển khai','Kế hoạch chiến dịch 1/1 năm mới (gia hạn + gói mới)','Scale: mở thêm chi nhánh với cùng hệ thống'],kpi:'Tăng 25% renewal rate so với trước'},
+    ]},
+  },
+};
+
+// Package recommendations
+const PACKAGES = {
+  spa:{name:'Combo Tiêu Chuẩn + Add-on Spa',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Booking lịch hẹn: +5tr','Quản lý liệu trình: +5tr','Topup thẻ trả trước: +10tr','Phiếu khảo sát: +5tr'],total:'45,4',roi:'Tăng 25–40% renewal rate → thêm ~15–30tr/tháng với cơ sở 200 KH',payback:'2–3 tháng'},
+  fnb:{name:'Combo Tiêu Chuẩn + Add-on F&B',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Đặt bàn online: +5tr','Pick Up (tự đến lấy): +5tr','Topup nạp tiền trước: +10tr','Gamification Gói 1: +9tr'],total:'49,4',roi:'Tăng tần suất ghé từ 2 → 2,8 lần/tháng → +40% revenue từ KH hiện có',payback:'2–3 tháng'},
+  retail:{name:'Combo Chuyên Nghiệp + Add-on Retail',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['Kết nối POS/CRM: +8,4tr','Giao diện Ecom chuẩn: +10tr','Affiliate Tiêu chuẩn: +10,8tr','Thẻ bảo hành điện tử: +5tr'],total:'77,4',roi:'CLV KH loyalty cao gấp 2,5x + D2C kênh Zalo không hoa hồng sàn',payback:'3–4 tháng'},
+  auto:{name:'Combo Tiêu Chuẩn + Add-on Auto',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Quản lý xe & odoo: +10tr','Đánh giá đơn hàng: +5tr','Phiếu khảo sát: +5tr'],total:'40,4',roi:'Tăng 20% tỉ lệ bảo dưỡng đúng hẹn → thêm 2–5 xe/tháng quay lại',payback:'2–3 tháng'},
+  fmcg:{name:'Combo Chuyên Nghiệp + Kênh D2C',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['QR tích điểm qua đại lý: +35tr','Affiliate Mở rộng: +60tr (sau tháng 3)','Gamification Gói 2: +15tr'],total:'93,2 – 153,2',roi:'Data end-user tăng 3x + D2C kênh Zalo không phụ thuộc sàn',payback:'4–6 tháng'},
+  fitness:{name:'Combo Tiêu Chuẩn + Add-on Fitness',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Gói PT & quản lý gói tập: +10tr','Topup thẻ nạp buổi: +10tr','Booking PT: +5tr','Gamification Gói 1: +9tr'],total:'54,4',roi:'Renewal rate tăng 20–25% → thêm 15–40tr/tháng với 300 thành viên',payback:'2–3 tháng'},
+};
+
+// ═══════════════════════════════════════════════════════
+// RENDER FUNCTIONS
+// ═══════════════════════════════════════════════════════
+function init(){
+  const raw = localStorage.getItem('cnv_audit');
+  let d = raw ? JSON.parse(raw) : null;
+
+  // Demo data if no audit found
+  if(!d){
+    d = {
+      company:'Doanh nghiệp mẫu',
+      name:'Khách hàng',
+      industry:'spa',
+      industryLabel:'Spa / Thẩm mỹ / Clinic',
+      branches:'2-3',
+      score:38,
+      answers:{q1:1,q2:0,q3:0,q4:0,q5:1,q6:1,q7:1,q8:0},
+      date:new Date().toISOString()
+    };
+  }
+
+  const score = d.score ?? 0;
+  const ind = d.industry || 'spa';
+  const company = d.company || d.name || 'Doanh nghiệp';
+
+  // Cover
+  document.getElementById('cover-company').textContent = company;
+  document.getElementById('cover-industry').textContent = d.industryLabel || IND_LABELS[ind] || ind;
+  document.getElementById('cover-branches').textContent = branchLabel(d.branches);
+  document.getElementById('cover-date').textContent = new Date(d.date || Date.now()).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'});
+  document.getElementById('bar-title').textContent = `Báo cáo Zalo OA — ${company}`;
+  document.title = `Báo cáo Zalo OA — ${company}`;
+
+  // Score ring animation
+  const scoreColor = score>=70?'#0F6E56':score>=40?'#E8A020':'#DC2626';
+  setTimeout(()=>{
+    const ring = document.getElementById('cover-ring');
+    const circ = 427.3;
+    ring.style.stroke = scoreColor;
+    ring.style.strokeDashoffset = circ - (score/100)*circ;
+    let cur=0;
+    const t = setInterval(()=>{
+      cur = Math.min(cur+2, score);
+      document.getElementById('cover-score').textContent=cur;
+      if(cur>=score) clearInterval(t);
+    },20);
+  },300);
+
+  const scoreLabel = score>=70?'🟢 Tốt':score>=40?'🟡 Trung bình':'🔴 Cần cải thiện';
+  document.getElementById('cover-score-label').textContent = scoreLabel;
+
+  // Build criteria
+  const criteria = buildCriteria(d.answers||{});
+  let passCount=0, partialCount=0, failCount=0;
+  criteria.forEach(cat=>cat.items.forEach(item=>{
+    if(item.s==='pass') passCount++;
+    else if(item.s==='partial') partialCount++;
+    else failCount++;
+  }));
+
+  // Summary grid
+  document.getElementById('summary-grid').innerHTML=`
+    <div class="summary-chip"><div class="summary-chip-val ${score>=70?'green':score>=40?'amber':'red'}">${score}/100</div><div class="summary-chip-lbl">Điểm sức khoẻ OA</div></div>
+    <div class="summary-chip"><div class="summary-chip-val red">${failCount}</div><div class="summary-chip-lbl">Tiêu chí chưa đạt</div></div>
+    <div class="summary-chip"><div class="summary-chip-val blue">${passCount}</div><div class="summary-chip-lbl">Tiêu chí đã đạt</div></div>`;
+
+  // Executive summary
+  const execTexts = {
+    low:`Zalo OA của <strong>${company}</strong> hiện đang hoạt động ở mức thấp với ${failCount}/26 tiêu chí chưa đạt — nghĩa là hầu hết tiềm năng remarketing, tự động hóa và giữ chân khách hàng từ kênh Zalo đang bị bỏ ngỏ. Đây không phải tin xấu — đây là cơ hội: cùng một lượng khách hiện tại, nếu triển khai đúng, có thể tạo ra thêm 15–40% doanh thu mà không cần tăng ngân sách quảng cáo. Báo cáo này chỉ ra <strong>đúng 3–5 điểm cần sửa ngay</strong> và lộ trình 90 ngày để đạt mục tiêu đó.`,
+    mid:`Zalo OA của <strong>${company}</strong> đang ở mức trung bình với ${failCount}/26 tiêu chí chưa đạt — bạn đã có nền tảng tốt nhưng đang bỏ qua một số đòn bẩy quan trọng (automation, ROI tracking, loyalty nâng cao). Điểm tích cực: ${passCount} tiêu chí đã đạt cho thấy team đang có ý thức về Zalo Marketing — giờ cần đẩy lên mức tiếp theo để ra kết quả thực sự. Báo cáo này chỉ ra <strong>3 điểm tối ưu có ROI cao nhất</strong> trong 90 ngày tới.`,
+    high:`Zalo OA của <strong>${company}</strong> đang vận hành ở mức tốt với ${passCount}/26 tiêu chí đạt chuẩn — bạn thuộc nhóm top 20% doanh nghiệp biết khai thác Zalo hiệu quả. Phần còn lại của báo cáo tập trung vào <strong>${failCount} điểm tối ưu</strong> để đưa OA từ "tốt" lên "xuất sắc" — đặc biệt là analytics, phân nhóm Audience nâng cao và mở rộng kênh D2C.`
+  };
+  document.getElementById('exec-box').innerHTML = score>=70?execTexts.high:score>=40?execTexts.mid:execTexts.low;
+
+  // Criteria checklist
+  document.getElementById('criteria-summary').innerHTML=`
+    <div class="cs-pill pass">✓ Đạt: ${passCount} tiêu chí</div>
+    <div class="cs-pill partial">⚠ Cần cải thiện: ${partialCount} tiêu chí</div>
+    <div class="cs-pill fail">✗ Chưa có: ${failCount} tiêu chí</div>`;
+
+  const critHtml = criteria.map(cat=>`
+    <div class="criteria-group">
+      <div class="criteria-group-title">${cat.cat}</div>
+      <table class="criteria-table">
+        ${cat.items.map(item=>`
+          <tr>
+            <td>${item.l}</td>
+            <td>${item.s==='pass'?'<span class="badge pass">✓ Đạt</span>':item.s==='partial'?'<span class="badge partial">⚠ Một phần</span>':'<span class="badge fail">✗ Chưa có</span>'}</td>
+          </tr>`).join('')}
+      </table>
+    </div>`).join('');
+  document.getElementById('criteria-container').innerHTML = critHtml;
+
+  // Revenue loss
+  const a = d.answers || {};
+  const lossPriority = [];
+  if((a.q1??0)<=1) lossPriority.push({key:'q1_low',sev:'red'});
+  if((a.q3??0)<=1) lossPriority.push({key:'q3_low',sev:'red'});
+  if((a.q4??0)<=1) lossPriority.push({key:'q4_low',sev:'red'});
+  if((a.q2??0)<=1) lossPriority.push({key:'q2_low',sev:'amber'});
+  if((a.q7??0)<=1) lossPriority.push({key:'q7_low',sev:'amber'});
+  if((a.q5??0)<=1) lossPriority.push({key:'q5_low',sev:'amber'});
+  if((a.q6??0)<=1) lossPriority.push({key:'q6_low',sev:'amber'});
+  if((a.q8??0)<=1) lossPriority.push({key:'q8_low',sev:'amber'});
+
+  const topLoss = lossPriority.slice(0,5);
+  document.getElementById('loss-heading').textContent = `${topLoss.length} điểm thất thoát doanh thu lớn nhất`;
+
+  document.getElementById('loss-container').innerHTML = topLoss.map((l,i)=>{
+    const def = LOSS_DEFS[l.key];
+    if(!def) return '';
+    return `
+    <div class="loss-card">
+      <div class="loss-card-header sev-${l.sev}">
+        <div class="loss-rank">#${i+1}</div>
+        <div>
+          <div class="loss-title">${def.title}</div>
+          <div class="loss-desc">${def.desc}</div>
+        </div>
+      </div>
+      <div class="loss-impact">
+        ${def.impacts.map(imp=>`<div class="loss-impact-item"><div class="loss-impact-lbl">⚠ Tác động</div><div class="loss-impact-val">${imp}</div></div>`).join('')}
+      </div>
+      <div class="loss-fix">${def.fix}</div>
+    </div>`;
+  }).join('');
+
+  // Roadmap
+  const rm = ROADMAPS[ind] || ROADMAPS.spa;
+  document.getElementById('roadmap-container').innerHTML = ['m1','m2','m3'].map(mk=>{
+    const m = rm[mk];
+    return `
+    <div class="roadmap-month">
+      <div class="month-header">
+        <div class="month-badge ${mk}">
+          <div class="month-badge-num">${mk==='m1'?'01':mk==='m2'?'02':'03'}</div>
+          THÁNG
+        </div>
+        <div>
+          <div class="month-title">${m.title}</div>
+          <div class="month-sub">${m.sub}</div>
+        </div>
+      </div>
+      <div class="roadmap-weeks">
+        ${m.weeks.map(w=>`
+          <div class="week-card">
+            <div class="week-label">${w.w}</div>
+            <div class="week-title">${w.title}</div>
+            <div class="week-tasks">
+              ${w.tasks.map(t=>`<div class="week-task">${t}</div>`).join('')}
+            </div>
+            <div class="week-kpi">🎯 ${w.kpi}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+  }).join('');
+
+  // Package
+  const pkg = PACKAGES[ind] || PACKAGES.spa;
+  document.getElementById('pkg-container').innerHTML=`
+    <div class="pkg-card">
+      <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Gói đề xuất cho ${IND_LABELS[ind]||ind}</div>
+      <div class="pkg-name">${pkg.name}</div>
+      <div style="font-size:13px;color:rgba(255,255,255,.55);margin-bottom:12px">Nền tảng: ${pkg.base} — ${pkg.price}</div>
+      <div style="font-size:13px;font-weight:600;color:var(--gold);margin-bottom:8px">Add-on ngành đề xuất:</div>
+      <div class="pkg-items">
+        ${pkg.addons.map(a=>`<div class="pkg-item"><div class="pkg-item-check">✓</div>${a}</div>`).join('')}
+      </div>
+      <div style="font-size:22px;font-weight:900;color:var(--gold);margin:16px 0 4px">Tổng đầu tư: ${pkg.total} triệu/năm</div>
+      <div class="pkg-roi">
+        <div class="pkg-roi-title">Ước tính hiệu quả đầu tư (ROI)</div>
+        <div class="pkg-roi-row"><span style="color:rgba(255,255,255,.65)">Cơ hội doanh thu thêm</span><span style="color:var(--gold);font-weight:700">${pkg.roi}</span></div>
+        <div class="pkg-roi-row"><span style="color:rgba(255,255,255,.65)">Thời gian hoàn vốn ước tính</span><span style="color:#86EFAC;font-weight:700">${pkg.payback}</span></div>
+        <div class="pkg-roi-row"><span style="color:rgba(255,255,255,.65)">Timeline triển khai</span><span style="font-weight:700;color:#fff">21 ngày</span></div>
+      </div>
+    </div>
+    <div style="background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:20px 24px">
+      <div style="font-size:14px;font-weight:700;color:var(--navy);margin-bottom:10px">Lưu ý quan trọng</div>
+      <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;color:var(--text-m)">
+        <div>• Giá trên <strong>chưa bao gồm</strong> phí ZNS/UID Zalo (trả trực tiếp cho Zalo theo lượt gửi thực tế)</div>
+        <div>• Gia hạn năm 2: giảm <strong>50% phí Mini App</strong> (tiết kiệm 5,4 – 15tr/năm)</div>
+        <div>• App nhân viên Loyalty Hub: <strong>miễn phí 10 user trọn đời</strong></div>
+        <div>• Kết nối Sapo POS: <strong>miễn phí</strong> (POS khác: +8,4tr)</div>
+        <div>• Giá có thể thay đổi — xác nhận với chuyên gia CNV trước khi ký hợp đồng</div>
+      </div>
+    </div>`;
+}
+
+function branchLabel(b){
+  return {1:'1 chi nhánh','2-3':'2–3 chi nhánh','4-10':'4–10 chi nhánh','10+':'Trên 10 chi nhánh'}[b] || b || '—';
+}
+
+init();
+</script>
+</body>
+</html>

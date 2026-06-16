@@ -651,6 +651,10 @@ def serve_upload(filename):
 def audit_page():
     return send_from_directory('.', 'audit.html')
 
+@app.route('/audit-report')
+def audit_report_page():
+    return send_from_directory('.', 'audit-report.html')
+
 @app.route('/blog')
 def blog_listing():
     return send_from_directory('.', 'blog.html')
