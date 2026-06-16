@@ -48,8 +48,17 @@ img{max-width:100%;display:block}
 .nav-menu{display:flex;align-items:center;gap:4px;margin-left:auto}
 .nav-link{padding:7px 13px;border-radius:8px;font-size:14px;font-weight:500;color:var(--text-m);transition:.2s;cursor:pointer}
 .nav-link:hover,.nav-link.active{color:var(--navy);background:var(--bg)}
-.nav-cta{margin-left:10px;background:var(--navy);color:#fff;padding:9px 20px;border-radius:8px;font-size:14px;font-weight:700;transition:.2s;border:none;cursor:pointer;font-family:inherit}
+.nav-cta{margin-left:10px;background:var(--navy);color:#fff;padding:9px 20px;border-radius:8px;font-size:14px;font-weight:700;transition:.2s;border:none;cursor:pointer;font-family:inherit;white-space:nowrap}
 .nav-cta:hover{background:var(--navy-d)}
+@media(max-width:600px){
+  .navbar .inner{padding:0 14px;gap:10px}
+  .nav-title{display:none}
+  .nav-name{font-size:13px}
+  .nav-cta{padding:8px 12px;font-size:12.5px;flex-shrink:0}
+  .topbar .inner{flex-wrap:nowrap;padding:6px 14px}
+  .topbar-left a:nth-child(2){display:none}
+  .topbar-right a{display:none}
+}
 /* HERO BLOG */
 .blog-hero{background:linear-gradient(135deg,var(--navy) 0%,#1a3a7c 55%,#1A56DB 100%);padding:56px 0 48px;text-align:center}
 .blog-hero .inner{max-width:720px;margin:0 auto;padding:0 24px}
