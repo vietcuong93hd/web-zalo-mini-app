@@ -1848,13 +1848,13 @@ function toggleFaq(i, btn) {
 <!-- ═══════════════════════════════════════
      AUDIT POPUP
 ═══════════════════════════════════════ -->
-<div id="audit-popup" style="display:none;position:fixed;inset:0;z-index:9000;pointer-events:none">
+<div id="audit-popup" style="display:none;position:fixed;inset:0;z-index:9000;pointer-events:none;align-items:flex-end;justify-content:center">
   <!-- Backdrop -->
   <div id="audit-backdrop" onclick="closeAuditPopup()" style="position:absolute;inset:0;background:rgba(0,0,0,.55);pointer-events:all;opacity:0;transition:opacity .35s"></div>
 
   <!-- Card -->
   <div id="audit-popup-card" style="
-    position:absolute;bottom:0;left:50%;transform:translateX(-50%) translateY(100%);
+    position:relative;z-index:1;transform:translateY(100%);
     width:min(480px,100%);background:#fff;border-radius:20px 20px 0 0;
     box-shadow:0 -8px 40px rgba(0,0,0,.25);pointer-events:all;
     transition:transform .45s cubic-bezier(.34,1.3,.64,1);overflow:hidden">
@@ -1915,18 +1915,20 @@ function toggleFaq(i, btn) {
 
   function openAuditPopup(){
     if(sessionStorage.getItem('audit_popup_closed')) return;
-    popup.style.display = 'block';
+    document.body.style.overflow = 'hidden';
+    popup.style.display = 'flex';
     requestAnimationFrame(()=>{
       requestAnimationFrame(()=>{
         back.style.opacity = '1';
-        card.style.transform = 'translateX(-50%) translateY(0)';
+        card.style.transform = 'translateY(0)';
       });
     });
   }
 
   window.closeAuditPopup = function(){
+    document.body.style.overflow = '';
     back.style.opacity = '0';
-    card.style.transform = 'translateX(-50%) translateY(100%)';
+    card.style.transform = 'translateY(100%)';
     sessionStorage.setItem('audit_popup_closed','1');
     setTimeout(()=>{ popup.style.display='none'; }, 400);
   };

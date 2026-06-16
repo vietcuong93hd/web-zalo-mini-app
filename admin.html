@@ -436,6 +436,16 @@ textarea{resize:vertical;min-height:120px}
         <input type="text" id="p-slug" placeholder="zalo-mini-app-fnb">
         <div class="form-hint">zalominiapp.vn/blog/<span id="slug-preview">...</span></div>
       </div>
+
+      <!-- FAQ Builder -->
+      <div class="form-group">
+        <label style="display:flex;justify-content:space-between;align-items:center">
+          <span>❓ FAQ Schema <span style="font-weight:400;color:var(--text-s);font-size:12px">(câu hỏi thường gặp — tạo rich snippet Google)</span></span>
+          <button type="button" onclick="addFaqItem()" style="background:var(--primary);color:#fff;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;font-family:inherit">+ Thêm câu hỏi</button>
+        </label>
+        <div id="faq-list" style="display:flex;flex-direction:column;gap:8px;margin-top:8px"></div>
+      </div>
+
       <div id="ai-result"></div>
     </div>
     <div style="display:flex;gap:10px;margin-top:20px;justify-content:flex-end">
@@ -465,6 +475,35 @@ function toggleSidebar(){
 function closeSidebar(){
   document.getElementById('sidebar').classList.remove('open');
   document.getElementById('sidebar-overlay').classList.remove('open');
+}
+
+// ── FAQ Builder ──────────────────────────────
+let faqCount = 0;
+function addFaqItem(q='', a=''){
+  const id = faqCount++;
+  const div = document.createElement('div');
+  div.className = 'faq-row';
+  div.id = 'faq-row-'+id;
+  div.style.cssText = 'border:1px solid var(--border);border-radius:8px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:8px';
+  div.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:12px;font-weight:600;color:var(--text-s)">Q${id+1}</span>
+      <button type="button" onclick="document.getElementById('faq-row-${id}').remove()" style="background:none;border:none;color:#EF4444;cursor:pointer;font-size:16px;line-height:1">×</button>
+    </div>
+    <input type="text" class="faq-q" placeholder="Câu hỏi (ví dụ: Zalo Mini App là gì?)" value="${q.replace(/"/g,'&quot;')}" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13.5px;font-family:inherit">
+    <textarea class="faq-a" rows="2" placeholder="Câu trả lời ngắn gọn, súc tích (50-300 ký tự)" style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;font-size:13.5px;font-family:inherit;resize:vertical">${a}</textarea>
+  `;
+  document.getElementById('faq-list').appendChild(div);
+}
+function collectFaqData(){
+  const rows = document.querySelectorAll('#faq-list .faq-row');
+  const result = [];
+  rows.forEach(row => {
+    const q = row.querySelector('.faq-q')?.value?.trim();
+    const a = row.querySelector('.faq-a')?.value?.trim();
+    if(q && a) result.push({q, a});
+  });
+  return result;
 }
 
 function showPage(page) {
@@ -1001,6 +1040,11 @@ function openPostModal(post=null) {
   document.getElementById('p-slug').value = post?.slug||'';
   document.getElementById('slug-preview').textContent = post?.slug||'...';
   document.getElementById('ai-result').innerHTML = '';
+  // Load FAQ
+  let faqs = [];
+  try { faqs = post?.faq_data ? (typeof post.faq_data === 'string' ? JSON.parse(post.faq_data) : post.faq_data) : []; } catch(e){}
+  document.getElementById('faq-list').innerHTML = '';
+  (faqs||[]).forEach(item => addFaqItem(item.q, item.a));
   // Image
   document.getElementById('p-image-url').value = post?.image_url||'';
   document.getElementById('p-image-url-manual').value = post?.image_url||'';
@@ -1118,6 +1162,7 @@ async function savePost() {
     seo_title: document.getElementById('p-seo-title').value,
     seo_description: document.getElementById('p-seo-desc').value,
     image_url: document.getElementById('p-image-url').value || null,
+    faq_data: collectFaqData(),
   };
   if (!data.title) { toast('⚠️ Nhập tiêu đề bài viết'); return; }
 

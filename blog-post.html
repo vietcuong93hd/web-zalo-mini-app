@@ -10,6 +10,23 @@
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="ZaloMiniApp.com">
 <meta property="og:image" content="https://www.zalominiapp.com/og-image.png">
+<!-- Schema.org structured data — populated by JS -->
+<script type="application/ld+json" id="schema-person">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Cuong CNV",
+  "jobTitle": "Zalo Marketing Consultant",
+  "url": "https://www.zalominiapp.com",
+  "image": "https://www.zalominiapp.com/uploads/avt.png",
+  "sameAs": [
+    "https://zalo.me/0833681368"
+  ],
+  "knowsAbout": ["Zalo Marketing", "Zalo Mini App", "Zalo OA", "CDP Marketing Automation"]
+}
+</script>
+<script type="application/ld+json" id="schema-article"></script>
+<script type="application/ld+json" id="schema-faq"></script>
 <!-- Google Analytics GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-10513P8FER"></script>
 <script>
@@ -94,6 +111,16 @@ article.post{min-width:0}
 .post-content tr:nth-child(even) td{background:var(--bg)}
 .post-content blockquote{border-left:4px solid var(--blue);background:var(--blue-light);padding:16px 20px;border-radius:0 8px 8px 0;margin:20px 0;font-style:italic;color:var(--text-m)}
 .post-content img{border-radius:10px;margin:20px 0;box-shadow:0 4px 16px rgba(0,0,0,.08)}
+/* FAQ Block */
+.faq-block{margin:40px 0;border-top:2px solid var(--border);padding-top:28px}
+.faq-block h2{font-size:20px;font-weight:800;color:var(--navy);margin-bottom:16px}
+.faq-item{border:1px solid var(--border);border-radius:10px;margin-bottom:10px;overflow:hidden}
+.faq-item summary{padding:14px 18px;font-weight:600;font-size:15px;color:var(--navy);cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:'＋';font-size:18px;color:var(--gold);flex-shrink:0;transition:.2s}
+.faq-item[open] summary::after{content:'－'}
+.faq-item[open] summary{background:var(--blue-light);color:var(--blue)}
+.faq-ans{padding:14px 18px 16px;font-size:14.5px;line-height:1.75;color:var(--text-m);border-top:1px solid var(--border);background:#fafafa}
 .post-content figure{margin:20px 0}
 .post-content figure img{width:100%}
 .post-content figcaption{font-size:13px;color:var(--text-s);text-align:center;margin-top:8px}
@@ -318,19 +345,39 @@ async function loadPost(){
     document.getElementById('page-desc').setAttribute('content', p.seo_description || p.excerpt || '');
     document.getElementById('page-canonical').setAttribute('href', `https://www.zalominiapp.com/blog/${p.slug}`);
 
-    // Schema Article
-    const schema = {
+    // Schema Article (cập nhật thẻ đã có sẵn trong <head>)
+    const author = {"@type":"Person","name":"Cuong CNV","url":"https://www.zalominiapp.com","image":"https://www.zalominiapp.com/uploads/avt.png"};
+    const articleSchema = {
       "@context":"https://schema.org","@type":"Article",
-      "headline": p.title,
+      "headline": p.seo_title || p.title,
       "description": p.seo_description || p.excerpt || '',
-      "author":{"@type":"Person","name":"Nguyễn Viết Cường","url":"https://www.zalominiapp.com"},
-      "publisher":{"@type":"Organization","name":"ZaloMiniApp.com","url":"https://www.zalominiapp.com"},
-      "datePublished": p.published_at || p.created_at,
-      "dateModified": p.updated_at || p.created_at,
-      "mainEntityOfPage": `https://www.zalominiapp.com/blog/${p.slug}`
+      "author": author,
+      "publisher":{"@type":"Organization","name":"ZaloMiniApp.com","url":"https://www.zalominiapp.com","logo":{"@type":"ImageObject","url":"https://www.zalominiapp.com/uploads/avt.png"}},
+      "datePublished": (p.published_at || p.created_at || '').slice(0,10),
+      "dateModified": (p.updated_at || p.created_at || '').slice(0,10),
+      "image": p.image_url || "https://www.zalominiapp.com/og-image.png",
+      "mainEntityOfPage": {"@type":"WebPage","@id":`https://www.zalominiapp.com/blog/${p.slug}`},
+      "keywords": p.tags || p.focus_keyword || '',
+      "wordCount": p.word_count || 0
     };
-    const s = document.createElement('script'); s.type='application/ld+json'; s.textContent=JSON.stringify(schema);
-    document.head.appendChild(s);
+    document.getElementById('schema-article').textContent = JSON.stringify(articleSchema);
+
+    // FAQ Schema
+    let faqItems = [];
+    try { faqItems = p.faq_data ? (typeof p.faq_data === 'string' ? JSON.parse(p.faq_data) : p.faq_data) : []; } catch(e){}
+    if(faqItems && faqItems.length > 0){
+      const faqSchema = {
+        "@context":"https://schema.org","@type":"FAQPage",
+        "mainEntity": faqItems.map(q=>({
+          "@type":"Question","name":q.q,
+          "acceptedAnswer":{"@type":"Answer","text":q.a}
+        }))
+      };
+      document.getElementById('schema-faq').textContent = JSON.stringify(faqSchema);
+      // Render FAQ block in content
+      const faqHtml = `<div class="faq-block"><h2>Câu hỏi thường gặp</h2>${faqItems.map(q=>`<details class="faq-item"><summary>${q.q}</summary><div class="faq-ans">${q.a}</div></details>`).join('')}</div>`;
+      document.getElementById('post-content').insertAdjacentHTML('beforeend', faqHtml);
+    }
 
     // Render
     const displayTitle = p.title.toUpperCase() === p.title ? p.title.charAt(0).toUpperCase() + p.title.slice(1).toLowerCase() : p.title;
@@ -382,7 +429,12 @@ async function submitConsult(){
   const phone = document.getElementById('c-phone').value.trim();
   if(!name||!phone){ alert('Vui lòng điền họ tên và số điện thoại'); return; }
   await fetch('/api/leads',{method:'POST',headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({name,phone,industry:document.getElementById('c-industry').value,source:'blog-post',notes:'Từ bài: '+document.title})});
+    body:JSON.stringify({name,phone,industry:document.getElementById('c-industry').value,source:'blog-post',
+      notes:'Từ bài: '+document.title,
+      landing_page:location.pathname,
+      utm_source:new URLSearchParams(location.search).get('utm_source')||'',
+      utm_medium:new URLSearchParams(location.search).get('utm_medium')||'',
+      referrer:document.referrer||''})});
   document.getElementById('consult-form-inner').style.display='none';
   document.getElementById('consult-success-inner').style.display='block';
 }

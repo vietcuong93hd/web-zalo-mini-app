@@ -377,6 +377,12 @@ def init_db():
         "ALTER TABLE keywords ADD COLUMN impressions INTEGER DEFAULT 0",
         "ALTER TABLE keywords ADD COLUMN ctr REAL DEFAULT 0",
         "ALTER TABLE keywords ADD COLUMN updated_at TEXT",
+        "ALTER TABLE posts ADD COLUMN faq_data TEXT",
+        "ALTER TABLE posts ADD COLUMN schema_type TEXT DEFAULT 'Article'",
+        "ALTER TABLE leads ADD COLUMN landing_page TEXT",
+        "ALTER TABLE leads ADD COLUMN utm_source TEXT",
+        "ALTER TABLE leads ADD COLUMN utm_medium TEXT",
+        "ALTER TABLE leads ADD COLUMN referrer TEXT",
         """CREATE TABLE IF NOT EXISTS users (
             id SERIAL PRIMARY KEY,
             username TEXT UNIQUE NOT NULL,
@@ -797,14 +803,16 @@ def create_post():
     published_at = datetime.now().isoformat() if d.get('status') == 'published' else None
     conn = get_db()
     try:
+        faq_raw = d.get('faq_data')
+        faq_data = json.dumps(faq_raw, ensure_ascii=False) if isinstance(faq_raw, list) else (faq_raw or '')
         c = conn.execute("""INSERT INTO posts
-            (title,slug,content,excerpt,industry,tags,status,post_type,kpi_data,focus_keyword,seo_title,seo_description,seo_score,word_count,published_at)
-            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+            (title,slug,content,excerpt,industry,tags,status,post_type,kpi_data,focus_keyword,seo_title,seo_description,seo_score,word_count,published_at,faq_data)
+            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
             (title, slug, content, d.get('excerpt',''), d.get('industry',''),
              d.get('tags',''), d.get('status','draft'),
              d.get('post_type','blog'), d.get('kpi_data',''),
              d.get('focus_keyword',''),
-             d.get('seo_title',''), d.get('seo_description',''), seo_score, word_count, published_at))
+             d.get('seo_title',''), d.get('seo_description',''), seo_score, word_count, published_at, faq_data))
         conn.commit()
         post_id = c.lastrowid
     except Exception as e:
@@ -830,12 +838,15 @@ def update_post(post_id):
         published_at = existing['published_at'] if existing and existing['published_at'] else datetime.now().isoformat()
     updated_at = datetime.now().isoformat()
     conn = get_db()
+    faq_raw = d.get('faq_data')
+    faq_data = json.dumps(faq_raw, ensure_ascii=False) if isinstance(faq_raw, list) else (faq_raw or '')
     conn.execute("""UPDATE posts SET
         title=?, content=?, excerpt=?, industry=?, tags=?, status=?,
         post_type=?, kpi_data=?,
         focus_keyword=?, seo_title=?, seo_description=?,
         seo_score=?, word_count=?, published_at=?,
         image_url=COALESCE(?, image_url),
+        faq_data=?,
         updated_at=?
         WHERE id=?""",
         (d.get('title'), content, d.get('excerpt'), d.get('industry'),
@@ -844,7 +855,7 @@ def update_post(post_id):
          d.get('focus_keyword'),
          d.get('seo_title'), d.get('seo_description'),
          seo_score, word_count, published_at,
-         d.get('image_url'), updated_at, post_id))
+         d.get('image_url'), faq_data, updated_at, post_id))
     conn.commit()
     conn.close()
     return jsonify({'ok': True, 'seo_score': seo_score})
@@ -912,8 +923,9 @@ def create_lead():
     # Audit tool tự set source trong note — detect từ notes
     if 'Audit Tool' in notes and source == 'website':
         source = 'audit_tool'
-    c = conn.execute("INSERT INTO leads (phone,name,email,industry,source,notes) VALUES (?,?,?,?,?,?)",
-        (d.get('phone'), d.get('name'), d.get('email'), d.get('industry'), source, notes))
+    c = conn.execute("INSERT INTO leads (phone,name,email,industry,source,notes,landing_page,utm_source,utm_medium,referrer) VALUES (?,?,?,?,?,?,?,?,?,?)",
+        (d.get('phone'), d.get('name'), d.get('email'), d.get('industry'), source, notes,
+         d.get('landing_page',''), d.get('utm_source',''), d.get('utm_medium',''), d.get('referrer','')))
     conn.commit()
     lead_id = c.lastrowid
     conn.close()
@@ -1427,11 +1439,20 @@ def dashboard_stats():
 def sitemap():
     from flask import Response
     conn = get_db()
-    posts = conn.execute("SELECT slug, updated_at FROM posts WHERE status=?", ('published',)).fetchall()
+    posts = conn.execute("SELECT slug, updated_at, published_at FROM posts WHERE status=?", ('published',)).fetchall()
     conn.close()
-    urls = ['<url><loc>https://www.zalominiapp.com/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>']
+    today = datetime.now().strftime('%Y-%m-%d')
+    static_pages = [
+        ('https://www.zalominiapp.com/', '1.0', 'weekly', today),
+        ('https://www.zalominiapp.com/blog', '0.9', 'daily', today),
+        ('https://www.zalominiapp.com/audit', '0.8', 'monthly', today),
+    ]
+    urls = []
+    for loc, pri, freq, mod in static_pages:
+        urls.append(f'<url><loc>{loc}</loc><lastmod>{mod}</lastmod><changefreq>{freq}</changefreq><priority>{pri}</priority></url>')
     for p in posts:
-        urls.append('<url><loc>https://www.zalominiapp.com/blog/' + p['slug'] + '</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>')
+        mod = (p['updated_at'] or p['published_at'] or today)[:10]
+        urls.append(f'<url><loc>https://www.zalominiapp.com/blog/{p["slug"]}</loc><lastmod>{mod}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>')
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(urls) + '</urlset>'
     return Response(xml, mimetype='application/xml')
 
