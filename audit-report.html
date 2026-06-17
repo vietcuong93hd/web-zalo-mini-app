@@ -19,7 +19,25 @@
   --bg:#F8F7F3;
 }
 body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6}
-@media print{body{background:#fff}.no-print{display:none!important}.page-break{page-break-before:always}}
+@media print{
+  *{-webkit-print-color-adjust:exact!important;print-color-adjust:exact!important}
+  body{background:#fff}
+  .no-print{display:none!important}
+  .page-break{page-break-before:always}
+  .cover{min-height:auto;padding:40px 40px 60px;page-break-after:always}
+  .cover-score-big{position:static;transform:none;margin-top:32px}
+  .report-body{padding:0 32px 40px}
+  .section{margin-bottom:32px}
+  .loss-card,.week-card,.pkg-card{break-inside:avoid}
+  .criteria-group{break-inside:avoid}
+  .flow-card{break-inside:avoid}
+  /* Print logo header on every page after cover */
+  .report-body::before{
+    content:'';display:block;height:48px;
+    background:var(--navy);border-radius:0 0 8px 8px;
+    margin:0 -32px 24px;
+  }
+}
 
 /* ── COVER ── */
 .cover{background:linear-gradient(135deg,var(--navy) 0%,#1A3570 60%,#0D3A73 100%);min-height:100vh;display:flex;flex-direction:column;padding:60px 48px;position:relative;overflow:hidden}
@@ -143,6 +161,25 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--te
 .cta-btn{display:inline-block;padding:14px 36px;background:var(--navy);color:#fff;border-radius:10px;font-size:14px;font-weight:700;text-decoration:none;margin:4px}
 .cta-btn.secondary{background:#fff;color:var(--navy);border:2px solid var(--navy)}
 
+/* ── FLOW CARDS ── */
+.flow-card{background:#fff;border:1.5px solid var(--border);border-radius:14px;margin-bottom:20px;overflow:hidden}
+.flow-card-header{padding:16px 20px;background:var(--navy);display:flex;align-items:flex-start;gap:14px}
+.flow-icon{width:40px;height:40px;background:rgba(232,160,32,.2);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.flow-title{font-size:16px;font-weight:800;color:#fff;margin-bottom:4px}
+.flow-goal{font-size:12px;color:rgba(255,255,255,.6);line-height:1.5}
+.flow-tool-row{padding:10px 20px;background:var(--blue-lt);border-bottom:1px solid #BFDBF7;font-size:12px;color:var(--blue);font-weight:600}
+.flow-tool-row span{font-weight:400;color:var(--text-m)}
+.flow-steps{padding:16px 20px}
+.flow-step{display:flex;gap:14px;margin-bottom:14px}
+.flow-step:last-child{margin-bottom:0}
+.flow-step-num{width:26px;height:26px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;color:#fff;flex-shrink:0;margin-top:1px}
+.flow-step-body{}
+.flow-step-title{font-size:13px;font-weight:700;color:var(--navy);margin-bottom:3px}
+.flow-step-desc{font-size:12px;color:var(--text-m);line-height:1.6}
+.flow-kpi-row{padding:12px 20px;background:var(--teal-lt);border-top:1px solid #A7F3D0;display:flex;gap:16px;flex-wrap:wrap}
+.flow-kpi-item{font-size:12px;font-weight:700;color:var(--teal)}
+.flow-kpi-item span{font-weight:400;color:var(--text-m);margin-right:4px}
+
 /* ── PRINT BTN ── */
 .print-bar{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;justify-content:space-between}
 .print-bar-title{font-size:13px;font-weight:700;color:var(--navy)}
@@ -247,16 +284,23 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--te
     <div id="loss-container"></div>
   </div>
 
-  <!-- 4. ROADMAP 90 NGÀY -->
+  <!-- 4. FLOW CHI TIẾT THEO NGÀNH -->
   <div class="section page-break">
-    <div class="section-title">04 — Lộ trình hành động</div>
+    <div class="section-title">04 — Flow vận hành</div>
+    <div class="section-heading" id="flow-heading">Flow chi tiết từng bước — cá nhân hóa theo ngành</div>
+    <div id="flow-container"></div>
+  </div>
+
+  <!-- 5. ROADMAP 90 NGÀY -->
+  <div class="section page-break">
+    <div class="section-title">05 — Lộ trình hành động</div>
     <div class="section-heading">Roadmap 90 ngày — cá nhân hóa theo ngành</div>
     <div id="roadmap-container"></div>
   </div>
 
-  <!-- 5. GÓI ĐỀ XUẤT -->
+  <!-- 6. GÓI ĐỀ XUẤT -->
   <div class="section">
-    <div class="section-title">05 — Đề xuất giải pháp</div>
+    <div class="section-title">06 — Đề xuất giải pháp</div>
     <div class="section-heading">Gói giải pháp phù hợp & mức đầu tư</div>
     <div id="pkg-container"></div>
   </div>
@@ -507,6 +551,264 @@ const PACKAGES = {
   auto:{name:'Combo Tiêu Chuẩn + Add-on Auto',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Quản lý xe & odoo: +10tr','Đánh giá đơn hàng: +5tr','Phiếu khảo sát: +5tr'],total:'40,4',roi:'Tăng 20% tỉ lệ bảo dưỡng đúng hẹn → thêm 2–5 xe/tháng quay lại',payback:'2–3 tháng'},
   fmcg:{name:'Combo Chuyên Nghiệp + Kênh D2C',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['QR tích điểm qua đại lý: +35tr','Affiliate Mở rộng: +60tr (sau tháng 3)','Gamification Gói 2: +15tr'],total:'93,2 – 153,2',roi:'Data end-user tăng 3x + D2C kênh Zalo không phụ thuộc sàn',payback:'4–6 tháng'},
   fitness:{name:'Combo Tiêu Chuẩn + Add-on Fitness',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Gói PT & quản lý gói tập: +10tr','Topup thẻ nạp buổi: +10tr','Booking PT: +5tr','Gamification Gói 1: +9tr'],total:'54,4',roi:'Renewal rate tăng 20–25% → thêm 15–40tr/tháng với 300 thành viên',payback:'2–3 tháng'},
+};
+
+// ═══════════════════════════════════════════════════════
+// FLOW DATA (per industry)
+// ═══════════════════════════════════════════════════════
+const FLOWS = {
+  spa:[
+    {icon:'💆',title:'Flow Chăm Sóc Sau Liệu Trình',goal:'Tăng tái mua liệu trình tiếp theo, giảm churn sau lần đầu trải nghiệm',tools:'ZNS chăm sóc + Tag phân nhóm + Broadcast theo trạng thái liệu trình',
+     steps:[
+       {t:'Gắn tag KH sau liệu trình',d:'Ngay khi kết thúc dịch vụ, nhân viên gắn tag "da_dau", "giam_can", "cham_soc_toc"... trong CDP để phân loại đúng nhu cầu.'},
+       {t:'ZNS nhắc nhở sau 3 ngày',d:'Gửi ZNS "Xin chào [Tên], da bạn đang ở giai đoạn phục hồi tốt nhất. Đặt lịch tái điều trị để duy trì kết quả?" kèm nút CTA Đặt lịch ngay.'},
+       {t:'Broadcast ưu đãi upgrade',d:'Sau 7 ngày nếu chưa book, gửi tin broadcast kèm ưu đãi "Mua combo 5 buổi giảm 15% — chỉ trong tuần này" nhắm đúng nhóm tag đã gắn.'},
+       {t:'Phiếu khảo sát 5 sao',d:'Sau liệu trình, gửi phiếu khảo sát nhanh 2 câu hỏi → điểm dưới 4 tự động alert manager xử lý ngay, điểm 5 mời chia sẻ review.'},
+       {t:'Nhắc lịch bảo dưỡng định kỳ',d:'T+30 ngày tự động gửi ZNS nhắc lịch bảo dưỡng theo liệu trình (ví dụ: "Da bạn cần được chăm sóc định kỳ mỗi 4 tuần để duy trì kết quả tốt nhất").'},
+     ],
+     kpis:['Tái booking rate: +30–45%','Churn sau lần đầu: giảm 20%','Review 5★: tăng 3x']},
+    {icon:'🎁',title:'Flow Loyalty & Giữ Chân Thành Viên',goal:'Tăng CLV bằng cách đưa KH lên tier cao hơn và giữ renewal',tools:'Mini App Loyalty + Topup thẻ + ZNS sinh nhật + Gamification',
+     steps:[
+       {t:'Kích hoạt thẻ thành viên trong Mini App',d:'KH mua lần đầu → mời tải Mini App, nhận điểm chào mừng 100 điểm → tự động vào tier Bronze.'},
+       {t:'Cơ chế tích điểm mỗi lần dùng dịch vụ',d:'Mỗi 100.000đ = 1 điểm. Đổi điểm lấy voucher dịch vụ (500 điểm = 1 buổi skincare cơ bản).'},
+       {t:'ZNS chúc mừng sinh nhật',d:'Auto gửi ZNS sinh nhật + voucher "Tặng bạn 1 buổi mask miễn phí vào ngày sinh nhật" → đặt lịch 30 ngày để nhận.'},
+       {t:'Alert nâng tier',d:'Khi KH sắp lên Silver/Gold, tự động gửi tin "Bạn chỉ cần thêm 200.000đ để lên hạng Gold — tặng thêm 5% mỗi lần dùng dịch vụ" → tạo urgency.'},
+       {t:'Renewal nhắc gia hạn thẻ/gói',d:'10 ngày trước hết hạn gói, auto ZNS "Gói chăm sóc của bạn sắp hết hạn. Gia hạn ngay hôm nay để giữ nguyên tier và điểm tích lũy".'},
+     ],
+     kpis:['CLV tăng 40–60%','Renewal rate: 65–75%','Tier Gold mua nhiều hơn 2.8x']},
+    {icon:'📣',title:'Flow Referral — Giới Thiệu Bạn Bè',goal:'Tăng KH mới với chi phí thấp thông qua KH hiện tại',tools:'Affiliate Mini App + ZNS mã giới thiệu',
+     steps:[
+       {t:'Cấp mã giới thiệu cá nhân hóa',d:'Mỗi KH được cấp 1 mã unique trong Mini App (VD: SPA-NGUYENVAN). Chia sẻ qua Zalo/Zalo Story.'},
+       {t:'KH mới dùng mã → cả 2 nhận quà',d:'Người giới thiệu nhận 100 điểm loyalty. Người được giới thiệu nhận voucher "Giảm 10% lần đầu" → tạo động lực 2 chiều.'},
+       {t:'Leaderboard giới thiệu hàng tháng',d:'Mini App hiển thị top 5 KH giới thiệu nhiều nhất tháng → tặng 1 buổi dịch vụ miễn phí cho top 1 → tạo hiệu ứng lan truyền.'},
+     ],
+     kpis:['KH mới từ referral: 20–35%','CPL thấp hơn quảng cáo 60–70%']},
+    {icon:'📅',title:'Flow Đặt Lịch Tự Động',goal:'Giảm drop-off khi book lịch, tăng điền đầy slot trống',tools:'Mini App Booking + ZNS xác nhận + Nhắc lịch',
+     steps:[
+       {t:'KH book lịch qua Mini App',d:'Chọn dịch vụ → chọn kỹ thuật viên → chọn giờ còn trống → xác nhận. Không cần gọi điện.'},
+       {t:'ZNS xác nhận đặt lịch ngay lập tức',d:'"Lịch hẹn của bạn đã được xác nhận: [Dịch vụ] lúc [Giờ], [Ngày]. Chuyên viên: [Tên]." Kèm nút Xem lịch / Đổi lịch.'},
+       {t:'Nhắc lịch trước 2 giờ',d:'ZNS auto "Nhắc nhở: Bạn có lịch hẹn tại [Spa] sau 2 tiếng nữa. Cần đổi lịch? →" — giảm no-show 40%.'},
+       {t:'Follow-up nếu huỷ lịch',d:'Khi KH huỷ → auto ZNS "Bạn muốn đặt lịch vào thời điểm khác?" kèm gợi ý 3 slot còn trống trong tuần.'},
+     ],
+     kpis:['No-show rate: giảm 35–40%','Slot đặt online: 50–70% tổng slot','Đặt lịch ngoài giờ: tăng 25%']},
+    {icon:'📊',title:'Flow Đo Lường ROI Zalo',goal:'Biết chính xác Zalo OA đóng góp bao nhiêu doanh thu mỗi tháng',tools:'CDP Dashboard + Tag campaign + ZNS tracking',
+     steps:[
+       {t:'Gắn UTM/tag cho từng chiến dịch ZNS',d:'Mỗi lần gửi broadcast/ZNS đều gắn tag campaign (VD: "zns_q4_renewal_spa"). CDP tracking click và conversion.'},
+       {t:'Dashboard doanh thu theo kênh',d:'CDP tổng hợp: KH từ Zalo vs walk-in vs quảng cáo → doanh thu, số lần mua, AOV theo từng nguồn.'},
+       {t:'Báo cáo tự động mỗi tuần',d:'Mỗi sáng Thứ 2 CDP gửi report tóm tắt qua Zalo cho owner: Doanh thu tuần, open rate, KH quay lại, top dịch vụ bán chạy.'},
+     ],
+     kpis:['Biết ROI mỗi đồng chi vào Zalo','Tối ưu budget theo kênh hiệu quả nhất']},
+  ],
+  fnb:[
+    {icon:'🍽',title:'Flow Giữ Chân KH Thường Xuyên',goal:'Tăng frequency từ 2 lần/tháng lên 3+ lần/tháng',tools:'Loyalty Mini App + ZNS personalized + Tag theo món ăn yêu thích',
+     steps:[
+       {t:'Check-in Zalo mỗi lần đến',d:'KH quét QR tại quầy → tích điểm tự động. CDP ghi lại tần suất ghé, giờ đến, món hay gọi.'},
+       {t:'ZNS gợi ý dựa trên lịch sử',d:'"Chào [Tên], hôm qua bạn thử Bún bò mới của chúng tôi chưa? KH hay ghé thứ 5 thường gọi kèm Bột chiên — thử combo hôm nay không?" → personalization tạo cảm giác được quan tâm.'},
+       {t:'Ưu đãi "Khung giờ vàng" cho nhóm ít ghé',d:'KH không ghé 14 ngày → ZNS "Nhớ [Tên] lắm! Happy hour 15–17h: giảm 20% cho bàn 2 người" → fill slot ít khách.'},
+       {t:'Đặt bàn trước qua Mini App',d:'Chọn ngày giờ → chọn số khách → ghi chú đặc biệt → nhận mã xác nhận. Không cần gọi điện.'},
+       {t:'Voucher combo upsell',d:'Sau 3 lần ghé → gợi ý "Gói combo gia đình 4 người giảm 10% — đặt ngay cho cuối tuần" → tăng party size và AOV.'},
+       {t:'Phiếu đánh giá nhanh sau ăn',d:'5 phút sau giờ check-out, ZNS "Bữa ăn hôm nay thế nào? [⭐⭐⭐⭐⭐]" — 1 cú tap, dưới 4★ manager nhận alert ngay.'},
+     ],
+     kpis:['Frequency: 2 → 2.8 lần/tháng','AOV tăng 15–20%','Churn 30 ngày giảm 35%']},
+    {icon:'📦',title:'Flow Pick-Up & Pre-Order',goal:'Khai thác doanh thu ngoài giờ cao điểm, tăng đơn take-away',tools:'Mini App Pick-Up + ZNS xác nhận + Thanh toán online',
+     steps:[
+       {t:'KH đặt order trước qua Mini App',d:'Chọn món → chọn giờ lấy → thanh toán online (VNPay/MoMo) hoặc COD → nhận mã đơn.'},
+       {t:'ZNS xác nhận + ETA',d:'"Đơn #1234 của bạn đang được chuẩn bị. Dự kiến sẵn sàng lúc 11:45. Vui lòng đến cửa số 2 để nhận." → giảm thời gian chờ tại quầy.'},
+       {t:'Upsell trước giờ lấy',d:'15 phút trước giờ pick-up: ZNS "Bạn có muốn thêm [Tráng miệng mới] không? Giảm 10% nếu thêm ngay hôm nay" → tăng AOV.'},
+       {t:'Review sau mỗi pick-up',d:'30 phút sau lấy hàng: ZNS khảo sát nhanh + mã giảm giá 10% cho đơn pick-up tiếp theo.'},
+     ],
+     kpis:['Đơn pick-up: 15–25% tổng doanh thu','AOV pick-up cao hơn dine-in 8%','Giảm quá tải cao điểm 20%']},
+    {icon:'🎰',title:'Flow Gamification — Thẻ Tích Điểm',goal:'Tạo thói quen ghé thường xuyên và giới thiệu bạn bè',tools:'Mini App Gamification Gói 1 + Spin vòng quay + Daily check-in',
+     steps:[
+       {t:'Check-in hàng ngày tích điểm',d:'Mở Mini App mỗi ngày → nhận 5 điểm bonus "điểm chuyên cần" → 7 ngày liên tiếp nhận thêm 50 điểm lớn.'},
+       {t:'Vòng quay may mắn khi đủ điểm',d:'Mỗi 200 điểm → 1 lượt spin: trúng voucher 20–50k, bữa ăn miễn phí, hoặc "thêm 100 điểm". Hiển thị trực tiếp trong Mini App.'},
+       {t:'Challenge tháng',d:'"Ghé 5 lần trong tháng 7 — nhận voucher 200k" → hiển thị progress bar trong Mini App → tạo commitment.'},
+       {t:'Leaderboard bạn bè',d:'So điểm với bạn Zalo trong cùng quán → tạo social competition thú vị → chia sẻ tự nhiên.'},
+     ],
+     kpis:['DAU Mini App tăng 40%','Frequency tăng 1.2 lần/tháng','Referral organic tăng 25%']},
+    {icon:'🏢',title:'Flow Quản Lý Chuỗi & Đồng Bộ Dữ Liệu',goal:'Một hệ thống dữ liệu cho toàn chuỗi, không phân mảnh theo chi nhánh',tools:'CDP Multi-branch + POS Integration + Dashboard tổng hợp',
+     steps:[
+       {t:'Kết nối tất cả chi nhánh vào 1 CDP',d:'Mỗi POS tại mỗi chi nhánh sync realtime vào CDP trung tâm → owner thấy toàn bộ trên 1 dashboard.'},
+       {t:'KH dùng thẻ loyalty ở bất kỳ chi nhánh nào',d:'Quét QR → điểm cộng dồn toàn chuỗi → không phải dùng thẻ riêng từng chi nhánh.'},
+       {t:'Phân tích KH theo khu vực',d:'Chi nhánh nào phục vụ KH từ quận nào → tối ưu menu, giờ mở cửa, chương trình khuyến mãi theo từng địa bàn.'},
+       {t:'Alert bất thường theo chi nhánh',d:'Doanh thu giảm >15% so với cùng kỳ → tự động alert manager khu vực → xử lý ngay trong ngày.'},
+     ],
+     kpis:['Đồng bộ data 100% real-time','Giảm 80% công việc báo cáo thủ công','Ra quyết định mở chi nhánh có data']},
+    {icon:'📲',title:'Flow ZNS Chiến Dịch Theo Mùa',goal:'Tối đa doanh thu dịp lễ, cuối tuần, happy hour',tools:'ZNS Campaign + Segment theo RFM + Lịch tự động hóa',
+     steps:[
+       {t:'Segment KH theo RFM',d:'CDP phân nhóm: Champions (mua thường xuyên, gần đây) / At Risk (lâu chưa ghé) / New KH → mỗi nhóm nhận message khác nhau.'},
+       {t:'Chiến dịch cuối tuần thứ Sáu',d:'Mỗi thứ Sáu 10h: "Cuối tuần này có kế hoạch chưa? Book bàn trước nhận 1 ly nước welcome miễn phí" → nhắm nhóm hay ghé cuối tuần.'},
+       {t:'Campaign phục hồi KH ngủ đông',d:'"Lâu rồi không gặp [Tên]! Chúng tôi có món mới tháng này — tặng bạn voucher 100k để trở lại" → nhắm nhóm không ghé 30+ ngày.'},
+       {t:'Post-campaign analytics',d:'Sau mỗi campaign: mở rate, click rate, conversion (đặt bàn), doanh thu phát sinh → tự động vào dashboard để compare.'},
+     ],
+     kpis:['Open rate ZNS: 35–60%','Campaign ROI: 5–15x chi phí ZNS','Tỉ lệ tái ghé từ "ngủ đông": 15–25%']},
+    {icon:'📊',title:'Flow Tracking Doanh Thu Zalo',goal:'Biết chính xác ZNS/Mini App đóng góp bao nhiêu vào doanh thu tháng',tools:'CDP Analytics + Revenue Attribution + KPI Dashboard',
+     steps:[
+       {t:'Gắn tag cho từng kênh giao tiếp',d:'ZNS birthday, ZNS campaign, broadcast nhắc nhở... mỗi cái có tag riêng → CDP theo dõi KH từ message nào chuyển đổi.'},
+       {t:'Dashboard doanh thu theo nguồn',d:'Tháng này Zalo mang về bao nhiêu? → Xem breakdown: ZNS birthday 12%, broadcast friday 23%, pick-up online 35%... → biết kênh nào ngon nhất.'},
+       {t:'A/B test nội dung ZNS',d:'Gửi 2 phiên bản message cho 2 nhóm ngẫu nhiên → so sánh open rate và conversion → nhân bản bản thắng.'},
+     ],
+     kpis:['Biết % doanh thu từ Zalo','Tối ưu budget: cắt kênh kém, nhân kênh tốt','ROI Zalo campaign: đo chính xác']},
+  ],
+  retail:[
+    {icon:'🛍',title:'Flow Chuyển Đổi Người Theo Dõi → Người Mua',goal:'KH follow OA nhưng chưa mua → push họ vào phễu mua hàng đầu tiên',tools:'Broadcast phân đoạn + ZNS ưu đãi first-buy + Mini App Ecom',
+     steps:[
+       {t:'Phân đoạn KH chưa mua',d:'CDP lọc nhóm "Follow OA nhưng 0 giao dịch" → segment riêng để nhắm thông điệp phù hợp.'},
+       {t:'Broadcast "Cơ hội đầu tiên"',d:'"Chào [Tên]! Cảm ơn bạn đã quan tâm đến [Brand]. Đơn đầu tiên giảm ngay 15% — chỉ hôm nay" → tạo urgency + giảm rào cản lần đầu.'},
+       {t:'Hướng dẫn mua qua Mini App',d:'Kèm link vào Mini App Ecom → flow mua nhanh 3 bước: Chọn → Thanh toán → Nhận hàng/Lấy tại cửa hàng.'},
+       {t:'ZNS nhắc giỏ hàng bỏ dở',d:'KH thêm vào giỏ nhưng chưa thanh toán → sau 2h gửi ZNS "Giỏ hàng của bạn đang chờ. Còn [X] sản phẩm — hoàn tất ngay để nhận free ship?" → recover abandoned cart.'},
+       {t:'Review sau đơn đầu tiên',d:'ZNS 2 ngày sau giao: "Sản phẩm có vừa ý không? Đánh giá → nhận 50 điểm thành viên cho đơn sau".'},
+     ],
+     kpis:['Tỉ lệ chuyển đổi follow→mua: 8–15%','Abandoned cart recovery: 12–20%','First-buy rate tăng 2x']},
+    {icon:'🔄',title:'Flow Tái Mua & Upsell',goal:'KH mua lần 1 → quay lại mua lần 2+ với AOV cao hơn',tools:'ZNS personalized + Bundle upsell + Loyalty tier',
+     steps:[
+       {t:'ZNS cảm ơn sau 24h giao hàng',d:'"Đơn hàng của bạn đã giao thành công! Cảm ơn bạn đã tin tưởng [Brand]. Để lại đánh giá nhận ngay 100 điểm thành viên." → bắt đầu relationship.'},
+       {t:'Gợi ý tái mua khi sắp hết',d:'Với sản phẩm tiêu hao (skincare, thực phẩm...): sau 25 ngày ZNS "Sản phẩm [X] của bạn sắp hết rồi! Đặt lại hôm nay – giao trong 2 giờ." → catch right moment.'},
+       {t:'Bundle upsell thông minh',d:'"KH hay mua [A] thường mua thêm [B]. Combo A+B giảm 12% — thêm vào giỏ không?" → cross-sell dựa trên data mua thực tế.'},
+       {t:'Flash sale 24h cho KH loyalty',d:'Nhóm Silver/Gold nhận thông báo trước 1h so với KH thường → "Quyền ưu tiên thành viên: Flash sale bắt đầu ngay lúc 12:00" → tạo cảm giác đặc quyền.'},
+       {t:'Reminder đặt hàng định kỳ',d:'KH mua theo lịch (mỹ phẩm hàng tháng, thực phẩm hàng tuần) → auto ZNS đúng chu kỳ → không cần nhớ, mua tự động.'},
+     ],
+     kpis:['Tỉ lệ mua lần 2: từ 25% lên 42%','AOV tăng 18–25% nhờ upsell','Subscription revenue ổn định']},
+    {icon:'🤝',title:'Flow Affiliate & Cộng Tác Viên',goal:'Xây mạng lưới CTV bán hàng qua Zalo không tốn nhiều chi phí cố định',tools:'Mini App Affiliate + Mã giới thiệu + Commission tự động',
+     steps:[
+       {t:'Đăng ký CTV trong Mini App',d:'KH VIP hoặc CTV mới điền form đăng ký → nhận mã referral cá nhân trong 24h → bắt đầu chia sẻ.'},
+       {t:'Chia sẻ link sản phẩm cá nhân hóa',d:'Mini App tạo link sản phẩm kèm mã CTV → KH mua qua link → CTV nhận commission tự động vào ví Mini App.'},
+       {t:'Dashboard CTV realtime',d:'CTV xem dashboard: tổng đơn, doanh thu, commission chờ thanh toán, top sản phẩm bán chạy của mình → tự quản lý hiệu suất.'},
+       {t:'Incentive tăng bậc',d:'CTV đạt 10 đơn/tháng → lên Silver (commission +2%). 30 đơn/tháng → Gold (+5%) → tạo động lực tự nhiên để bán nhiều hơn.'},
+     ],
+     kpis:['Mạng lưới CTV: 50–200 người','Doanh thu từ CTV: 20–35% tổng','CPL qua CTV thấp hơn quảng cáo 50%']},
+    {icon:'📊',title:'Flow Analytics & Tối Ưu Kênh',goal:'Đo chính xác kênh Zalo đóng góp bao nhiêu vào doanh thu tổng',tools:'CDP Dashboard + UTM tracking + Revenue attribution',
+     steps:[
+       {t:'Attribution đa kênh',d:'CDP phân biệt: KH đến từ ZNS, từ Broadcast, từ CTV hay từ tìm kiếm organic → ai mua → doanh thu về kênh nào.'},
+       {t:'Dashboard KPI hàng tuần',d:'Mỗi Thứ Hai: tổng đơn, doanh thu, CAC theo kênh, LTV KH Zalo vs kênh khác → quyết định ngân sách trong 5 phút.'},
+       {t:'Tối ưu creative ZNS',d:'A/B test 2 nội dung khác nhau → kết quả sau 48h → nhân bản winner, dừng loser → liên tục cải thiện.'},
+       {t:'Cohort analysis KH',d:'KH mua tháng 1 → tháng 2 có mấy % còn lại? → vẽ retention curve → biết cần tác động ở điểm nào trong hành trình.'},
+     ],
+     kpis:['Quyết định dựa trên data 100%','Tối ưu ROAS từng kênh','LTV Zalo KH cao hơn kênh khác 2.3x']},
+    {icon:'🏪',title:'Flow Quản Lý Đa Kênh Omni',goal:'KH mua online qua Mini App và offline tại cửa hàng đều vào 1 hệ thống',tools:'POS Integration + CDP + Mini App sync',
+     steps:[
+       {t:'Kết nối POS với CDP',d:'Mỗi giao dịch tại quầy → tự động đồng bộ vào CDP KH profile → không cần nhân viên nhập thủ công.'},
+       {t:'KH nhận điểm cả online lẫn offline',d:'Mua tại cửa hàng quét QR tích điểm → điểm cộng vào cùng ví Loyalty Mini App → trải nghiệm seamless.'},
+       {t:'Cá nhân hóa theo kênh mua',d:'KH hay mua online → nhận ZNS ưu đãi free ship. KH hay mua offline → nhận ZNS "đến cửa hàng thứ 7 này nhận quà" → đúng nơi, đúng lúc.'},
+     ],
+     kpis:['Zero data loss giữa online/offline','Tỉ lệ KH omni-channel mua nhiều hơn 2.1x','Không bỏ sót đơn nào khi đối soát']},
+  ],
+  auto:[
+    {icon:'🔧',title:'Flow Nhắc Bảo Dưỡng Định Kỳ',goal:'Tăng tỉ lệ xe quay lại bảo dưỡng đúng hẹn từ 30% lên 60%+',tools:'ZNS nhắc lịch + Mini App quản lý xe + Tag theo km/ngày',
+     steps:[
+       {t:'Thu thập thông tin xe khi vào xưởng',d:'Nhân viên nhập: biển số, đời xe, km hiện tại, dịch vụ đã làm → lưu vào CDP KH profile → nền tảng cho tất cả automation sau.'},
+       {t:'Tính toán chu kỳ bảo dưỡng',d:'CDP tự động tính: thay dầu sau 5.000km hoặc 3 tháng (tùy cái nào đến trước) → lịch nhắc tự động được tạo.'},
+       {t:'ZNS nhắc trước 1 tuần',d:'"Xe [Biển số] của bạn sắp đến kỳ thay dầu (5.000km). Đặt lịch ngay để được ưu tiên sớm nhất" + nút "Đặt lịch" trực tiếp.'},
+       {t:'ZNS nhắc đúng ngày',d:'Đúng ngày km mục tiêu (ước tính): "Hôm nay [Biển số] đã đi được khoảng [X km]. Đã đến lúc bảo dưỡng!" → tạo chính xác hơn.'},
+       {t:'Follow-up nếu không phản hồi',d:'7 ngày không book → gửi lại với ưu đãi "Đặt lịch tuần này giảm 15% phí công bảo dưỡng" → convert khách chần chừ.'},
+       {t:'Review sau bảo dưỡng',d:'ZNS "Xe [Biển số] đã được chăm sóc xong. Cảm nhận của bạn? [⭐⭐⭐⭐⭐]" → dưới 4 sao: manager xử lý ngay.'},
+     ],
+     kpis:['Tỉ lệ quay lại: 30% → 60–65%','No-show giảm 40%','Revenue bảo dưỡng tăng 35%']},
+    {icon:'📋',title:'Flow Báo Giá & Theo Dõi Sửa Chữa',goal:'KH biết xe đang ở đâu, làm gì, hết bao nhiêu — không cần gọi điện hỏi',tools:'ZNS cập nhật tiến độ + Mini App xem trạng thái + Phiếu báo giá điện tử',
+     steps:[
+       {t:'Gửi phiếu báo giá điện tử qua ZNS',d:'"Xe [Biển số] đã kiểm tra xong. Dưới đây là báo giá sửa chữa..." → KH xem, chọn hạng mục đồng ý/từ chối trực tiếp → không cần gọi điện.'},
+       {t:'Update tiến độ realtime',d:'Kỹ thuật viên cập nhật trạng thái → CDP auto ZNS cho KH: "Xe đang được thay dầu (1/4 hạng mục hoàn thành)".'},
+       {t:'Thông báo hoàn thành và thanh toán',d:'"Xe của bạn đã sẵn sàng! Tổng hóa đơn: [X]đ. Thanh toán trước qua Mini App để ưu tiên giao xe không phải chờ" → đẩy online payment.'},
+       {t:'Lịch sử sửa chữa trong Mini App',d:'KH xem toàn bộ lịch sử: ngày nào làm gì, tốn bao nhiêu, km lúc đó → xây dựng trust và không cần hỏi lại.'},
+     ],
+     kpis:['Cuộc gọi hỏi tiến độ: giảm 70%','Online payment rate: 40–60%','NPS score tăng 25 điểm']},
+    {icon:'🚗',title:'Flow Upsell Gói Bảo Dưỡng Trọn Gói',goal:'Chuyển KH từ mua lẻ từng lần sang gói bảo dưỡng năm — revenue ổn định',tools:'ZNS upsell + Mini App quản lý gói + Topup trả trước',
+     steps:[
+       {t:'Tư vấn gói sau lần đầu bảo dưỡng',d:'Sau khi xe ra khỏi xưởng: ZNS "Xe của bạn bảo dưỡng 3 lần/năm. Mua gói 5 lần tiết kiệm 25% — xem chi tiết →".'},
+       {t:'Nạp tiền trước (Topup) trong Mini App',d:'KH nạp 5 triệu → nhận thêm 500k bonus → dùng cho tất cả dịch vụ trong năm → tạo lock-in tự nguyện.'},
+       {t:'Dashboard gói dịch vụ còn lại',d:'Mini App hiển thị: "Gói của bạn còn 3 lần bảo dưỡng, hết hạn 31/12/2025" → KH tự theo dõi, nhớ dùng hết.'},
+       {t:'Alert gia hạn trước 30 ngày',d:'Auto ZNS "Gói bảo dưỡng của bạn còn 30 ngày nữa hết hạn. Gia hạn ngay được tặng thêm 1 lần rửa xe miễn phí" → renewal cao.'},
+     ],
+     kpis:['Tỉ lệ mua gói: 20–35% KH hiện tại','LTV KH mua gói cao hơn 3x','Revenue predictable tăng']},
+    {icon:'📊',title:'Flow Phân Tích Hiệu Suất Xưởng',goal:'Owner biết xe nào đang trong xưởng, tech nào làm gì, ngày nào bận nhất',tools:'CDP Dashboard + Kỹ thuật viên app + Revenue analytics',
+     steps:[
+       {t:'Dashboard realtime xưởng',d:'Bao nhiêu xe đang trong xưởng, mỗi xe ở giai đoạn nào, tech nào đang xử lý → owner xem trên điện thoại từ xa.'},
+       {t:'Phân tích dịch vụ bán chạy theo tháng',d:'Dịch vụ nào mang doanh thu cao nhất → tập trung training và marketing cho đó → tăng margin.'},
+       {t:'KPI kỹ thuật viên',d:'Số xe xử lý/ngày, điểm đánh giá từ KH, revenue đóng góp → incentive theo kết quả → team làm việc có động lực hơn.'},
+       {t:'Dự báo bận/rảnh',d:'CDP phân tích pattern: thứ 7 luôn đầy, thứ 3 ít xe → chạy ZNS campaign thứ 3 giảm giá → fill slot trống → tăng revenue đều hơn.'},
+     ],
+     kpis:['Utilization rate xưởng: từ 60% → 80%','Revenue/tech tăng 20%','Slot trống giảm 30%']},
+  ],
+  fmcg:[
+    {icon:'📍',title:'Flow Thu Thập Data End-User Qua QR',goal:'Biết ai là người tiêu dùng cuối thực sự — không phụ thuộc vào đại lý',tools:'QR tích điểm + Mini App người tiêu dùng + CDP phân tích hành vi',
+     steps:[
+       {t:'In QR code trên bao bì sản phẩm',d:'Mỗi sản phẩm có QR unique → người tiêu dùng quét khi mua → vào Mini App → tạo profile, tích điểm, bắt đầu journey.'},
+       {t:'Tặng điểm khi quét lần đầu',d:'"Quét QR nhận ngay 200 điểm đổi quà!" → khuyến khích scan rate cao → thu được phone, location, sản phẩm nào đang bán tốt ở đâu.'},
+       {t:'Segment by region & product',d:'CDP phân tích: vùng nào mua nhiều nhất, sản phẩm nào được quét nhiều → có data để tối ưu phân phối và sản xuất.'},
+       {t:'Push thông tin mới qua Zalo OA',d:'Người tiêu dùng follow OA sau khi quét → có thể broadcast trực tiếp: sản phẩm mới, khuyến mãi, program → không qua trung gian.'},
+       {t:'Phát hiện hàng giả qua QR',d:'QR unique → mỗi mã chỉ quét được 1 lần. Nếu quét lần 2 → cảnh báo "Hàng này đã được quét trước đó" → người dùng biết ngay hàng giả.'},
+     ],
+     kpis:['Scan rate: 8–15% đơn hàng','Data end-user: thu 10.000+ profiles/tháng','Detect hàng giả realtime']},
+    {icon:'🏪',title:'Flow Quản Lý Hệ Thống Đại Lý',goal:'Đại lý bán nhiều hơn, báo cáo nhanh hơn, không phải gọi điện mỗi ngày',tools:'Mini App đại lý + Order management + Commission dashboard',
+     steps:[
+       {t:'Đại lý đặt hàng qua Mini App',d:'Xem tồn kho nhà máy realtime → chọn SKU → đặt số lượng → xác nhận đơn → không cần gọi điện hay gửi email.'},
+       {t:'Tracking đơn hàng và giao vận',d:'Sau khi đặt: ZNS cập nhật trạng thái "Đơn đang đóng gói", "Đã giao cho vận chuyển", "Dự kiến giao [Ngày]" → đại lý chủ động nhận hàng.'},
+       {t:'Dashboard doanh số đại lý',d:'Mỗi đại lý xem: doanh số tháng này, rank so với các đại lý khác, tiến độ đạt target nhận thưởng → tạo competitive spirit.'},
+       {t:'Commission tự động khi đạt target',d:'Đạt 50 triệu/tháng → hệ thống tự tính thêm 3% → báo cáo về cho đại lý và finance team → không tranh cãi số liệu.'},
+       {t:'Broadcast chương trình mới cho đại lý',d:'Sản phẩm mới ra, chương trình khuyến mãi tháng tới → push qua Zalo OA ngay → không cần nhân viên sales gọi từng đại lý.'},
+     ],
+     kpis:['Order processing time: 4h → 30 phút','Đại lý active tăng 25%','Sales team giảm 40% công việc hành chính']},
+    {icon:'🎯',title:'Flow D2C — Bán Trực Tiếp Đến Người Tiêu Dùng',goal:'Có kênh D2C không phụ thuộc sàn TMĐT — margin cao hơn 15–25%',tools:'Mini App Ecom D2C + ZNS + CDP loyalty end-user',
+     steps:[
+       {t:'Mini App D2C — shop chính thức thương hiệu',d:'Người tiêu dùng mua trực tiếp từ nhà máy qua Mini App → không qua đại lý, không qua Shopee/Lazada → tiết kiệm 12–20% phí sàn.'},
+       {t:'Subscription / đặt hàng định kỳ',d:'Sản phẩm tiêu hao (gia vị, thực phẩm, chăm sóc cá nhân) → KH đăng ký "tự động giao mỗi 30 ngày" → revenue predictable, giảm CAC.'},
+       {t:'Exclusive deal cho KH D2C',d:'"Mua trực tiếp từ nhà máy: rẻ hơn 10% và nhận hàng nhanh hơn 1 ngày" → incentive KH chuyển từ sàn sang D2C Zalo.'},
+       {t:'Bundle theo mùa & dịp lễ',d:'ZNS "Combo Tết 2025: [3 sản phẩm] tiết kiệm 25% — đặt trước 20/12 giao đúng Tết" → capitalize peak season hiệu quả.'},
+     ],
+     kpis:['D2C revenue: 15–30% tổng sau 6 tháng','Margin tăng 15–20% trên kênh D2C','LTV D2C KH cao hơn sàn 2.5x']},
+    {icon:'📊',title:'Flow Analytics Thị Trường Realtime',goal:'Ra quyết định sản xuất, tồn kho, marketing dựa trên data thực — không phải cảm tính',tools:'CDP + BI Dashboard + Zalo data integration',
+     steps:[
+       {t:'Heatmap tiêu thụ theo vùng',d:'CDP visualize: tỉnh nào, quận nào tiêu thụ sản phẩm nào nhiều nhất → tối ưu route phân phối → giảm chi phí logistic.'},
+       {t:'Dự báo tồn kho theo mùa',d:'Pattern 3 năm trước + data realtime → CDP dự báo: tháng 12 cần tăng sản xuất [X]% cho [SKU Y] → không thiếu hàng dịp cao điểm.'},
+       {t:'Phát hiện SKU đang rớt thị phần',d:'So sánh scan rate QR theo tháng: sản phẩm nào giảm > 20% → alert ngay → tìm nguyên nhân (hàng giả? đối thủ mới? vấn đề chất lượng?).'},
+       {t:'ROI marketing theo SKU',d:'Campaign ZNS cho SKU A → scan tăng bao nhiêu → doanh thu tăng bao nhiêu → tính ROAS chính xác cho từng sản phẩm.'},
+     ],
+     kpis:['Tồn kho tối ưu: giảm 20% overstock','Phát hiện vấn đề thị trường trong 24h','Marketing ROI tăng 30% nhờ targeting đúng']},
+  ],
+  fitness:[
+    {icon:'💪',title:'Flow Onboarding Thành Viên Mới',goal:'KH mới cảm thấy được chào đón và có lộ trình rõ ràng ngay từ ngày đầu',tools:'ZNS chào mừng + Mini App gói tập + Booking PT đầu tiên',
+     steps:[
+       {t:'ZNS chào mừng ngay khi đăng ký',d:'"Chào mừng [Tên] đến với [Gym]! Gói của bạn bắt đầu từ hôm nay. Dưới đây là hướng dẫn để tận dụng tối đa..." → tạo ấn tượng đầu tiên tốt.'},
+       {t:'Lịch tập tuần đầu cá nhân hóa',d:'Trong Mini App: chọn mục tiêu (giảm cân/tăng cơ/cardio) → nhận gợi ý lịch tập tuần đầu phù hợp → tạo thói quen từ ngày đầu.'},
+       {t:'Book buổi PT đầu tiên miễn phí',d:'"Gói của bạn có 1 buổi tư vấn PT miễn phí. Đặt ngay để được setup lịch tập phù hợp mục tiêu →" → tạo kết nối với PT → tăng retention.'},
+       {t:'Check-in milestone tuần đầu',d:'Ngày 3 và ngày 7: ZNS "Bạn đã tập [X] buổi rồi! Tuyệt vời — tiếp tục để đạt mục tiêu trong [Y] tuần nữa" → positive reinforcement.'},
+       {t:'Nhắc tập khi vắng mặt',d:'Không check-in 3 ngày → ZNS "Nhớ bạn rồi [Tên]! Hôm nay mình tập không? Lịch trống lúc 7h tối đây →" → giảm early dropout.'},
+     ],
+     kpis:['30-day retention: từ 55% → 72%','PT booking sau onboarding: 40%','Check-in week 1 trung bình: 3.2 → 4.5 buổi']},
+    {icon:'📅',title:'Flow Gia Hạn Gói Tập Trước Khi Hết Hạn',goal:'Không để KH "quên gia hạn" — renewal auto trước khi gói hết',tools:'ZNS nhắc gia hạn + Loyalty bonus + Topup nạp tiền trước',
+     steps:[
+       {t:'Alert 30 ngày trước hết hạn',d:'"Gói tập của bạn còn 30 ngày nữa. Gia hạn sớm để không mất streak và nhận thêm 15% thời gian bonus" → tạo urgency sớm.'},
+       {t:'Alert 7 ngày trước hết hạn',d:'"Chỉ còn 7 ngày! Bạn đã tập [X buổi] tháng này — đừng để chuỗi đẹp bị gián đoạn. Gia hạn ngay →" → dùng sunk cost tốt.'},
+       {t:'Ngày cuối cùng: last chance',d:'"Hôm nay gói tập của bạn hết hạn. Gia hạn trong 24h để giữ nguyên điểm loyalty và rank thành viên" → fear of loss.'},
+       {t:'Upsell lên gói dài hơn',d:'"Thay vì gia hạn 1 tháng, mua gói 6 tháng tiết kiệm 20% — trung bình 800k/tháng thay vì 1 triệu" → tăng LTV và giảm churn.'},
+       {t:'Thanh toán ngay trong Mini App',d:'KH click → chọn gói → thanh toán VNPay/MoMo trong 2 phút → không cần ra quầy, không cần gọi điện → giảm friction.'},
+     ],
+     kpis:['Renewal rate: từ 45% → 68–75%','Gói dài hơn (6–12 tháng): tăng 25%','Revenue predictable tăng mạnh']},
+    {icon:'🏆',title:'Flow PT Package — Bán Gói Tập Cá Nhân',goal:'PT chủ động bán gói, theo dõi học viên, tăng retention qua mối quan hệ',tools:'Mini App PT management + Booking + Progress tracking',
+     steps:[
+       {t:'PT tạo gói cá nhân trong Mini App',d:'PT chọn: số buổi, thời lượng, giá → tạo QR chia sẻ với học viên → học viên mua và book lịch trực tiếp.'},
+       {t:'Tracking tiến trình tập',d:'Sau mỗi buổi: PT log kết quả (cân nặng, số rep, ghi chú) → KH xem progress chart trong Mini App → "thấy kết quả" → muốn tiếp tục.'},
+       {t:'Nhắc lịch tập PT tự động',d:'24h trước buổi hẹn: ZNS "Nhắc nhở: Buổi PT với [Tên PT] ngày mai lúc 7h. Cần đổi lịch? →" → giảm no-show.'},
+       {t:'Gợi ý gia hạn gói PT khi sắp hết',d:'Còn 2 buổi: ZNS "Gói của bạn sắp hết — bạn đã đạt [X]% mục tiêu. Mua thêm 10 buổi để hoàn thành mục tiêu?" + progress bar → emotional hook.'},
+     ],
+     kpis:['PT package conversion: 25–35% thành viên','Buổi no-show: giảm 45%','Revenue PT tăng 40%']},
+    {icon:'🎯',title:'Flow Challenge & Gamification',goal:'Tạo community, tăng engagement, KH tự động giới thiệu bạn bè',tools:'Mini App Challenge + Leaderboard + Gamification Gói 1',
+     steps:[
+       {t:'Monthly Challenge trong Mini App',d:'"Challenge tháng 7: 20 buổi tập trong tháng — nhận áo thể thao chính hãng + 1 tháng miễn phí". KH đăng ký, tự tracking.'},
+       {t:'Leaderboard công khai',d:'Mini App hiển thị top 10 KH tập nhiều nhất tháng → KH muốn được nhắc đến, tự share lên story → marketing viral free.'},
+       {t:'Badge và achievement',d:'"Bạn vừa tập được 50 buổi! Nhận badge Warrior 🏅 và ưu đãi đặc biệt dành riêng." → milestone nhỏ tạo cảm giác tiến bộ liên tục.'},
+       {t:'Referral từ challenge',d:'"Mời bạn tham gia challenge cùng → cả 2 cùng hoàn thành → bonus thêm 50 điểm mỗi người" → social accountability và referral.'},
+     ],
+     kpis:['Engagement app: tăng 60%','Referral từ challenge: 15–25% KH mới','KH tham gia challenge retention 90-day: 85%']},
+    {icon:'📊',title:'Flow Revenue Dashboard Gym',goal:'Owner biết số liệu quan trọng mỗi sáng không cần hỏi nhân viên',tools:'CDP Dashboard + Revenue reports + KPI alerts',
+     steps:[
+       {t:'Dashboard sáng hàng ngày',d:'7h sáng: auto ZNS cho owner: "Hôm qua: [X] check-in, [Y] gói mới, doanh thu [Z]. Hôm nay có [N] buổi PT đã book." → 30 giây cập nhật tình hình.'},
+       {t:'Alert gói sắp hết hạn',d:'Dashboard hiển thị: "20 gói hết hạn tuần này — 8 đã gia hạn, 12 chưa. Nhấn để xem và gọi follow-up."'},
+       {t:'Revenue forecast tháng',d:'Dựa trên gói đang chạy + lịch sử renewal rate → CDP dự báo doanh thu tháng với độ chính xác 85–90% → plan tốt hơn.'},
+       {t:'Phân tích giờ cao điểm và lấp đầy slot',d:'Giờ nào đông nhất, giờ nào trống → chạy ZNS ưu đãi off-peak → tăng utilization từ 60% → 80%.'},
+     ],
+     kpis:['Mỗi buổi sáng owner nắm tình hình trong 2 phút','Renewal follow-up hiệu quả hơn 3x','Lấp đầy slot off-peak: tăng 25% revenue']},
+  ],
 };
 
 // ═══════════════════════════════════════════════════════
