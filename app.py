@@ -1448,6 +1448,59 @@ def dashboard_stats():
     })
 
 
+@app.route('/api/dashboard/detail', methods=['GET'])
+@require_editor
+def dashboard_detail():
+    conn = get_db()
+    from datetime import date, timedelta
+    today = date.today()
+
+    # 5 leads mới nhất
+    recent_leads = [dict(r) for r in conn.execute(
+        "SELECT id,name,phone,industry,status,source,created_at FROM leads ORDER BY created_at DESC LIMIT 5"
+    ).fetchall()]
+
+    # Top 5 bài viết theo SEO score
+    top_posts = [dict(r) for r in conn.execute(
+        "SELECT id,title,seo_score,status,word_count,slug FROM posts WHERE status='published' ORDER BY seo_score DESC LIMIT 5"
+    ).fetchall()]
+
+    # Top 5 keywords vị trí tốt nhất
+    top_keywords = [dict(r) for r in conn.execute(
+        "SELECT keyword,position,prev_position FROM keywords WHERE position IS NOT NULL ORDER BY position ASC LIMIT 5"
+    ).fetchall()]
+
+    # Leads theo tuần (4 tuần gần nhất)
+    leads_weekly = []
+    for i in range(3, -1, -1):
+        wstart = (today - timedelta(days=(i+1)*7)).isoformat()
+        wend   = (today - timedelta(days=i*7)).isoformat()
+        count  = conn.execute(
+            "SELECT COUNT(*) FROM leads WHERE created_at >= ? AND created_at < ?", (wstart, wend)
+        ).fetchone()[0]
+        leads_weekly.append({'week': f'T-{i}' if i > 0 else 'Tuần này', 'count': count})
+
+    # Funnel
+    contacted = conn.execute("SELECT COUNT(*) FROM leads WHERE status='contacted'").fetchone()[0]
+    new_l     = conn.execute("SELECT COUNT(*) FROM leads WHERE status='new'").fetchone()[0]
+    converted = conn.execute("SELECT COUNT(*) FROM leads WHERE status='converted'").fetchone()[0]
+
+    # Leads theo ngành
+    by_industry = [dict(r) for r in conn.execute(
+        "SELECT industry, COUNT(*) as cnt FROM leads WHERE industry IS NOT NULL AND industry != '' GROUP BY industry ORDER BY cnt DESC LIMIT 5"
+    ).fetchall()]
+
+    conn.close()
+    return jsonify({
+        'recent_leads': recent_leads,
+        'top_posts': top_posts,
+        'top_keywords': top_keywords,
+        'leads_weekly': leads_weekly,
+        'funnel': {'new': new_l, 'contacted': contacted, 'converted': converted},
+        'by_industry': by_industry,
+    })
+
+
 @app.route('/sitemap.xml')
 def sitemap():
     from flask import Response
