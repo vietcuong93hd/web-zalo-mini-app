@@ -185,6 +185,29 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--bg);color:var(--te
 .print-bar-title{font-size:13px;font-weight:700;color:var(--navy)}
 .btn-print{padding:8px 20px;background:var(--blue);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit}
 .btn-back-link{font-size:12px;color:var(--blue);text-decoration:none;font-weight:600}
+
+/* ── CRITERIA CARD v2 ── */
+.crit-card{background:#fff;border:1.5px solid var(--border);border-radius:12px;margin-bottom:8px;overflow:hidden;transition:box-shadow .15s}
+.crit-card:hover{box-shadow:0 2px 12px rgba(0,0,0,.06)}
+.crit-card-header{display:flex;align-items:center;gap:12px;padding:13px 16px;cursor:pointer;user-select:none}
+.crit-label{flex:1;font-size:13px;font-weight:600;color:var(--text);line-height:1.4}
+.crit-expand{font-size:11px;color:var(--blue);font-weight:700;white-space:nowrap;padding:4px 10px;border-radius:6px;background:var(--blue-lt);transition:background .15s}
+.crit-card-header:hover .crit-expand{background:#d0e8ff}
+.crit-flow-body{display:none;border-top:1px solid var(--border);padding:14px 16px 16px}
+.crit-flow-body.open{display:block}
+.crit-tool-pill{display:inline-flex;align-items:center;gap:6px;background:var(--blue-lt);border-radius:8px;padding:6px 12px;font-size:11.5px;color:var(--blue);font-weight:600;margin-bottom:12px}
+.crit-tool-pill span{font-weight:400;color:var(--text-m)}
+.crit-steps-title{font-size:11px;font-weight:800;color:var(--navy);text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.crit-step{display:flex;gap:10px;margin-bottom:10px}
+.crit-step:last-of-type{margin-bottom:0}
+.crit-step-num{width:22px;height:22px;background:var(--navy);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#fff;flex-shrink:0;margin-top:1px}
+.crit-step-t{font-size:12.5px;font-weight:700;color:var(--navy);display:block;margin-bottom:2px}
+.crit-step-d{font-size:12px;color:var(--text-m);line-height:1.6}
+.crit-meta{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;padding-top:12px;border-top:1px dashed var(--border)}
+.crit-meta-chip{flex:1;min-width:110px;background:var(--bg);border-radius:8px;padding:8px 12px}
+.crit-meta-lbl{font-size:10px;color:var(--gray);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.crit-meta-val{font-size:12px;font-weight:700;color:var(--teal)}
+.crit-meta-val.orange{color:#D97706}
 </style>
 </head>
 <body>
@@ -329,50 +352,206 @@ const IND_LABELS = {
   fitness:'Fitness / Gym / Yoga',
 };
 
+// ═══════════════════════════════════════════════════════
+// CRITERION IMPLEMENTATION FLOWS
+// ═══════════════════════════════════════════════════════
+const CRIT_FLOWS = {
+  oa_verified:{tool:'Zalo OA Manager (oa.zalo.me)',time:'3–7 ngày',kpi:'OA tích vàng → tăng 30% tỉ lệ KH tin tưởng & follow',steps:[
+    {t:'Chuẩn bị hồ sơ xác minh',d:'Cần: GPKD bản scan + ảnh cửa hàng thực tế (tối thiểu 3 ảnh, rõ biển hiệu). Cá nhân dùng CMND/CCCD + ảnh địa điểm kinh doanh.'},
+    {t:'Đăng nhập oa.zalo.me → Xác minh danh tính',d:'Vào Cài đặt OA → Xác minh → Upload hồ sơ → Submit. Zalo xét duyệt trong 3–5 ngày làm việc.'},
+    {t:'Xử lý nếu bị từ chối',d:'Lý do thường gặp: ảnh mờ, địa chỉ không khớp GPKD. Chụp lại ảnh sắc nét, đảm bảo biển hiệu và địa chỉ nhìn thấy rõ → nộp lại.'},
+    {t:'Kiểm tra sau khi được duyệt',d:'OA xuất hiện dấu tích vàng → Cập nhật lại ảnh bìa "Official Account" → Broadcast thông báo cho toàn bộ follower hiện tại.'},
+  ]},
+  oa_info:{tool:'Zalo OA Manager → Thông tin OA',time:'2–3 giờ',kpi:'Profile đầy đủ tăng 25% tỉ lệ KH follow khi tìm thấy qua Zalo Search',steps:[
+    {t:'Avatar & Ảnh bìa',d:'Avatar: logo nền trắng, 300×300px. Ảnh bìa: 1200×675px — đặt slogan hoặc ưu đãi đang chạy. Cập nhật ảnh bìa theo từng mùa/chiến dịch.'},
+    {t:'Điền đầy đủ Bio (250 ký tự)',d:'Format: [Tên thương hiệu] | [Mô tả dịch vụ] | [Điểm khác biệt] | [CTA: "Nhắn tin để nhận ưu đãi ngay"]. Có emoji phù hợp.'},
+    {t:'Điền địa chỉ, giờ mở cửa, website',d:'Địa chỉ phải khớp Google Maps → KH tìm thấy dễ. Giờ mở cửa từng ngày trong tuần. Gắn website/landing page nếu có.'},
+    {t:'Gắn số hotline xác minh',d:'Số điện thoại được xác minh → KH nhấn gọi trực tiếp từ OA → không cần copy số → giảm bước → tăng conversion.'},
+  ]},
+  oa_menu:{tool:'Zalo OA Manager → Menu & Keyword',time:'1–2 ngày',kpi:'Menu đúng cấu hình tăng CTR nội bộ 40% và giảm câu hỏi lặp lại cho nhân viên',steps:[
+    {t:'Thiết kế 3 nút menu chính',d:'Mỗi nút = 1 hành động cụ thể. Gợi ý: [🎁 Tích điểm / Mini App] | [📅 Đặt lịch] | [📞 Liên hệ hotline]. Không để "Xem thêm" chung chung.'},
+    {t:'Gắn link Mini App hoặc webhook',d:'Nút "Tích điểm" → link trực tiếp vào Mini App. Nút "Đặt lịch" → form đặt lịch online hoặc Mini App booking module.'},
+    {t:'Cấu hình keyword tự động trả lời',d:'KH nhắn "tích điểm" → auto reply: link vào Mini App. KH nhắn "ưu đãi" → gửi tin khuyến mãi mới nhất. Setup 10–15 keyword phổ biến.'},
+    {t:'Test toàn bộ trên mobile',d:'Dùng điện thoại thực test từng nút và keyword → đảm bảo link không chết, keyword nhận dạng đúng, response đúng nội dung.'},
+  ]},
+  miniapp_connected:{tool:'CNV CDP — Mini App Builder + Zalo Store',time:'7–14 ngày build + 3–5 ngày Zalo duyệt',kpi:'Mini App live = bắt đầu thu data KH và tích điểm tự động từ ngày đầu',steps:[
+    {t:'Xác định tính năng cần cho Mini App',d:'Tối thiểu: Tích điểm + Xem số dư + Đổi quà. Tuỳ ngành thêm: Booking lịch (Spa/Clinic), Đặt bàn/Pick-up (F&B), Topup nạp tiền trước, Gamification.'},
+    {t:'CNV build Mini App theo template ngành',d:'CNV có template sẵn cho Spa/F&B/Retail/Auto/Fitness → Customise màu, logo, nội dung → CNV build trong 5–7 ngày → Review → Sửa → Finalize.'},
+    {t:'Submit lên Zalo Store để duyệt',d:'CNV hỗ trợ submit hồ sơ. Zalo duyệt 3–5 ngày làm việc. Lưu ý: tên Mini App phải trùng tên doanh nghiệp, không được dùng tên "Zalo" trong tên app.'},
+    {t:'Gắn Mini App vào OA sau khi duyệt',d:'OA Manager → Ứng dụng → Thêm Mini App → KH có thể mở từ menu OA, từ QR code, hoặc tìm kiếm trực tiếp trên Zalo.'},
+    {t:'Test end-to-end trước go-live',d:'Follow OA → Vào Mini App → Tích điểm thử → Xem số dư → Đổi quà → Kiểm tra data sync về CDP. Cần 3–5 người test đồng thời.'},
+  ]},
+  cdp_connected:{tool:'CNV CDP — API / Webhook Integration',time:'3–7 ngày',kpi:'Data KH tập trung 100% = remarketing chính xác, không bỏ sót KH nào',steps:[
+    {t:'Audit data hiện tại đang nằm ở đâu',d:'Liệt kê: Excel, phần mềm POS, CRM cũ, Google Sheet, app đặt lịch → Xác định trường nào cần đồng bộ (tên, SĐT, lịch sử mua, tag).'},
+    {t:'Kết nối POS/CRM với CNV CDP',d:'CNV hỗ trợ connector cho: Sapo (miễn phí), KiotViet, MISA, Haravan, Odoo. Webhook/API setup → mỗi giao dịch tự đổ về CDP realtime.'},
+    {t:'Import data lịch sử KH',d:'Export tất cả data cũ ra CSV theo format chuẩn CNV → Import → CDP tự deduplicate theo SĐT → 1 KH = 1 profile dù mua từ nhiều nguồn.'},
+    {t:'Test sync realtime và monitor 1 tuần đầu',d:'Tạo giao dịch test → kiểm tra data về CDP trong <30 giây. Tuần đầu: check hàng ngày, đảm bảo không có gap data.'},
+  ]},
+  broadcast_regular:{tool:'Zalo OA — Broadcast (4 tin miễn phí/tháng/follower)',time:'1–2 ngày để lên lịch content',kpi:'Tối thiểu 2–4 tin/tháng = OA sống và KH không quên thương hiệu',steps:[
+    {t:'Lên content calendar hàng tháng',d:'4 chủ đề: [Tin tức/sản phẩm mới] | [Ưu đãi tháng] | [Tips hữu ích cho KH] | [Câu chuyện thương hiệu]. Lên lịch từ đầu tháng, không đợi đến lúc gửi mới viết.'},
+    {t:'Viết nội dung đúng format Zalo',d:'Max 2000 ký tự. Câu mở đầu phải mạnh (hook trong 10 chữ đầu). Emoji vừa phải. 1 CTA duy nhất, nút bấm rõ ràng. Không viết như email dài dòng.'},
+    {t:'Schedule trước trong OA Manager',d:'OA Manager cho phép schedule tin trước nhiều ngày → Chuẩn bị nội dung cả tháng ngay đầu tuần → Không phải nhớ mỗi lần, không bỏ lịch.'},
+    {t:'Test nội dung trước khi gửi',d:'Gửi thử cho 5 SĐT internal → Kiểm tra: link đúng chưa, ảnh hiển thị đẹp chưa, nút bấm đúng không → Mới approve gửi đại trà.'},
+  ]},
+  broadcast_openrate:{tool:'Zalo OA Analytics + CNV Audience Segmentation',time:'2–4 tuần để tối ưu',kpi:'Open rate ≥ 15% trong 60 ngày (ngành tốt đạt 20–35%)',steps:[
+    {t:'Phân tích open rate các tin đã gửi',d:'Vào OA Analytics → Broadcast → Xem open rate từng tin. Tin >15% có điểm gì chung về nội dung/giờ gửi? Tin <5% vì sao? → Tìm pattern.'},
+    {t:'Segment Audience trước khi gửi',d:'Không gửi 1 nội dung cho toàn bộ follower. Lọc theo: KH mua trong 30 ngày, KH chưa mua, KH VIP → Mỗi nhóm nhận nội dung phù hợp riêng.'},
+    {t:'A/B test tiêu đề và CTA',d:'Chia 50/50 follower nhận 2 phiên bản khác nhau → Sau 24h so sánh open rate → Nhân bản bản thắng → Liên tục cải thiện qua từng tháng.'},
+    {t:'Tối ưu khung giờ gửi',d:'Test 3 khung giờ trong 3 tháng: 8h sáng vs 12h trưa vs 20h tối → Khung giờ nào open rate cao nhất? → Chuẩn hoá khung giờ gửi về sau.'},
+  ]},
+  broadcast_segmented:{tool:'CNV CDP — Tag Engine + Audience Builder',time:'1–2 tuần để build hệ thống tag',kpi:'Gửi đúng người = CTR tăng 3–5x so với gửi đại trà',steps:[
+    {t:'Xây hệ thống tag 3 cấp',d:'Cấp 1 (Nhân khẩu): giới tính, khu vực. Cấp 2 (Hành vi): sản phẩm đã mua, tần suất, kênh ghé. Cấp 3 (Trạng thái): VIP, at_risk, new, churned.'},
+    {t:'Cài rule auto-tag trong CDP',d:'KH mua sản phẩm A → tự gắn tag "da_kho". KH không mua 30 ngày → tag "at_risk". Chi tiêu > 5tr → tag "vip". Rules chạy realtime, không cần tay.'},
+    {t:'Tạo Audience segment và gắn vào Broadcast',d:'Audience "KH VIP chưa mua tháng này": tag=vip AND last_purchase>30d → Broadcast với nội dung và ưu đãi đặc biệt hơn KH thường.'},
+    {t:'Đo và so sánh hiệu quả từng segment',d:'Sau 3 tháng: so sánh open rate, CTR, conversion của broadcast phân nhóm vs broadcast đại trà → Dùng kết quả để thuyết phục team chuyển 100% sang phân nhóm.'},
+  ]},
+  broadcast_tracking:{tool:'Zalo OA Analytics + CDP Dashboard',time:'1 tuần để setup tracking',kpi:'Có số liệu rõ ràng để tối ưu content → không đốt tin miễn phí',steps:[
+    {t:'Xem Analytics sau mỗi lần gửi Broadcast',d:'OA Manager → Analytics → Broadcast: Open rate, Click rate, Block rate (tỉ lệ bỏ follow). Ghi nhận vào bảng theo dõi riêng.'},
+    {t:'Tạo bảng KPI Broadcast hàng tháng',d:'Cột: Ngày gửi | Chủ đề | Số người nhận | Open rate | CTR | Đơn phát sinh | Ghi chú. Update ngay sau mỗi tin 24h.'},
+    {t:'Tổng kết tháng và rút bài học',d:'Cuối tháng: Tin nào tốt nhất? Tin nào kém nhất? Nguyên nhân gì? → Điều chỉnh content plan tháng sau dựa trên data thực, không phải cảm tính.'},
+  ]},
+  zns_templates:{tool:'Zalo Business API — ZNS Template Manager (business.zalo.me)',time:'3–5 ngày (Zalo duyệt template)',kpi:'3 ZNS cơ bản live = nền tảng cho toàn bộ automation từ nhắc lịch đến win-back',steps:[
+    {t:'Xác định 3 ZNS ưu tiên cao nhất',d:'Priority: [Nhắc lịch/bảo dưỡng] + [Xác nhận giao dịch/đặt bàn] + [Cảm ơn sau mua/dịch vụ]. Ba cái này có ROI cao nhất, triển khai trước.'},
+    {t:'Viết nội dung ZNS đúng quy định',d:'Max 400 ký tự. Phải có biến động (tên KH, ngày, số tiền). KHÔNG được có URL rút gọn (bit.ly), KHÔNG emoji, KHÔNG ký tự đặc biệt. Dùng ngôn ngữ lịch sự, rõ ràng.'},
+    {t:'Submit template lên business.zalo.me',d:'Đăng nhập → ZNS → Tạo mẫu → Điền nội dung và định nghĩa biến động → Submit. Zalo duyệt trong 1–3 ngày. Nếu từ chối → sửa theo feedback → nộp lại.'},
+    {t:'Test gửi sau khi được duyệt',d:'Gửi thử 5 SĐT → Kiểm tra: hiển thị đúng không, biến động điền đúng tên/ngày không, link/nút hoạt động không → Sau đó mới gắn vào automation.'},
+  ]},
+  zns_schedule:{tool:'CNV CDP — Automation Flow + ZNS Trigger',time:'2–3 ngày',kpi:'Nhắc lịch tự động → giảm no-show 25–40%, tiết kiệm 1–2h/ngày gọi tay',steps:[
+    {t:'Kết nối hệ thống đặt lịch với CDP',d:'App booking gửi webhook về CDP khi có lịch hẹn mới → CDP tự tạo task nhắc lịch → không cần nhân viên theo dõi tay.'},
+    {t:'Cài trigger ZNS nhắc 24h trước',d:'CDP rule: "Lịch hẹn ngày mai → Gửi ZNS nhắc lịch lúc 9h sáng hôm trước." Nội dung: tên KH + dịch vụ + giờ + địa chỉ + nút "Đổi lịch".'},
+    {t:'Cài trigger ZNS nhắc 2h trước',d:'"Còn 2 tiếng nữa → ZNS: Nhắc nhở lịch hẹn [giờ] hôm nay tại [địa điểm]. Cần đổi lịch? Nhấn đây →." Cái này giảm no-show hiệu quả nhất.'},
+    {t:'Flow xử lý khi KH huỷ lịch',d:'KH nhấn "Đổi lịch" → redirect vào Mini App booking → chọn slot mới → tự cập nhật trong hệ thống → CDP huỷ trigger ZNS cũ và tạo trigger mới.'},
+  ]},
+  zns_transaction:{tool:'CNV CDP — Webhook + ZNS xác nhận giao dịch',time:'1–2 ngày',kpi:'Xác nhận realtime → giảm lo ngại KH, tăng trust, tích điểm minh bạch',steps:[
+    {t:'Kết nối POS với CDP qua webhook',d:'Mỗi giao dịch thành công tại POS → POST data về CDP endpoint: SĐT KH, số tiền, sản phẩm, cửa hàng, timestamp → CDP nhận và trigger ZNS.'},
+    {t:'ZNS xác nhận gửi trong <30 giây',d:'Template: "[Tên], giao dịch [X]đ tại [cơ sở] lúc [giờ] hôm nay đã được ghi nhận. Điểm tích luỹ hiện tại: [Y] điểm. Cảm ơn bạn!"'},
+    {t:'Test với giao dịch thực',d:'Tạo 5 giao dịch test với số tiền nhỏ → Đo thời gian từ POS → ZNS gửi đến điện thoại. Mục tiêu: <30 giây. Kiểm tra thông tin ZNS chính xác không.'},
+  ]},
+  zns_winback:{tool:'CNV CDP — Segment ngủ đông + Automation + ZNS',time:'2–3 ngày để setup, chạy realtime sau đó',kpi:'Win-back 15–25% KH lâu không quay lại',steps:[
+    {t:'Cài segment KH ngủ đông trong CDP',d:'Rule: Không có giao dịch trong 30 ngày → tự động vào segment "winback_30". 45 ngày → "winback_45". Segment chạy realtime, tự cập nhật mỗi đêm.'},
+    {t:'ZNS ngày 30: Nhắc nhẹ + Ưu đãi',d:'"Lâu rồi không gặp [Tên]! Chúng tôi có ưu đãi đặc biệt tuần này dành riêng cho bạn →" Kèm voucher 3–5 ngày hiệu lực. Phải có deadline.'},
+    {t:'ZNS ngày 45: Escalate với ưu đãi mạnh hơn',d:'"[Tên], voucher 3 ngày cuối của bạn sắp hết hạn! [Ưu đãi lớn hơn lần trước — 20-30% thay vì 10%]." Tăng urgency rõ ràng.'},
+    {t:'Đo kết quả và điều chỉnh',d:'Sau 90 ngày: Bao nhiêu % KH win-back quay lại mua? Ưu đãi nào hiệu quả nhất? → Tối ưu theo ngành và mùa vụ (Tết, hè, cuối năm).'},
+  ]},
+  loyalty_points:{tool:'CNV CDP — Mini App Loyalty + Loyalty Hub App + POS Integration',time:'7–14 ngày (build Mini App)',kpi:'CLV KH có loyalty cao gấp 2.5x. KH tích điểm quay lại nhiều hơn 40%',steps:[
+    {t:'Xác định quy tắc tích điểm phù hợp ngành',d:'F&B: 10.000đ = 1 điểm. Spa: 1 liệu trình = 50 điểm cố định. Retail: theo % giá trị đơn. Quy đổi: 500 điểm = voucher 50k → tỉ lệ đổi rõ ràng, không mơ hồ.'},
+    {t:'CNV build Mini App Loyalty và Loyalty Hub',d:'CNV setup: Module tích điểm + xem số dư + đổi quà + lịch sử giao dịch trong Mini App. Loyalty Hub app (miễn phí) cho nhân viên scan QR tích điểm tay nếu cần.'},
+    {t:'Kết nối POS để tích điểm tự động',d:'Sapo/KiotViet → webhook về CNV CDP → mỗi hóa đơn thanh toán → điểm tự động cộng vào ví KH → không cần nhân viên can thiệp, không quên.'},
+    {t:'Launch: Broadcast thông báo + ưu đãi khai trương',d:'"Ra mắt chương trình tích điểm! Follow OA → nhận 100 điểm chào mừng → bắt đầu tích ngay hôm nay." Kèm ưu đãi khai trương: 2x điểm trong 7 ngày đầu.'},
+  ]},
+  loyalty_tiers:{tool:'CNV CDP — Loyalty Tier Management',time:'1–2 ngày (sau khi có Mini App và data điểm)',kpi:'KH hạng Vàng+ mua nhiều hơn 2.8x so với KH hạng Bạc',steps:[
+    {t:'Xác định 3 hạng và ngưỡng điểm',d:'Gợi ý F&B/Retail: Bạc (0–499đ), Vàng (500–1.999đ), Kim cương (2.000đ+). Auto: Gắn ngưỡng vào CDP → KH lên/xuống hạng tự động theo điểm thực.'},
+    {t:'Thiết kế quyền lợi từng hạng',d:'Bạc: tích điểm cơ bản. Vàng: +5% điểm bonus, ưu tiên đặt lịch, sinh nhật nhận quà. Kim cương: +10%, early access sản phẩm mới, advisor riêng, sự kiện VIP.'},
+    {t:'Setup auto-upgrade và ZNS thông báo lên hạng',d:'CDP tự động upgrade khi đạt ngưỡng → auto ZNS: "Chúc mừng [Tên] lên hạng [Vàng]! Từ hôm nay bạn được hưởng [quyền lợi X, Y, Z]."'},
+    {t:'Broadcast toàn bộ follower về chương trình',d:'"Từ hôm nay [Brand] có chương trình hạng thành viên! Xem hạng của bạn là gì →" → Tạo FOMO và engagement ngay từ ngày launch.'},
+  ]},
+  loyalty_sync:{tool:'CNV CDP — Multi-branch / Omnichannel sync',time:'3–5 ngày',kpi:'100% giao dịch online/offline ghi nhận đúng → không KH nào bị mất điểm',steps:[
+    {t:'Kết nối tất cả điểm bán về 1 CDP',d:'Mỗi POS tại mỗi chi nhánh → API về CNV CDP trung tâm. Mua tại chi nhánh A hay B → điểm đều vào cùng 1 ví KH, không cần thẻ riêng.'},
+    {t:'Mini App là ví điểm trung tâm duy nhất',d:'KH xem điểm trên Mini App Zalo → dù mua offline hay online → điểm hiển thị realtime, không delay, không phải hỏi nhân viên.'},
+    {t:'Test toàn diện: mua offline → online → đổi quà',d:'Mua tại cửa hàng → kiểm tra điểm cộng vào Mini App. Mua online → kiểm tra. Đổi quà online dùng điểm offline → phải hoạt động trơn tru.'},
+  ]},
+  flow_welcome:{tool:'Zalo OA — Automation / Tin nhắn chào mừng',time:'1 ngày để setup',kpi:'KH mới follow OA biết ngay giá trị → activation rate ≥ 40% trong 7 ngày đầu',steps:[
+    {t:'Setup tin chào mừng tự động khi follow',d:'OA Manager → Tự động trả lời → Tin nhắn chào mừng. Nội dung: "Chào [Tên]! Bạn vừa nhận 100 điểm chào mừng → Xem ngay →" + nút CTA vào Mini App.'},
+    {t:'Chuỗi nurture ngày 3 và ngày 7',d:'Ngày 3: "Bạn đã biết về ưu đãi thành viên chưa? Hôm nay còn [X]k ưu đãi khai trương →". Ngày 7: "Điểm chào mừng của bạn sắp hết hạn! Dùng trước [ngày] →".'},
+    {t:'Gắn link Mini App vào mọi CTA',d:'Mọi nút bấm trong tin chào mừng đều dẫn vào Mini App → tăng tỉ lệ activation → KH vào app lần đầu = có data, có thể remarketing.'},
+    {t:'Đo activation rate tuần đầu',d:'Bao nhiêu % KH follow → vào Mini App trong 7 ngày? Target ≥ 40%. Nếu thấp → cải thiện nội dung tin chào mừng, đổi CTA mạnh hơn.'},
+  ]},
+  flow_post_purchase:{tool:'CNV CDP — Automation Flow + ZNS chăm sóc',time:'2–3 ngày',kpi:'Tỉ lệ quay lại mua lần 2 tăng 15–25% với flow chăm sóc sau mua',steps:[
+    {t:'Trigger: Giao dịch thành công → Start flow',d:'POS gửi webhook → CDP nhận → Tự động bắt đầu flow chăm sóc sau mua cho KH đó. Timing T+1 giờ sau giao dịch.'},
+    {t:'Giờ 1: ZNS cảm ơn + điểm tích luỹ',d:'"[Tên], cảm ơn! Giao dịch [X]đ đã ghi nhận + [Y] điểm. Tổng điểm hiện tại: [Z]. Xem ưu đãi tiếp theo →". Cá nhân hóa tên và số điểm.'},
+    {t:'Ngày 2: Yêu cầu đánh giá',d:'"Trải nghiệm của bạn thế nào? Nhấn để đánh giá →" → 1 cú tap. Dưới 3 sao → alert manager xử lý ngay trong ngày. 5 sao → mời review Google.'},
+    {t:'Ngày 7: Cross-sell thông minh',d:'CDP dùng lịch sử mua để gợi ý: "KH mua [A] thường cần thêm [B] sau 7 ngày. Thử không? Giảm 10% hôm nay →". Personalization = conversion cao hơn 3x.'},
+  ]},
+  flow_winback_auto:{tool:'CNV CDP — Segment ngủ đông + Automation chuỗi',time:'2–3 ngày',kpi:'Win-back 15–20% KH bỏ quên, tiết kiệm chi phí tìm KH mới 60–70%',steps:[
+    {t:'Segment ngủ đông chạy realtime',d:'CDP rule: Không giao dịch 30 ngày → auto vào bucket "winback". Chạy mỗi đêm, tự update → không cần nhân viên lọc tay mỗi tuần.'},
+    {t:'Tin nhắn cá nhân hóa, nhắc lại lịch sử',d:'Không gửi chung chung. Nhắc đúng sản phẩm/dịch vụ KH đã dùng: "Lâu rồi bạn chưa ghé! Lần trước bạn dùng [X] — hôm nay có ưu đãi mới cho [X] →".'},
+    {t:'Voucher có deadline rõ ràng (3–7 ngày)',d:'Ưu đãi win-back phải có thời hạn cụ thể → tạo urgency. Không deadline = "để mai" = không action. Mức ưu đãi: cao hơn broadcast thường 1.5–2x.'},
+    {t:'Escalate sau 45 ngày nếu chưa quay lại',d:'KH 30 ngày không phản hồi → Gửi lại tin với ưu đãi lớn hơn và tone khác: "Chúng tôi nhớ bạn! Món quà đặc biệt cuối cùng dành cho bạn →". Nếu 60 ngày vẫn không → move sang segment "lost".'},
+  ]},
+  flow_segment:{tool:'CNV CDP — Tag Engine + Audience Builder',time:'1–2 tuần để tag đủ data',kpi:'Remarketing đúng tệp = ROI cao hơn gửi đại trà 3–5x',steps:[
+    {t:'Xây hệ thống tag 3 cấp',d:'Nhân khẩu (giới tính/khu vực) + Hành vi (sản phẩm đã mua/tần suất) + Trạng thái (VIP/at_risk/new/churned). Tags là nền tảng cho mọi automation.'},
+    {t:'Auto-tag theo hành vi trong CDP',d:'Rules tự động: Mua 3 lần/tháng → tag "loyal". Không mua 30 ngày → tag "at_risk". Chi tiêu >5tr năm → tag "vip". Không cần tay → không bỏ sót.'},
+    {t:'Tạo Audience từ tag và gắn vào Broadcast',d:'"KH VIP chưa mua tháng này": filter tag=vip AND last_purchase>30d → Broadcast riêng với ưu đãi cao hơn KH thường → CTR cao hơn 3–5x.'},
+    {t:'Đo và so sánh hiệu quả mỗi tháng',d:'So sánh: Broadcast đại trà vs theo segment → CTR, conversion khác nhau bao nhiêu? → Dần chuyển 100% broadcast sang phân nhóm trong 3 tháng.'},
+  ]},
+  data_centralized:{tool:'CNV CDP — Data Hub + Import tool',time:'3–7 ngày',kpi:'Zero data loss = mọi quyết định marketing dựa trên data thực',steps:[
+    {t:'Audit tất cả nguồn data hiện tại',d:'Liệt kê: POS, Excel, Google Sheet, app đặt lịch, email list, Zalo follower list → Xác định: bao nhiêu KH? Data nào quan trọng nhất? Nào đang bị rải rạc?'},
+    {t:'CNV CDP là "source of truth" duy nhất',d:'Quy ước: tất cả data từ hôm nay → đổ về CDP. Không còn dùng Excel riêng, không còn quản lý trên nhiều sheet. 1 hệ thống = 1 sự thật.'},
+    {t:'Import và deduplicate data cũ',d:'Export từ tất cả nguồn → Import vào CDP theo format chuẩn → CDP tự gộp trùng theo SĐT → 1 KH = 1 profile đầy đủ dù mua ở đâu.'},
+    {t:'Setup sync tự động về sau',d:'Sau import xong: mọi nguồn mới (POS, web, Mini App) đều auto sync về CDP realtime → Không bao giờ import tay nữa → data luôn cập nhật.'},
+  ]},
+  pos_integrated:{tool:'CNV CDP — POS Integration (Sapo miễn phí / POS khác +8.4tr)',time:'1–3 ngày',kpi:'100% giao dịch vào CDP = segment chính xác, tích điểm tự động, không gap data',steps:[
+    {t:'Xác định POS đang dùng',d:'Sapo, KiotViet, MISA, Haravan, Odoo → mỗi loại có connector khác nhau. Sapo kết nối CNV CDP miễn phí. POS khác: CNV custom connector theo dự án.'},
+    {t:'Setup Webhook từ POS về CDP',d:'POS gửi POST webhook khi có giao dịch → CDP nhận: SĐT, số tiền, sản phẩm, chi nhánh, thời gian → Ghi ngay vào profile KH. Không delay.'},
+    {t:'Test với 5 giao dịch thực',d:'Tạo 5 đơn test → Kiểm tra CDP nhận đủ không, data đúng không, điểm tự cộng không → Chỉ go-live sau khi test pass 100%.'},
+    {t:'Monitor tuần đầu sau go-live',d:'Ngày đầu check 2 lần, sau đó 1 lần/ngày: số giao dịch POS và CDP có khớp không? Có gap nào không? → Phát hiện sớm vấn đề kỹ thuật.'},
+  ]},
+  data_segment:{tool:'CNV CDP — Advanced Filter + Segment Builder',time:'1–2 ngày (sau khi có đủ data)',kpi:'Biết chính xác top 20% KH đóng góp 80% doanh thu để tập trung chăm sóc',steps:[
+    {t:'Tạo filter theo chi tiêu và tần suất',d:'CDP → Audience → Filter: tổng_chi_tiêu > 5tr AND giao_dịch_gần_nhất < 30 ngày → Đây là KH VIP đang active → nhóm ưu tiên cao nhất.'},
+    {t:'Xây segment RFM (Recency-Frequency-Monetary)',d:'R: mua gần đây. F: mua thường xuyên. M: chi nhiều. Kết hợp 3 chiều → "Champions" (R+F+M cao) vs "At Risk" (F cao nhưng R giảm) → action khác nhau.'},
+    {t:'Export và action ngay trên từng segment',d:'Segment "KH VIP không mua tháng này" → Export SĐT → Tạo Broadcast riêng với ưu đãi mạnh → Gọi điện follow-up cho top 20 KH có CLV cao nhất.'},
+  ]},
+  roi_dashboard:{tool:'CNV CDP — Analytics Dashboard + UTM Tracking',time:'2–3 ngày setup',kpi:'Mỗi thứ Hai biết chính xác Zalo OA đóng góp bao nhiêu vào doanh thu tuần',steps:[
+    {t:'Gắn UTM tag cho mọi link trong ZNS/Broadcast',d:'Mỗi tin: link kèm utm_source=zalo&utm_medium=zns&utm_campaign=[tên_chiến_dịch] → Google Analytics + CDP đều track được → biết KH từ kênh nào.'},
+    {t:'Setup CDP Dashboard 5 KPI chính',d:'1. Open rate trung bình. 2. CTR. 3. Conversion rate (click → mua). 4. Doanh thu attribution từ Zalo. 5. KH mới từ kênh Zalo mỗi tháng.'},
+    {t:'Cài báo cáo tự động hàng tuần',d:'CDP tự gửi báo cáo tóm tắt qua Zalo cho owner mỗi sáng thứ Hai: doanh thu tuần, top campaign, KH quay lại, KH mới → 2 phút đọc, không cần hỏi nhân viên.'},
+  ]},
+  roi_campaign:{tool:'CNV CDP — Revenue Attribution + Campaign Tracking',time:'2–4 tuần để tích luỹ data',kpi:'Biết chính xác 1 đồng chi vào Zalo tạo ra bao nhiêu đồng doanh thu',steps:[
+    {t:'Setup conversion tracking từng kênh',d:'Mỗi khi KH từ ZNS → vào Mini App → thực hiện giao dịch → CDP ghi nhận "conversion từ ZNS [tên_campaign]" → doanh thu gắn với nguồn cụ thể.'},
+    {t:'UTM riêng cho từng loại ZNS/Broadcast',d:'ZNS nhắc lịch ≠ ZNS win-back ≠ Broadcast tuần. Mỗi loại UTM khác nhau → biết loại nào mang doanh thu thực sự, cái nào chỉ mang traffic.'},
+    {t:'So sánh ROI từng kênh sau 30 ngày',d:'ZNS nhắc lịch: chi X, thu Y → ROI Z%. Broadcast: chi A, thu B → ROI C%. → Tăng ngân sách kênh ROI cao, cắt kênh ROI thấp → không phỏng đoán.'},
+  ]},
+  roi_actual:{tool:'CNV CDP — ROI Calculator + Cohort Analysis',time:'1–2 tháng để có data đủ tin cậy',kpi:'ROI Zalo rõ ràng = có cơ sở thuyết phục BGĐ tăng ngân sách mở rộng',steps:[
+    {t:'Xác định công thức ROI chuẩn',d:'ROI Zalo = (Doanh thu attribution từ Zalo − Chi phí Zalo) / Chi phí Zalo × 100%. Chi phí = phí CNV/năm + phí ZNS/tháng + lương nhân sự quản lý.'},
+    {t:'Phân tích cohort retention hàng tháng',d:'KH bắt đầu từ tháng 1 → tháng 2 còn bao nhiêu % quay lại? Tháng 3? → Vẽ retention curve → Tìm điểm rớt → Can thiệp automation đúng chỗ.'},
+    {t:'Tạo bảng ROI tháng và cộng dồn',d:'Tháng 1–2: có thể âm (đang invest). Tháng 3–4: breakeven. Tháng 4+: dương rõ ràng. → Dùng bảng này thuyết phục BGĐ tăng ngân sách với số liệu thực.'},
+  ]},
+};
+
 // 26 criteria mapping
 function buildCriteria(a){
   const q1=a.q1??0, q2=a.q2??0, q3=a.q3??0, q4=a.q4??0;
   const q5=a.q5??0, q6=a.q6??0, q7=a.q7??0, q8=a.q8??0;
   return [
     {cat:'🏗 Nền tảng Zalo OA', icon:'📱', items:[
-      {l:'OA đã được xác minh tích vàng (Official Account)',      s: q1>=1?'pass':'fail'},
-      {l:'OA có đầy đủ thông tin thương hiệu (ảnh, bio, địa chỉ)', s: q1>=1?'pass':'fail'},
-      {l:'Menu OA được cấu hình đúng chức năng bán hàng',         s: q1>=2?'pass':q1>=1?'partial':'fail'},
-      {l:'Zalo Mini App đã được kết nối với OA',                   s: q1>=3?'pass':'fail'},
-      {l:'OA kết nối CDP/CRM để quản lý toàn bộ data KH',         s: q1>=3?'pass':'fail'},
+      {l:'OA đã được xác minh tích vàng (Official Account)',       s: q1>=1?'pass':'fail', fk:'oa_verified'},
+      {l:'OA có đầy đủ thông tin thương hiệu (ảnh, bio, địa chỉ)',s: q1>=1?'pass':'fail', fk:'oa_info'},
+      {l:'Menu OA được cấu hình đúng chức năng bán hàng',          s: q1>=2?'pass':q1>=1?'partial':'fail', fk:'oa_menu'},
+      {l:'Zalo Mini App đã được kết nối với OA',                    s: q1>=3?'pass':'fail', fk:'miniapp_connected'},
+      {l:'OA kết nối CDP/CRM để quản lý toàn bộ data KH',          s: q1>=3?'pass':'fail', fk:'cdp_connected'},
     ]},
     {cat:'📢 Nội dung & Broadcast', icon:'📨', items:[
-      {l:'Gửi Broadcast đều đặn (tối thiểu 2 lần/tháng)',         s: q2>=1?'pass':'fail'},
-      {l:'Open rate Broadcast đạt ≥ 15%',                          s: q2>=3?'pass':q2>=2?'partial':'fail'},
-      {l:'Nội dung phân nhóm Audience trước khi gửi (không spam đại trà)', s: q2>=3?'pass':q2>=2?'partial':'fail'},
-      {l:'Theo dõi & tối ưu hiệu quả từng bản tin',                s: q2>=2?'partial':'fail'},
+      {l:'Gửi Broadcast đều đặn (tối thiểu 2 lần/tháng)',          s: q2>=1?'pass':'fail', fk:'broadcast_regular'},
+      {l:'Open rate Broadcast đạt ≥ 15%',                           s: q2>=3?'pass':q2>=2?'partial':'fail', fk:'broadcast_openrate'},
+      {l:'Nội dung phân nhóm Audience trước khi gửi (không spam đại trà)',s: q2>=3?'pass':q2>=2?'partial':'fail', fk:'broadcast_segmented'},
+      {l:'Theo dõi & tối ưu hiệu quả từng bản tin',                 s: q2>=2?'partial':'fail', fk:'broadcast_tracking'},
     ]},
     {cat:'🔔 ZNS & Thông báo tự động', icon:'⚡', items:[
-      {l:'Có ≥ 3 ZNS template được Zalo phê duyệt',               s: q3>=3?'pass':q3>=2?'partial':'fail'},
-      {l:'ZNS nhắc lịch / nhắc bảo dưỡng hoạt động tự động',      s: q3>=2?'partial':'fail'},
-      {l:'ZNS xác nhận giao dịch / đặt hàng real-time',           s: q3>=3?'pass':'fail'},
-      {l:'ZNS win-back cho KH lâu không quay lại (≥ 30 ngày)',     s: q3>=3?'pass':'fail'},
+      {l:'Có ≥ 3 ZNS template được Zalo phê duyệt',                s: q3>=3?'pass':q3>=2?'partial':'fail', fk:'zns_templates'},
+      {l:'ZNS nhắc lịch / nhắc bảo dưỡng hoạt động tự động',       s: q3>=2?'partial':'fail', fk:'zns_schedule'},
+      {l:'ZNS xác nhận giao dịch / đặt hàng real-time',            s: q3>=3?'pass':'fail', fk:'zns_transaction'},
+      {l:'ZNS win-back cho KH lâu không quay lại (≥ 30 ngày)',      s: q3>=3?'pass':'fail', fk:'zns_winback'},
     ]},
     {cat:'🎯 Loyalty & Tích điểm', icon:'⭐', items:[
-      {l:'Chương trình tích điểm tự động hoạt động trên Zalo',    s: q4>=3?'pass':q4>=2?'partial':'fail'},
-      {l:'Phân hạng thành viên (Bạc / Vàng / Kim cương)',         s: q4>=3?'pass':'fail'},
-      {l:'Điểm tích đồng bộ đa kênh (offline + online)',           s: q4>=3?'pass':'fail'},
+      {l:'Chương trình tích điểm tự động hoạt động trên Zalo',     s: q4>=3?'pass':q4>=2?'partial':'fail', fk:'loyalty_points'},
+      {l:'Phân hạng thành viên (Bạc / Vàng / Kim cương)',          s: q4>=3?'pass':'fail', fk:'loyalty_tiers'},
+      {l:'Điểm tích đồng bộ đa kênh (offline + online)',            s: q4>=3?'pass':'fail', fk:'loyalty_sync'},
     ]},
     {cat:'🔄 Chăm sóc & Automation', icon:'🤖', items:[
-      {l:'Flow chào mừng KH mới khi follow OA lần đầu',           s: q5>=3?'pass':q5>=2?'partial':'fail'},
-      {l:'Flow chăm sóc tự động sau mua / sau dịch vụ',           s: q7>=3?'pass':q7>=2?'partial':'fail'},
-      {l:'Chuỗi win-back tự động cho KH bỏ quên > 30 ngày',       s: q5>=3?'pass':'fail'},
-      {l:'Phân nhóm KH theo hành vi để gửi đúng nội dung',        s: q5>=3?'pass':q5>=2?'partial':'fail'},
+      {l:'Flow chào mừng KH mới khi follow OA lần đầu',            s: q5>=3?'pass':q5>=2?'partial':'fail', fk:'flow_welcome'},
+      {l:'Flow chăm sóc tự động sau mua / sau dịch vụ',            s: q7>=3?'pass':q7>=2?'partial':'fail', fk:'flow_post_purchase'},
+      {l:'Chuỗi win-back tự động cho KH bỏ quên > 30 ngày',        s: q5>=3?'pass':'fail', fk:'flow_winback_auto'},
+      {l:'Phân nhóm KH theo hành vi để gửi đúng nội dung',         s: q5>=3?'pass':q5>=2?'partial':'fail', fk:'flow_segment'},
     ]},
     {cat:'📊 Data & CRM', icon:'🗄', items:[
-      {l:'Data KH tập trung về 1 hệ thống duy nhất (không rải rác)', s: q6>=3?'pass':q6>=2?'partial':'fail'},
-      {l:'POS / hệ thống bán hàng đã tích hợp với Zalo OA',       s: q6>=3?'pass':'fail'},
-      {l:'Có thể lọc/segment KH theo tổng chi tiêu & tần suất mua', s: q6>=3?'pass':'fail'},
+      {l:'Data KH tập trung về 1 hệ thống duy nhất (không rải rác)',s: q6>=3?'pass':q6>=2?'partial':'fail', fk:'data_centralized'},
+      {l:'POS / hệ thống bán hàng đã tích hợp với Zalo OA',        s: q6>=3?'pass':'fail', fk:'pos_integrated'},
+      {l:'Có thể lọc/segment KH theo tổng chi tiêu & tần suất mua', s: q6>=3?'pass':'fail', fk:'data_segment'},
     ]},
     {cat:'💰 Đo lường & ROI', icon:'📈', items:[
-      {l:'Có dashboard theo dõi KPI Zalo OA (open rate, click, lead)', s: q8>=3?'pass':q8>=2?'partial':'fail'},
-      {l:'Đo được doanh thu cụ thể từ từng chiến dịch Zalo',      s: q8>=2?'partial':'fail'},
-      {l:'Tính được ROI thực tế từ kênh Zalo (không phải ước tính)', s: q8>=3?'pass':'fail'},
+      {l:'Có dashboard theo dõi KPI Zalo OA (open rate, click, lead)',s: q8>=3?'pass':q8>=2?'partial':'fail', fk:'roi_dashboard'},
+      {l:'Đo được doanh thu cụ thể từ từng chiến dịch Zalo',       s: q8>=2?'partial':'fail', fk:'roi_campaign'},
+      {l:'Tính được ROI thực tế từ kênh Zalo (không phải ước tính)',s: q8>=3?'pass':'fail', fk:'roi_actual'},
     ]},
   ];
 }
@@ -916,16 +1095,48 @@ async function init(){
     <div class="cs-pill partial">⚠ Cần cải thiện: ${partialCount} tiêu chí</div>
     <div class="cs-pill fail">✗ Chưa có: ${failCount} tiêu chí</div>`;
 
+  let critIdx = 0;
   const critHtml = criteria.map(cat=>`
-    <div class="criteria-group">
+    <div class="criteria-group" style="margin-bottom:20px">
       <div class="criteria-group-title">${cat.cat}</div>
-      <table class="criteria-table">
-        ${cat.items.map(item=>`
-          <tr>
-            <td>${item.l}</td>
-            <td>${item.s==='pass'?'<span class="badge pass">✓ Đạt</span>':item.s==='partial'?'<span class="badge partial">⚠ Một phần</span>':'<span class="badge fail">✗ Chưa có</span>'}</td>
-          </tr>`).join('')}
-      </table>
+      <div style="margin-top:10px">
+        ${cat.items.map(item=>{
+          const idx = critIdx++;
+          const badge = item.s==='pass'
+            ? '<span class="badge pass">✓ Đạt</span>'
+            : item.s==='partial'
+              ? '<span class="badge partial">⚠ Một phần</span>'
+              : '<span class="badge fail">✗ Chưa có</span>';
+          const flow = (item.s !== 'pass') ? CRIT_FLOWS[item.fk] : null;
+          const expandBtn = flow ? `<span class="crit-expand" id="cebtn-${idx}">▾ Cách làm</span>` : '';
+          const flowBody = flow ? `
+            <div class="crit-flow-body" id="cflow-${idx}">
+              <div class="crit-tool-pill">🛠 Công cụ: <span>${flow.tool}</span></div>
+              <div class="crit-steps-title">Các bước triển khai</div>
+              ${flow.steps.map((st,si)=>`
+                <div class="crit-step">
+                  <div class="crit-step-num">${si+1}</div>
+                  <div>
+                    <span class="crit-step-t">${st.t}</span>
+                    <span class="crit-step-d">${st.d}</span>
+                  </div>
+                </div>`).join('')}
+              <div class="crit-meta">
+                <div class="crit-meta-chip"><div class="crit-meta-lbl">⏱ Thời gian</div><div class="crit-meta-val orange">${flow.time}</div></div>
+                <div class="crit-meta-chip" style="flex:2"><div class="crit-meta-lbl">🎯 Kết quả kỳ vọng</div><div class="crit-meta-val">${flow.kpi}</div></div>
+              </div>
+            </div>` : '';
+          return `
+            <div class="crit-card">
+              <div class="crit-card-header" ${flow?`onclick="toggleCrit(${idx})"`:'style="cursor:default"'}>
+                <div class="crit-label">${item.l}</div>
+                ${badge}
+                ${expandBtn}
+              </div>
+              ${flowBody}
+            </div>`;
+        }).join('')}
+      </div>
     </div>`).join('');
   document.getElementById('criteria-container').innerHTML = critHtml;
 
@@ -1026,6 +1237,14 @@ async function init(){
 
 function branchLabel(b){
   return {1:'1 chi nhánh','2-3':'2–3 chi nhánh','4-10':'4–10 chi nhánh','10+':'Trên 10 chi nhánh'}[b] || b || '—';
+}
+
+function toggleCrit(idx){
+  const body = document.getElementById('cflow-'+idx);
+  const btn  = document.getElementById('cebtn-'+idx);
+  if(!body) return;
+  const open = body.classList.toggle('open');
+  if(btn) btn.textContent = open ? '▴ Thu gọn' : '▾ Cách làm';
 }
 
 init();
