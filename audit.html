@@ -154,6 +154,53 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
 .fake-roadmap{background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:10px;height:120px}
 .fake-package{background:var(--blue-lt);border:1.5px solid #B5D4F4;border-radius:12px;padding:14px;height:80px}
 
+/* ROADMAP */
+.roadmap-wrap{margin-bottom:20px}
+.roadmap-phases{display:flex;flex-direction:column;gap:0}
+.roadmap-phase{display:flex;gap:16px;position:relative}
+.roadmap-phase:not(:last-child) .phase-line{position:absolute;left:19px;top:40px;bottom:-8px;width:2px;background:var(--border);z-index:0}
+.phase-dot-col{display:flex;flex-direction:column;align-items:center;flex-shrink:0;padding-top:4px}
+.phase-dot{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex-shrink:0;z-index:1;position:relative}
+.phase-dot.p1{background:var(--red)}
+.phase-dot.p2{background:var(--amber)}
+.phase-dot.p3{background:var(--blue)}
+.phase-dot.p4{background:var(--teal)}
+.phase-body{flex:1;background:#fff;border:1.5px solid var(--border);border-radius:12px;padding:14px;margin-bottom:12px}
+.phase-header{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.phase-tag{font-size:10px;font-weight:700;padding:3px 9px;border-radius:20px;flex-shrink:0}
+.phase-tag.p1{background:var(--red-lt);color:var(--red)}
+.phase-tag.p2{background:var(--amber-lt);color:var(--amber)}
+.phase-tag.p3{background:var(--blue-lt);color:var(--blue)}
+.phase-tag.p4{background:var(--teal-lt);color:var(--teal)}
+.phase-title{font-size:13px;font-weight:700;color:var(--navy)}
+.phase-tasks{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.phase-task{display:flex;align-items:flex-start;gap:7px;font-size:12px;color:var(--text-m);line-height:1.4}
+.phase-task::before{content:'→';color:var(--blue);font-weight:700;flex-shrink:0;margin-top:1px}
+.phase-kpi{font-size:11px;font-weight:600;color:var(--teal);background:var(--teal-lt);padding:5px 10px;border-radius:6px;display:inline-block}
+
+/* PAYMENT */
+.payment-wrap{background:#fff;border:2px solid var(--blue-mid);border-radius:16px;padding:24px;margin-bottom:20px}
+.payment-header{display:flex;align-items:center;gap:10px;margin-bottom:18px}
+.payment-step{width:28px;height:28px;background:var(--blue);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;flex-shrink:0}
+.payment-title{font-size:16px;font-weight:700;color:var(--navy)}
+.payment-body{display:flex;gap:20px;flex-wrap:wrap}
+.payment-info{flex:1;min-width:200px}
+.payment-qr{flex-shrink:0;text-align:center}
+.payment-qr img{width:160px;height:160px;border-radius:12px;border:1.5px solid var(--border)}
+.payment-qr-lbl{font-size:11px;color:var(--gray);margin-top:6px}
+.bank-row{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
+.bank-field{background:var(--gray-lt);border-radius:10px;padding:12px 14px}
+.bank-field-lbl{font-size:10px;font-weight:600;color:var(--gray);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
+.bank-field-val{font-size:15px;font-weight:700;color:var(--navy);display:flex;align-items:center;justify-content:space-between;gap:8px}
+.btn-copy{background:var(--blue-lt);color:var(--blue);border:none;border-radius:6px;padding:4px 10px;font-size:11px;font-weight:700;cursor:pointer;font-family:inherit;flex-shrink:0;transition:all .15s}
+.btn-copy:hover{background:var(--blue);color:#fff}
+.bank-amount{background:linear-gradient(135deg,#0D2153,#1A3570);border-radius:10px;padding:14px;text-align:center;margin-bottom:16px}
+.bank-amount-val{font-size:26px;font-weight:900;color:var(--gold)}
+.bank-amount-lbl{font-size:11px;color:rgba(255,255,255,.6);margin-top:2px}
+.payment-note{background:var(--amber-lt);border-radius:8px;padding:10px 12px;font-size:12px;color:var(--amber);line-height:1.5;margin-bottom:16px}
+.btn-paid{width:100%;padding:13px;background:var(--teal);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;transition:all .15s}
+.btn-paid:hover{background:#085041;transform:translateY(-1px)}
+
 /* CONTACT FORM */
 .contact-form-wrap{background:#fff;border:1.5px solid var(--blue-mid);border-radius:16px;padding:24px;margin-bottom:20px}
 .contact-form-title{font-size:16px;font-weight:700;color:var(--navy);margin-bottom:4px}
@@ -338,6 +385,56 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
     <div class="section-title">⚠️ Vấn đề đang gặp phải</div>
     <div id="problems-container"></div>
 
+    <!-- PAYMENT SECTION -->
+    <div id="payment-section" style="display:none">
+      <div class="payment-wrap">
+        <div class="payment-header">
+          <div class="payment-step">₫</div>
+          <div class="payment-title">Xác nhận thanh toán — Audit Chuyên Nghiệp</div>
+        </div>
+        <div class="payment-body">
+          <div class="payment-info">
+            <div class="bank-amount">
+              <div class="bank-amount-val">3.000.000 đ</div>
+              <div class="bank-amount-lbl">Phí Audit Zalo OA Chuyên Nghiệp · Bảo đảm hài lòng hoặc hoàn tiền</div>
+            </div>
+            <div class="bank-row">
+              <div class="bank-field">
+                <div class="bank-field-lbl">Ngân hàng</div>
+                <div class="bank-field-val">Techcombank <button class="btn-copy" onclick="copyText('Techcombank')">Copy</button></div>
+              </div>
+              <div class="bank-field">
+                <div class="bank-field-lbl">Số tài khoản</div>
+                <div class="bank-field-val">999591888888 <button class="btn-copy" onclick="copyText('999591888888')">Copy</button></div>
+              </div>
+              <div class="bank-field">
+                <div class="bank-field-lbl">Chủ tài khoản</div>
+                <div class="bank-field-val">NGUYEN VIET CUONG</div>
+              </div>
+              <div class="bank-field">
+                <div class="bank-field-lbl">Nội dung chuyển khoản</div>
+                <div class="bank-field-val" id="transfer-note-display">AUDIT CNV <button class="btn-copy" id="btn-copy-note" onclick="copyTransferNote()">Copy</button></div>
+              </div>
+            </div>
+            <div class="payment-note">⚠️ Ghi đúng nội dung CK để chuyên gia xác nhận lịch nhanh hơn. Sau khi chuyển khoản, nhấn nút bên dưới — chuyên gia sẽ liên hệ trong <strong>2h làm việc</strong>.</div>
+            <button class="btn-paid" onclick="confirmPayment()">✅ Tôi đã chuyển khoản xong →</button>
+          </div>
+          <div class="payment-qr">
+            <img id="payment-qr-img" src="" alt="QR chuyển khoản">
+            <div class="payment-qr-lbl">Quét QR bằng app ngân hàng<br>hoặc Zalo Pay</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROADMAP -->
+    <div id="roadmap-section" style="display:none">
+      <div class="section-title">🗺️ Lộ trình triển khai đề xuất</div>
+      <div class="roadmap-wrap">
+        <div class="roadmap-phases" id="roadmap-phases"></div>
+      </div>
+    </div>
+
     <!-- UPSELL: GÓI AUDIT CHUYÊN NGHIỆP -->
     <div id="upsell-section" style="display:none">
       <div style="background:linear-gradient(135deg,var(--navy) 0%,#1A3570 100%);border-radius:16px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden">
@@ -375,12 +472,24 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
         <div class="success-icon">✅</div>
         <div class="success-title" id="success-title">Đã ghi nhận thông tin!</div>
         <div class="success-sub" id="success-sub">Chuyên gia CNV sẽ liên hệ <strong id="success-company"></strong> trong vòng <strong>2h làm việc</strong>.</div>
-        <div class="success-next" style="text-align:left">
-          <div style="font-weight:700;margin-bottom:8px">📋 Chuẩn bị 3 điều trước buổi tư vấn:</div>
+        <div class="success-next" style="text-align:left" id="success-detail-block">
+          <div style="font-weight:700;margin-bottom:10px">📋 Chuẩn bị trước buổi Audit (60 phút):</div>
+          <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+            <div>1. <strong>Truy cập Zalo OA Manager</strong> — đăng nhập sẵn tại oa.zalo.me để chuyên gia xem trực tiếp</div>
+            <div>2. <strong>Số liệu 30 ngày gần nhất:</strong> doanh thu, số khách mới vs cũ, tỷ lệ quay lại</div>
+            <div>3. <strong>Danh sách kênh marketing đang dùng</strong> — Facebook, TikTok, SMS, Zalo, email... và chi phí mỗi kênh</div>
+            <div>4. <strong>Vấn đề ưu tiên nhất</strong> muốn giải quyết trong 3 tháng tới</div>
+          </div>
+          <div style="font-weight:700;margin-bottom:10px">🗓️ Nội dung buổi Audit 60 phút:</div>
           <div style="display:flex;flex-direction:column;gap:6px">
-            <div>1. <strong>Số liệu hiện tại:</strong> doanh thu tháng gần nhất, số KH mới vs KH cũ</div>
-            <div>2. <strong>Vấn đề ưu tiên:</strong> bạn muốn giải quyết điều gì nhất trong 3 tháng tới?</div>
-            <div>3. <strong>Ngân sách dự kiến:</strong> không cần chính xác, chỉ cần biết biên độ để tư vấn đúng gói</div>
+            <div style="display:flex;gap:8px"><span style="background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">1</span><span><strong>0–10 phút:</strong> Tổng quan kết quả audit — điểm mạnh, điểm yếu, so sánh chuẩn ngành</span></div>
+            <div style="display:flex;gap:8px"><span style="background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">2</span><span><strong>10–25 phút:</strong> Chuyên gia xem trực tiếp OA, Broadcast, ZNS, data — chỉ ra đúng 3–5 điểm thất thoát</span></div>
+            <div style="display:flex;gap:8px"><span style="background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">3</span><span><strong>25–40 phút:</strong> Đề xuất giải pháp — roadmap 90 ngày cụ thể, ưu tiên theo ROI</span></div>
+            <div style="display:flex;gap:8px"><span style="background:var(--blue);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">4</span><span><strong>40–55 phút:</strong> Đề xuất gói phù hợp + ước tính ROI cụ thể (có thể show với ban lãnh đạo)</span></div>
+            <div style="display:flex;gap:8px"><span style="background:var(--teal);color:#fff;border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0">Q</span><span><strong>55–60 phút:</strong> Hỏi đáp tự do</span></div>
+          </div>
+          <div style="margin-top:12px;padding:10px 12px;background:var(--teal-lt);border-radius:8px;font-size:12px;color:var(--teal);font-weight:600">
+            📄 Sau buổi audit: bạn nhận báo cáo PDF 20+ tiêu chí + roadmap chi tiết trong 24h
           </div>
         </div>
       </div>
@@ -849,6 +958,10 @@ function buildResult(){
   }));
 
 
+  // Roadmap
+  buildRoadmap(pct, answers, selectedInd);
+  document.getElementById('roadmap-section').style.display='block';
+
   // Update lead score in backend
   updateLeadScore(pct);
 }
@@ -869,6 +982,126 @@ function getProblems(){
     .slice(0,3)
     .map(qid=>PROBLEMS[qid])
     .filter(Boolean);
+}
+
+// ═══════════════════════════════════════════════════════
+// ROADMAP
+// ═══════════════════════════════════════════════════════
+function buildRoadmap(score, ans, ind){
+  const isHealth = ind==='healthcare';
+  const isMfg    = ind==='manufacturing';
+  const isFnb    = ind==='fnb';
+  const isSpa    = ind==='spa';
+  const isFitness= ind==='fitness';
+
+  // Xác định điểm yếu ưu tiên
+  const weak = {
+    foundation : (ans.q1||0) <= 1,
+    zns        : (ans.q3||0) <= 1,
+    crm        : (ans.q4||0) <= 1,
+    retention  : (ans.q5||0) <= 1,
+    data       : (ans.q6||0) <= 1,
+    automation : (ans.q7||0) <= 1,
+    measurement: (ans.q8||0) <= 1,
+  };
+
+  // ── PHASE 1: Tuần 1–2 ──
+  const p1tasks = [];
+  if(weak.foundation){
+    p1tasks.push('Thiết lập Zalo Menu đầy đủ (3–4 nút: Đặt lịch / Ưu đãi / Liên hệ / Tích điểm)');
+    p1tasks.push('Viết tin chào mừng follower mới — có kèm voucher hoặc ưu đãi ngay');
+    p1tasks.push('Cài auto-reply cho 5 từ khóa phổ biến nhất (giá, địa chỉ, giờ, đặt lịch, khuyến mãi)');
+  } else {
+    p1tasks.push('Review và tối ưu lại Zalo Menu — đảm bảo nút CTA đang hoạt động đúng');
+    p1tasks.push('A/B test tin chào mừng: thử 2 phiên bản nội dung khác nhau');
+  }
+  if(isHealth) p1tasks.push('Cài QR check-in tại quầy lễ tân — follower OA ngay khi đến khám');
+  else if(isMfg) p1tasks.push('Tạo OA cho kênh B2B đại lý riêng biệt với kênh end-user');
+  else p1tasks.push('In QR follow OA lên bảng hiệu, menu, receipt và training nhân viên hướng dẫn khách quét');
+
+  // ── PHASE 2: Tuần 3–4 ──
+  const p2tasks = [];
+  if(weak.zns){
+    if(isHealth) p2tasks.push('Đăng ký và duyệt ZNS template nhắc lịch khám trước 24h và 2h');
+    else if(isMfg) p2tasks.push('Đăng ký ZNS template thông báo đơn hàng, giá mới, chương trình cho đại lý');
+    else p2tasks.push('Đăng ký và duyệt ZNS template: nhắc lịch hẹn, xác nhận đặt chỗ/đơn hàng');
+    p2tasks.push('Thay thế toàn bộ SMS thông báo bằng ZNS — tiết kiệm 40–60% chi phí ngay');
+  } else {
+    p2tasks.push('Mở rộng thêm ZNS template: sinh nhật, tái kích hoạt, cross-sell theo hành vi');
+  }
+  if(weak.crm){
+    if(isHealth) p2tasks.push('Kết nối Zalo OA với HIS/phần mềm phòng khám — đồng bộ hồ sơ bệnh nhân');
+    else if(isMfg) p2tasks.push('Kết nối Zalo OA với ERP/phần mềm đại lý — đồng bộ lịch sử đơn hàng');
+    else p2tasks.push('Kết nối tích điểm loyalty với Zalo — khách quét QR tích điểm tự động');
+  }
+
+  // ── PHASE 3: Tháng 2 ──
+  const p3tasks = [];
+  if(weak.retention || weak.automation){
+    if(isHealth){
+      p3tasks.push('Cài flow tự động nhắc tái khám định kỳ dựa trên hồ sơ điều trị');
+      p3tasks.push('Flow chăm sóc sau điều trị: hướng dẫn uống thuốc, theo dõi tiến triển');
+    } else if(isMfg){
+      p3tasks.push('Flow tự động phát hiện đại lý im lặng 30 ngày → ZNS tái kích hoạt kèm offer');
+      p3tasks.push('Automation thông báo chương trình KPI quý, đơn hàng tối thiểu, chiết khấu');
+    } else {
+      p3tasks.push('Cài flow sinh nhật tự động: ZNS trước 3 ngày + voucher đặc biệt');
+      p3tasks.push('Flow tái kích hoạt: phát hiện khách im lặng 30 ngày → ZNS "chúng tôi nhớ bạn" + ưu đãi');
+      if(isSpa||isFitness) p3tasks.push('Flow nhắc lịch hẹn/gia hạn thẻ tự động trước 7 ngày và 1 ngày');
+    }
+  } else {
+    p3tasks.push('Nâng cấp segmentation: phân nhóm KH theo RFM (Recency, Frequency, Monetary)');
+    p3tasks.push('Chạy chiến dịch ZNS flash sale phân nhóm — so sánh hiệu quả với broadcast đại trà');
+  }
+  if(weak.data) p3tasks.push('Đồng bộ toàn bộ data khách hàng vào CDP — xây dựng hồ sơ 360° cho từng khách');
+
+  // ── PHASE 4: Tháng 3 ──
+  const p4tasks = [];
+  if(weak.measurement){
+    p4tasks.push('Thiết lập dashboard theo dõi: doanh thu từ Zalo, ROI từng campaign, open rate');
+    p4tasks.push('Đặt KPI tháng: follower mới, tỷ lệ mở ZNS, conversion rate, doanh thu từ kênh Zalo');
+  } else {
+    p4tasks.push('A/B test nội dung ZNS: tiêu đề, thời điểm gửi, CTA — tối ưu conversion rate');
+  }
+  if(isMfg) p4tasks.push('Mở rộng: onboard toàn bộ đại lý lên Zalo OA — hướng tới 80%+ đại lý active');
+  else if(isHealth) p4tasks.push('Scale: nhắc tái khám tự động cho 100% bệnh nhân có lịch sử điều trị');
+  else p4tasks.push('Scale: nhân rộng mô hình sang chi nhánh khác — chuẩn hóa quy trình Zalo');
+  p4tasks.push('Review kết quả 90 ngày: đo doanh thu tăng thêm từ Zalo, quyết định nâng cấp gói tiếp theo');
+
+  // KPI dự kiến theo score
+  const kpiP1 = score < 40 ? 'Follower tăng 30–50%, tin chào mừng có phản hồi' : 'Tối ưu menu + auto-reply → engagement tăng 20%';
+  const kpiP2 = isHealth ? 'No-show giảm 25–40% nhờ ZNS nhắc lịch tự động'
+              : isMfg    ? 'Tỷ lệ đại lý đọc thông báo tăng từ 20% → 85%'
+              : 'Chi phí thông báo giảm 40–60% khi thay SMS bằng ZNS';
+  const kpiP3 = isHealth ? 'Tỷ lệ tái khám tăng 25–35%'
+              : isMfg    ? 'Đại lý active tăng 30%, đơn hàng qua Zalo tăng 25–40%'
+              : 'Khách quay lại tăng 20–35%, LTV tăng 1.5–2x';
+  const kpiP4 = 'ROI từ Zalo dương, có số liệu cụ thể để quyết định scale';
+
+  const phases = [
+    {cls:'p1', label:'Tuần 1–2', title:'Nền tảng & Quick Win', tasks:p1tasks, kpi:kpiP1},
+    {cls:'p2', label:'Tuần 3–4', title:'ZNS & Kết nối dữ liệu',  tasks:p2tasks, kpi:kpiP2},
+    {cls:'p3', label:'Tháng 2',  title:'Automation & Retention',  tasks:p3tasks, kpi:kpiP3},
+    {cls:'p4', label:'Tháng 3',  title:'Đo lường & Scale',        tasks:p4tasks, kpi:kpiP4},
+  ];
+
+  document.getElementById('roadmap-phases').innerHTML = phases.map((p,i)=>`
+    <div class="roadmap-phase">
+      <div class="phase-dot-col">
+        <div class="phase-dot ${p.cls}">${i+1}</div>
+        ${i<3?'<div class="phase-line"></div>':''}
+      </div>
+      <div class="phase-body">
+        <div class="phase-header">
+          <span class="phase-tag ${p.cls}">${p.label}</span>
+          <span class="phase-title">${p.title}</span>
+        </div>
+        <div class="phase-tasks">
+          ${p.tasks.map(t=>`<div class="phase-task">${t}</div>`).join('')}
+        </div>
+        <div class="phase-kpi">🎯 KPI: ${p.kpi}</div>
+      </div>
+    </div>`).join('');
 }
 
 // ═══════════════════════════════════════════════════════
@@ -926,6 +1159,7 @@ function showSuccess(title, sub){
 }
 
 async function registerAuditPro(){
+  // Lưu lead trước
   try {
     await fetch('/api/audit/submit', {
       method:'POST',
@@ -935,7 +1169,7 @@ async function registerAuditPro(){
         phone: window._leadPhone||'',
         company: document.getElementById('f-company').value.trim(),
         industry: selectedInd,
-        industry_label: IND_LABELS[selectedInd],
+        industry_label: IND_LABELS[selectedInd]||selectedInd,
         branches: document.getElementById('f-branches').value,
         score: window._auditScore,
         answers: answers,
@@ -943,8 +1177,56 @@ async function registerAuditPro(){
       })
     });
   } catch(e){}
-  showSuccess('Đăng ký Audit Chuyên Nghiệp thành công!',
-    'Chuyên gia CNV sẽ liên hệ {{name}} trong <strong>2h làm việc</strong> để xác nhận lịch audit chuyên sâu.');
+
+  // Tạo nội dung chuyển khoản
+  const company = (document.getElementById('f-company').value.trim() || window._leadName || 'KH').toUpperCase().replace(/[^A-Z0-9 ]/gi,'').substring(0,20);
+  const transferNote = 'AUDIT ' + company;
+  window._transferNote = transferNote;
+
+  // Cập nhật hiển thị
+  document.getElementById('transfer-note-display').innerHTML =
+    `<span style="font-size:13px">${transferNote}</span> <button class="btn-copy" onclick="copyTransferNote()">Copy</button>`;
+
+  // Tạo QR VietQR
+  const qrUrl = `https://img.vietqr.io/image/TCB-999591888888-compact2.png?amount=3000000&addInfo=${encodeURIComponent(transferNote)}&accountName=NGUYEN%20VIET%20CUONG`;
+  document.getElementById('payment-qr-img').src = qrUrl;
+
+  // Hiện payment section
+  document.getElementById('upsell-section').style.display='none';
+  document.getElementById('payment-section').style.display='block';
+  document.getElementById('payment-section').scrollIntoView({behavior:'smooth'});
+}
+
+async function confirmPayment(){
+  try {
+    await fetch('/api/audit/submit', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({
+        name: window._leadName||'',
+        phone: window._leadPhone||'',
+        company: document.getElementById('f-company').value.trim(),
+        industry: selectedInd,
+        industry_label: IND_LABELS[selectedInd]||selectedInd,
+        branches: document.getElementById('f-branches').value,
+        score: window._auditScore,
+        answers: answers,
+        note: 'audit_pro_paid_confirm'
+      })
+    });
+  } catch(e){}
+  document.getElementById('payment-section').style.display='none';
+  showSuccess('Xác nhận thành công! Chuyên gia sẽ liên hệ ngay.',
+    'CNV đã nhận thông tin. Chuyên gia sẽ gọi cho <strong>{{name}}</strong> trong <strong>2h làm việc</strong> để xác nhận lịch audit và hướng dẫn chuẩn bị.');
+}
+
+function copyText(text){
+  navigator.clipboard.writeText(text).then(()=>showToast('Đã copy: ' + text));
+}
+
+function copyTransferNote(){
+  const note = window._transferNote || 'AUDIT CNV';
+  navigator.clipboard.writeText(note).then(()=>showToast('Đã copy nội dung CK'));
 }
 
 async function registerFreeConsult(){

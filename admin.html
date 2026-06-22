@@ -251,6 +251,7 @@ textarea{resize:vertical;min-height:120px}
     <div class="nav-item" onclick="showPage('traffic')"><span class="nav-icon">📈</span> Traffic</div>
     <div class="nav-item" onclick="showPage('media')"><span class="nav-icon">🖼️</span> Thư viện ảnh</div>
     <div class="nav-item" onclick="showPage('audit')"><span class="nav-icon">📋</span> Audit Zalo</div>
+    <div class="nav-item" onclick="showPage('payments')"><span class="nav-icon">💳</span> Thanh toán</div>
     <div class="nav-item admin-only" onclick="showPage('users')" id="nav-users"><span class="nav-icon">👥</span> Nhân sự</div>
   </nav>
   <div class="sidebar-bottom">ZaloMiniApp.vn Admin v1.0<br>by CNV CDP</div>
@@ -510,9 +511,9 @@ function showPage(page) {
   currentPage = page;
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   event.currentTarget.classList.add('active');
-  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh',audit:'Audit Zalo',users:'Quản lý Nhân sự'};
+  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh',audit:'Audit Zalo',payments:'💳 Quản lý Thanh toán',users:'Quản lý Nhân sự'};
   document.getElementById('page-title').textContent = titles[page];
-  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:'',users:'+ Thêm nhân sự'};
+  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:'',payments:'',users:'+ Thêm nhân sự'};
   document.getElementById('topbar-action-btn').textContent = actions[page] || '';
   document.getElementById('topbar-action-btn').style.display = actions[page] ? '' : 'none';
   // Đóng sidebar khi chọn menu trên mobile
@@ -537,6 +538,7 @@ async function loadPage(page) {
   else if (page === 'traffic') await renderTraffic();
   else if (page === 'media') await renderMedia();
   else if (page === 'audit') await renderAudit();
+  else if (page === 'payments') await renderPayments();
   else if (page === 'users') await renderUsers();
 }
 
@@ -2272,6 +2274,159 @@ async function initUserRole() {
   }
 }
 initUserRole();
+
+// ══════════════════════════════════════════════════════
+// PAYMENTS — Quản lý khách đã thanh toán
+// ══════════════════════════════════════════════════════
+const PAYMENT_STATUS = {
+  pending   : {label:'Chờ xác nhận CK', color:'#F59E0B', bg:'#FEF3C7'},
+  confirmed : {label:'Đã xác nhận CK',  color:'#3B82F6', bg:'#EFF6FF'},
+  scheduled : {label:'Đã lên lịch',     color:'#8B5CF6', bg:'#F5F3FF'},
+  audited   : {label:'Đã audit',         color:'#06B6D4', bg:'#ECFEFF'},
+  reported  : {label:'Đã gửi báo cáo',  color:'#10B981', bg:'#D1FAE5'},
+  done      : {label:'Hoàn thành',       color:'#6B7280', bg:'#F3F4F6'},
+};
+
+const SVC_LABELS = {
+  audit_pro_3tr      : {name:'Soi Khám Zalo', amount:'3.000.000đ', icon:'🔍'},
+  audit_pro_paid_confirm: {name:'Soi Khám Zalo', amount:'3.000.000đ', icon:'🔍'},
+  svc_oa_setup       : {name:'Khởi Tạo Zalo OA', amount:'2.000.000đ', icon:'📣'},
+  svc_miniapp        : {name:'Xây Zalo Mini App', amount:'5.000.000đ', icon:'📱'},
+};
+
+async function renderPayments() {
+  const el = document.getElementById('content');
+  el.innerHTML = '<div style="text-align:center;padding:60px;color:var(--text-s)">Đang tải dữ liệu...</div>';
+
+  const leads = await api('/api/audit/leads');
+  if (!leads) return;
+
+  // Lọc chỉ lead đã thanh toán / đăng ký dịch vụ
+  const paidNotes = Object.keys(SVC_LABELS);
+  const paid = leads.filter(l => paidNotes.includes(l.note));
+
+  // Stats
+  const total = paid.length;
+  const totalRevenue = paid.reduce((s, l) => {
+    const svc = SVC_LABELS[l.note];
+    if (!svc) return s;
+    return s + parseInt(svc.amount.replace(/\D/g,''));
+  }, 0);
+  const pending = paid.filter(l => !l.status || l.status === 'new' || l.status === 'pending').length;
+  const done    = paid.filter(l => l.status === 'done').length;
+
+  el.innerHTML = `
+  <div class="stats-row" style="margin-bottom:20px">
+    <div class="stat-card"><div class="stat-card-num">${total}</div><div class="stat-card-label">Tổng đơn dịch vụ</div></div>
+    <div class="stat-card"><div class="stat-card-num" style="color:var(--orange)">${pending}</div><div class="stat-card-label">Chờ xử lý</div></div>
+    <div class="stat-card"><div class="stat-card-num" style="color:var(--green)">${done}</div><div class="stat-card-label">Hoàn thành</div></div>
+    <div class="stat-card"><div class="stat-card-num" style="color:var(--blue)">${(totalRevenue/1000000).toFixed(1)}tr</div><div class="stat-card-label">Doanh thu ước tính</div></div>
+  </div>
+
+  <div class="card" style="margin-bottom:20px">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <div class="card-title" style="margin:0">Danh sách khách đã đăng ký dịch vụ</div>
+      <button class="btn btn-outline btn-sm" onclick="renderPayments()">🔄 Làm mới</button>
+    </div>
+    ${paid.length === 0 ? '<div style="text-align:center;padding:40px;color:var(--text-s)">Chưa có đơn dịch vụ nào</div>' : `
+    <div class="table-wrap">
+      <table>
+        <thead><tr>
+          <th>Khách hàng</th>
+          <th>Ngành</th>
+          <th>Dịch vụ</th>
+          <th>Điểm audit</th>
+          <th>Trạng thái</th>
+          <th>Ghi chú</th>
+          <th>Ngày đăng ký</th>
+          <th>Hành động</th>
+        </tr></thead>
+        <tbody>
+          ${paid.map(l => {
+            const svc = SVC_LABELS[l.note] || {name:l.note, amount:'?', icon:'💼'};
+            const st  = PAYMENT_STATUS[l.status] || PAYMENT_STATUS['pending'];
+            const dt  = l.created_at ? new Date(l.created_at).toLocaleDateString('vi-VN') : '—';
+            return `<tr id="pay-row-${l.id}">
+              <td>
+                <div style="font-weight:700">${l.name||'—'}</div>
+                <div style="font-size:12px;color:var(--text-s)">${l.phone||''}</div>
+                <div style="font-size:12px;color:var(--text-s)">${l.company||''}</div>
+              </td>
+              <td><span style="font-size:12px">${l.industry_label||l.industry||'—'}</span></td>
+              <td>
+                <div>${svc.icon} ${svc.name}</div>
+                <div style="font-size:12px;font-weight:700;color:var(--blue)">${svc.amount}</div>
+              </td>
+              <td style="text-align:center">
+                ${l.score != null ? `<span style="font-size:18px;font-weight:800;color:${l.score>=70?'var(--green)':l.score>=40?'var(--yellow)':'var(--red)'}">${l.score}</span><span style="font-size:11px;color:var(--text-s)">/100</span>` : '—'}
+              </td>
+              <td>
+                <select onchange="updatePaymentStatus(${l.id}, this.value)"
+                  style="padding:5px 8px;border-radius:6px;border:1.5px solid ${st.color};color:${st.color};background:${st.bg};font-size:12px;font-weight:600;cursor:pointer;font-family:inherit">
+                  ${Object.entries(PAYMENT_STATUS).map(([k,v])=>`<option value="${k}" ${(l.status||'pending')===k?'selected':''}>${v.label}</option>`).join('')}
+                </select>
+              </td>
+              <td style="max-width:180px">
+                <div style="font-size:12px;color:var(--text-s);margin-bottom:6px">${l.notes||'—'}</div>
+                <textarea id="note-${l.id}" rows="2" placeholder="Thêm ghi chú..."
+                  style="width:100%;padding:5px 8px;font-size:12px;border:1px solid var(--border);border-radius:6px;font-family:inherit;resize:none">${l.notes||''}</textarea>
+                <button class="btn btn-sm" style="margin-top:4px;background:var(--blue-light);color:var(--blue);border:none" onclick="savePaymentNote(${l.id})">💾 Lưu ghi chú</button>
+              </td>
+              <td style="font-size:12px;color:var(--text-s)">${dt}</td>
+              <td>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <button class="btn btn-sm btn-success" onclick="callCustomer('${l.phone}')">📞 Gọi ngay</button>
+                  <button class="btn btn-sm" style="background:#F0FFF4;color:#065F46;border:none" onclick="copyZaloMsg(${JSON.stringify({name:l.name,svc:svc.name,score:l.score}).replace(/'/g,"&#39;")})">💬 Copy tin Zalo</button>
+                </div>
+              </td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  </div>
+
+  <!-- LỊCH SỬ CHĂM SÓC -->
+  <div class="card">
+    <div class="card-title">📋 Checklist quy trình xử lý đơn dịch vụ</div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px">
+      ${Object.entries(PAYMENT_STATUS).map(([k,v])=>`
+        <div style="border-left:3px solid ${v.color};padding:10px 14px;background:${v.bg};border-radius:0 8px 8px 0">
+          <div style="font-size:12px;font-weight:700;color:${v.color};margin-bottom:4px">${v.label}</div>
+          <div style="font-size:11px;color:var(--text-s)">${{
+            pending   :'Kiểm tra CK vào TK Techcombank — 999591888888',
+            confirmed :'Gọi điện xác nhận lịch audit, gửi link Meet/Zalo Video',
+            scheduled :'Nhắn Zalo nhắc lịch trước 1 ngày, gửi checklist chuẩn bị',
+            audited   :'Xem OA trực tiếp, ghi chép 20+ tiêu chí, note điểm mạnh/yếu',
+            reported  :'Gửi PDF báo cáo + roadmap 90 ngày trong 24h sau buổi audit',
+            done      :'Hỏi thăm kết quả sau 30 ngày, đề xuất gói dịch vụ tiếp theo',
+          }[k]}</div>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+async function updatePaymentStatus(id, status) {
+  await api(`/api/audit/leads/${id}`, 'PUT', {status, notes: document.getElementById('note-'+id)?.value || ''});
+  showToast('✅ Đã cập nhật trạng thái');
+}
+
+async function savePaymentNote(id) {
+  const notes = document.getElementById('note-'+id)?.value || '';
+  const row = document.querySelector(`#pay-row-${id} select`);
+  const status = row?.value || 'pending';
+  await api(`/api/audit/leads/${id}`, 'PUT', {status, notes});
+  showToast('💾 Đã lưu ghi chú');
+}
+
+function callCustomer(phone) {
+  if (phone) window.open('tel:' + phone);
+}
+
+function copyZaloMsg(data) {
+  const msg = `Xin chào ${data.name||'anh/chị'}, em là Cường từ CNV CDP 🙏\n\nEm đã nhận được đăng ký dịch vụ ${data.svc} của ${data.name||'mình'}${data.score?` (điểm Zalo OA: ${data.score}/100)`:''} ạ.\n\nEm sẽ liên hệ lại ngay để xác nhận lịch và hướng dẫn chuẩn bị. Anh/chị có thể nhắn tin Zalo về số 0826.990.868 nếu cần hỗ trợ nhanh ạ!`;
+  navigator.clipboard.writeText(msg).then(() => showToast('📋 Đã copy tin nhắn Zalo'));
+}
 
 async function renderUsers() {
   const el = document.getElementById('content');
