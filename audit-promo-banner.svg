@@ -1,0 +1,124 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" role="img" xmlns="http://www.w3.org/2000/svg">
+<title>Kiểm tra sức khoẻ Zalo OA - CNV CDP</title>
+<desc>Banner quảng cáo sản phẩm Audit Zalo OA của CNV CDP - 1200x630px cho Facebook/LinkedIn</desc>
+<defs>
+  <clipPath id="clip-main">
+    <rect x="0" y="0" width="1200" height="630" rx="0"/>
+  </clipPath>
+</defs>
+
+<g clip-path="url(#clip-main)">
+
+<!-- Background dark navy -->
+<rect x="0" y="0" width="1200" height="630" fill="#0D2153"/>
+
+<!-- Decorative orb top-right -->
+<circle cx="1080" cy="60" r="240" fill="#1A3570" opacity="0.5"/>
+<circle cx="1140" cy="120" r="140" fill="#0F4080" opacity="0.35"/>
+<circle cx="1000" cy="20" r="100" fill="#185FA5" opacity="0.2"/>
+
+<!-- Decorative orb bottom-left -->
+<circle cx="60" cy="570" r="200" fill="#1A3570" opacity="0.4"/>
+<circle cx="0" cy="630" r="120" fill="#185FA5" opacity="0.2"/>
+
+<!-- Dot grid texture -->
+<circle cx="80" cy="80" r="3" fill="#378ADD" opacity="0.2"/>
+<circle cx="140" cy="80" r="3" fill="#378ADD" opacity="0.2"/>
+<circle cx="200" cy="80" r="3" fill="#378ADD" opacity="0.2"/>
+<circle cx="260" cy="80" r="3" fill="#378ADD" opacity="0.2"/>
+<circle cx="80" cy="140" r="3" fill="#378ADD" opacity="0.12"/>
+<circle cx="140" cy="140" r="3" fill="#378ADD" opacity="0.12"/>
+<circle cx="200" cy="140" r="3" fill="#378ADD" opacity="0.12"/>
+<circle cx="260" cy="140" r="3" fill="#378ADD" opacity="0.12"/>
+<circle cx="80" cy="200" r="3" fill="#378ADD" opacity="0.07"/>
+<circle cx="140" cy="200" r="3" fill="#378ADD" opacity="0.07"/>
+<circle cx="200" cy="200" r="3" fill="#378ADD" opacity="0.07"/>
+<circle cx="260" cy="200" r="3" fill="#378ADD" opacity="0.07"/>
+
+<!-- Gold accent bar top -->
+<rect x="0" y="0" width="1200" height="8" fill="#E8A020"/>
+
+<!-- CNV logo badge -->
+<rect x="70" y="48" width="90" height="46" rx="12" fill="#E8A020"/>
+<text x="115" y="80" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="22" font-weight="800" fill="#0D2153">CNV</text>
+
+<!-- Brand name -->
+<text x="175" y="72" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">CNV CDP</text>
+<text x="175" y="92" font-family="'Segoe UI', Arial, sans-serif" font-size="14" fill="rgba(255,255,255,0.5)">Đối tác Kim Cương Zalo · Duy nhất Việt Nam</text>
+
+<!-- Free badge top-right -->
+<rect x="1040" y="44" width="130" height="50" rx="25" fill="#E8A020"/>
+<text x="1105" y="75" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="800" fill="#0D2153">MIỄN PHÍ</text>
+
+<!-- ── LEFT CONTENT ── -->
+
+<!-- Label -->
+<text x="70" y="185" font-family="'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#E8A020" letter-spacing="3">KIỂM TRA SỨC KHOẺ</text>
+
+<!-- Main headline -->
+<text x="70" y="270" font-family="'Segoe UI', Arial, sans-serif" font-size="76" font-weight="900" fill="#FFFFFF">Zalo OA</text>
+<text x="70" y="355" font-family="'Segoe UI', Arial, sans-serif" font-size="76" font-weight="900" fill="#E8A020">của bạn</text>
+<text x="70" y="438" font-family="'Segoe UI', Arial, sans-serif" font-size="54" font-weight="800" fill="#FFFFFF">đang khoẻ không?</text>
+
+<!-- Sub text -->
+<text x="70" y="490" font-family="'Segoe UI', Arial, sans-serif" font-size="22" fill="#93B8E0">Đánh giá 26 tiêu chí • Báo cáo chi tiết theo ngành • Lộ trình 90 ngày</text>
+
+<!-- CTA Button -->
+<rect x="70" y="520" width="360" height="72" rx="16" fill="#E8A020"/>
+<text x="250" y="563" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="24" font-weight="800" fill="#0D2153">Làm ngay — Kết quả tức thì →</text>
+
+<!-- URL -->
+<text x="70" y="614" font-family="'Segoe UI', Arial, sans-serif" font-size="18" fill="#378ADD" opacity="0.85">zalominiapp.com/audit</text>
+
+<!-- ── RIGHT — Score Ring ── -->
+<!-- Outer decorative ring -->
+<circle cx="900" cy="330" r="200" fill="none" stroke="#1A3570" stroke-width="2"/>
+<circle cx="900" cy="330" r="180" fill="none" stroke="#1A3570" stroke-width="1" opacity="0.5"/>
+
+<!-- Ring track -->
+<circle cx="900" cy="330" r="155" fill="none" stroke="#1A3570" stroke-width="22"/>
+<!-- Ring fill — industry average 54/100 ~ 194 degrees -->
+<circle cx="900" cy="330" r="155"
+  fill="none"
+  stroke="#E8A020"
+  stroke-width="22"
+  stroke-linecap="round"
+  stroke-dasharray="974"
+  stroke-dashoffset="448"
+  transform="rotate(-90 900 330)"/>
+
+<!-- Score center -->
+<text x="900" y="310" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="80" font-weight="900" fill="#FFFFFF">54</text>
+<text x="900" y="352" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="22" fill="rgba(255,255,255,0.4)">/100</text>
+<text x="900" y="392" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="20" font-weight="700" fill="#E8A020">🟡 Trung bình</text>
+<text x="900" y="420" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="14" fill="rgba(255,255,255,0.35)">Điểm trung bình ngành Việt Nam 2024</text>
+
+<!-- 3 stat chips -->
+<rect x="680" y="540" width="140" height="44" rx="10" fill="#1A3570"/>
+<text x="750" y="558" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="rgba(255,255,255,0.5)">DIỆN TÍCH ĐÁNH GIÁ</text>
+<text x="750" y="577" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" fill="#9FE1CB">26 tiêu chí</text>
+
+<rect x="834" y="540" width="140" height="44" rx="10" fill="#1A3570"/>
+<text x="904" y="558" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="rgba(255,255,255,0.5)">THỜI GIAN HOÀN THÀNH</text>
+<text x="904" y="577" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" fill="#FAC775">3 phút</text>
+
+<rect x="988" y="540" width="140" height="44" rx="10" fill="#1A3570"/>
+<text x="1058" y="558" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="11" fill="rgba(255,255,255,0.5)">ĐẦU RA</text>
+<text x="1058" y="577" text-anchor="middle" font-family="'Segoe UI', Arial, sans-serif" font-size="17" font-weight="700" fill="#85B7EB">Báo cáo PDF</text>
+
+<!-- Vertical divider -->
+<line x1="590" y1="140" x2="590" y2="600" stroke="#1A3570" stroke-width="1.5"/>
+
+<!-- Problem cards (middle-right area below ring) -->
+<rect x="660" y="125" width="196" height="90" rx="12" fill="rgba(26,53,112,0.6)" stroke="#1A3570" stroke-width="1"/>
+<text x="680" y="153" font-family="'Segoe UI', Arial, sans-serif" font-size="28" font-weight="800" fill="#E24B4A">70%</text>
+<text x="680" y="175" font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="rgba(255,255,255,0.65)">OA chưa khai thác</text>
+<text x="680" y="195" font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="rgba(255,255,255,0.65)">đúng tiềm năng</text>
+
+<rect x="870" y="125" width="196" height="90" rx="12" fill="rgba(26,53,112,0.6)" stroke="#1A3570" stroke-width="1"/>
+<text x="890" y="153" font-family="'Segoe UI', Arial, sans-serif" font-size="28" font-weight="800" fill="#0F6E56">+35%</text>
+<text x="890" y="175" font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="rgba(255,255,255,0.65)">Doanh thu có thể tăng</text>
+<text x="890" y="195" font-family="'Segoe UI', Arial, sans-serif" font-size="13" fill="rgba(255,255,255,0.65)">khi triển khai đúng</text>
+
+</g>
+</svg>
