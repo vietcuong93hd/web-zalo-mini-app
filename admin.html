@@ -1947,7 +1947,10 @@ async function renderAudit() {
           <div class="card-title" style="margin:0">Audit Leads — Từ trang /audit.html</div>
           <div style="font-size:12px;color:var(--text-s);margin-top:4px">Click "Xem chi tiết" để xem phân tích + kịch bản tư vấn và tạo plan gửi khách</div>
         </div>
-        <a href="/audit.html" target="_blank" class="btn btn-outline btn-sm">🔗 Xem trang audit</a>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-sm" style="background:#FEE2E2;color:#DC2626;border:none" onclick="deleteZeroScoreLeads()">🗑️ Xóa rác (điểm = 0)</button>
+          <a href="/audit.html" target="_blank" class="btn btn-outline btn-sm">🔗 Xem trang audit</a>
+        </div>
       </div>
       ${leads.length === 0 ? `<div class="empty"><div class="empty-icon">📋</div><div>Chưa có lead nào từ trang audit</div><div style="font-size:12px;color:var(--text-s);margin-top:8px">Chia sẻ link <strong>zalominiapp.com/audit.html</strong> cho khách hàng</div></div>` : `
       <div class="table-wrap"><table>
@@ -1983,7 +1986,10 @@ async function renderAudit() {
                 </select>
               </td>
               <td style="white-space:nowrap">
-                <button onclick='openAuditDetail(${JSON.stringify(l).replace(/'/g,"&#39;")})' class="btn btn-sm" style="background:var(--blue);color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600">Xem chi tiết</button>
+                <div style="display:flex;flex-direction:column;gap:6px">
+                  <button onclick='openAuditDetail(${JSON.stringify(l).replace(/'/g,"&#39;")})' class="btn btn-sm" style="background:var(--blue);color:#fff;border:none;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600">Xem chi tiết</button>
+                  <button onclick="deleteAuditLead(${l.id}, this)" class="btn btn-sm" style="background:#FEE2E2;color:#DC2626;border:none;padding:5px 10px;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600">🗑️ Xóa</button>
+                </div>
               </td>
             </tr>`;
           }).join('')}
@@ -2000,6 +2006,31 @@ async function renderAudit() {
 
 async function updateAuditLeadStatus(id, status) {
   await api(`/api/audit/leads/${id}`,'PUT',{status,notes:''});
+}
+
+async function deleteAuditLead(id, btn) {
+  if (!confirm('Xóa lead này?')) return;
+  btn.disabled = true;
+  btn.textContent = '...';
+  const r = await api(`/api/audit/leads/${id}`, 'DELETE');
+  if (r?.ok) {
+    btn.closest('tr').remove();
+    showToast('🗑️ Đã xóa');
+  } else {
+    btn.disabled = false;
+    btn.textContent = '🗑️ Xóa';
+    showToast('Lỗi xóa!');
+  }
+}
+
+async function deleteZeroScoreLeads() {
+  const count = document.querySelectorAll('#content tbody tr').length;
+  if (!confirm(`Xóa tất cả lead có điểm = 0? (các lead chưa hoàn thành quiz)`)) return;
+  const r = await api('/api/audit/leads/bulk-delete', 'POST', {});
+  if (r?.ok) {
+    showToast('🗑️ Đã xóa tất cả lead rác (điểm 0)');
+    await renderAudit();
+  }
 }
 
 function openAuditDetail(lead) {

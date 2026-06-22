@@ -1019,6 +1019,36 @@ def update_audit_lead(lead_id):
     return jsonify({'ok': True})
 
 
+@app.route('/api/audit/leads/<int:lead_id>', methods=['DELETE'])
+@require_admin
+def delete_audit_lead(lead_id):
+    conn = get_db()
+    conn.execute("DELETE FROM audit_leads WHERE id=?", (lead_id,))
+    conn.commit()
+    conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/audit/leads/bulk-delete', methods=['POST'])
+@require_admin
+def bulk_delete_audit_leads():
+    d = request.json or {}
+    ids = d.get('ids', [])
+    if not ids:
+        # Xóa tất cả lead rác (score = 0 hoặc null)
+        conn = get_db()
+        conn.execute("DELETE FROM audit_leads WHERE score IS NULL OR score = 0")
+        conn.commit()
+        conn.close()
+        return jsonify({'ok': True, 'deleted': 'all_zero_score'})
+    conn = get_db()
+    placeholders = ','.join(['?' for _ in ids])
+    conn.execute(f"DELETE FROM audit_leads WHERE id IN ({placeholders})", ids)
+    conn.commit()
+    conn.close()
+    return jsonify({'ok': True, 'deleted': len(ids)})
+
+
 # ──────────────────────────────────────────
 # API — KEYWORDS / SEO
 # ──────────────────────────────────────────
