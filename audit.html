@@ -222,12 +222,22 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
 .success-sub{font-size:13px;color:var(--gray);line-height:1.7;margin-bottom:16px}
 .success-next{background:var(--teal-lt);border-radius:10px;padding:14px;font-size:12px;color:var(--teal);font-weight:600;line-height:1.6}
 
-/* MONEY LOSS BANNER */
-.money-loss{background:linear-gradient(135deg,#7F1D1D,#991B1B);border-radius:14px;padding:18px 20px;margin-bottom:16px;display:flex;gap:14px;align-items:center}
-.money-loss-icon{font-size:28px;flex-shrink:0}
-.money-loss-val{font-size:22px;font-weight:900;color:#FCA5A5;line-height:1}
-.money-loss-lbl{font-size:12px;color:rgba(255,255,255,.7);margin-top:2px}
-.money-loss-note{font-size:11px;color:rgba(255,255,255,.5);margin-top:4px}
+/* MONEY LOSS BANNER v2 */
+.money-loss-wrap{background:linear-gradient(135deg,#450a0a,#7F1D1D);border-radius:16px;padding:20px;margin-bottom:16px;border:1px solid rgba(220,38,38,.3)}
+.money-loss-header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.money-loss-icon{font-size:26px;flex-shrink:0}
+.money-loss-total{font-size:26px;font-weight:900;color:#FCA5A5;line-height:1}
+.money-loss-lbl{font-size:12px;color:rgba(255,255,255,.7);margin-top:3px}
+.money-loss-note{font-size:11px;color:rgba(255,255,255,.4);margin-top:2px}
+.loss-divider{border:none;border-top:1px solid rgba(255,255,255,.1);margin:12px 0}
+.loss-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px}
+.loss-row:last-child{margin-bottom:0}
+.loss-row-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.loss-row-body{flex:1}
+.loss-row-label{font-size:12.5px;font-weight:700;color:#fff;margin-bottom:2px}
+.loss-row-ctx{font-size:11.5px;color:rgba(255,255,255,.55);line-height:1.5;margin-bottom:3px}
+.loss-row-logic{font-size:11px;color:rgba(255,255,255,.4);line-height:1.5}
+.loss-row-val{font-size:14px;font-weight:800;color:#FCA5A5;flex-shrink:0;min-width:60px;text-align:right;padding-top:1px}
 
 /* CASE STUDY SOCIAL PROOF */
 .case-study{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
@@ -740,20 +750,101 @@ const CASE_STUDIES = {
 };
 
 // ═══════════════════════════════════════════════════════
-// TÍNH TIỀN BỎ PHÍ ước tính
+// TÍNH TIỀN BỎ PHÍ — phân tích từ 3 nguồn thất thoát cụ thể
 // ═══════════════════════════════════════════════════════
-function calcMoneyLoss(score, followerTier, industry){
-  // Base theo follower (triệu/tháng nếu tối ưu 100%)
-  const basePotential = [5, 20, 60, 150][followerTier] || 5;
-  // Ngành multiplier
-  const indMult = {spa:1.0, fnb:1.2, retail:1.3, auto:0.9, fmcg:1.5, fitness:0.8, healthcare:1.1, manufacturing:1.4};
-  const mult = indMult[industry] || 1.0;
-  // Tiền bỏ phí = potential * (1 - score/100) * efficiency
-  const efficiency = score < 40 ? 0.7 : score < 70 ? 0.45 : 0.2;
-  const loss = basePotential * mult * efficiency;
-  const lo = Math.round(loss * 0.7);
-  const hi = Math.round(loss * 1.3);
-  return { range: `${lo}–${hi} triệu` };
+function calcMoneyLoss(score, ans, industry, branches){
+  // 1. Potental Zalo/tháng mỗi chi nhánh theo ngành (triệu đồng)
+  //    = giá trị trung bình mỗi đơn × số KH active / tháng × tỉ lệ Zalo đóng góp
+  const IND_POT = {
+    spa:18,          // AOV 300–500k, 4 slot/ngày, Zalo drive 20% repeat
+    fnb:22,          // AOV 200k, lượt/ngày cao, Zalo drive repeat & upsell
+    retail:28,       // AOV 500k–1tr, Zalo loyalty & D2C kéo 25%
+    auto:35,         // service 1–3tr, bảo dưỡng định kỳ, win-back cao
+    fmcg:55,         // volume đại lý lớn, Zalo thay thế SMS & email
+    fitness:12,      // renewal gói tập, upsell PT
+    healthcare:22,   // lịch hẹn, tái khám, AOV 300–800k/lần
+    manufacturing:45 // đơn hàng đại lý, thông báo chính sách
+  };
+  const branchN = {1:1,'2-3':2.5,'4-10':6,'10+':15}[branches] || 1;
+  const basePot = (IND_POT[industry] || 20) * branchN; // tổng potential mỗi tháng
+
+  // 2. Ba nguồn thất thoát cụ thể — chỉ tính khi điểm câu đó ≤ 1
+  const losses = [];
+
+  // Nguồn 1: ZNS chưa triển khai → no-show + bỏ lỡ nhắc mua lại
+  // Logic: 25% slot/đơn không được nhắc → bị bỏ. Giảm dần khi q3 tốt hơn.
+  const q3 = ans.q3 ?? 0;
+  if(q3 <= 1){
+    const rate = q3===0 ? 0.28 : 0.15; // no-show/miss rate khi không có ZNS
+    const v = Math.round(basePot * rate);
+    const indCtx = {
+      spa:'no-show slot + không nhắc tái liệu trình',
+      fnb:'KH quên đặt bàn + không nhắc happy hour',
+      retail:'bỏ lỡ thông báo hàng về + flash sale',
+      auto:'bỏ hẹn bảo dưỡng + không nhắc đổi dầu',
+      fmcg:'đại lý bỏ lỡ đặt hàng kịp campaign',
+      fitness:'gói hết hạn không nhắc → mất renewal',
+      healthcare:'no-show lịch khám + bỏ lỡ tái khám',
+      manufacturing:'đại lý không nhận thông báo chính sách đúng lúc'
+    }[industry]||'bỏ lỡ cơ hội nhắc KH quay lại';
+    losses.push({
+      icon:'📅',
+      label:'Chưa có ZNS tự động',
+      ctx: indCtx,
+      logic:`${branchN>1?branchN+' chi nhánh × ':''}<strong>${Math.round(basePot/branchN)} triệu</strong>/chi nhánh × ${Math.round(rate*100)}% bị bỏ lỡ vì không nhắc`,
+      val:v, color:'#DC2626'
+    });
+  }
+
+  // Nguồn 2: Không có loyalty/tích điểm → KH không quay lại
+  // Logic: có loyalty tăng repeat rate +15–25%. Với base pot, đây là lost revenue.
+  const q4 = ans.q4 ?? 0;
+  if(q4 <= 1){
+    const repeatLift = q4===0 ? 0.22 : 0.12; // uplift mất đi vì không có loyalty
+    const v = Math.round(basePot * repeatLift);
+    losses.push({
+      icon:'⭐',
+      label:'Chưa có chương trình tích điểm',
+      ctx:'KH không có lý do quay lại — mua 1 lần rồi thôi',
+      logic:`KH có loyalty quay lại nhiều hơn <strong>+${Math.round(repeatLift*100)}%</strong> × ${Math.round(basePot)} triệu potential = ${v} triệu/tháng đang bị bỏ phí`,
+      val:v, color:'#D97706'
+    });
+  }
+
+  // Nguồn 3: Không chăm sóc sau mua / win-back → mất KH cũ
+  // Logic: 35–40% KH "ngủ đông" có thể được kéo lại nếu có automation.
+  const q5 = ans.q5 ?? 0;
+  const q7 = ans.q7 ?? 0;
+  if(q5 <= 1 || q7 <= 1){
+    const churnRate = (q5===0&&q7===0)?0.18:(q5<=1||q7<=1)?0.11:0;
+    if(churnRate>0){
+      const v = Math.round(basePot * churnRate);
+      losses.push({
+        icon:'🔄',
+        label:'Không có win-back & chăm sóc sau mua',
+        ctx:'KH bỏ quên >30 ngày, không ai nhắc, không ai follow-up',
+        logic:`<strong>${Math.round(churnRate*100)}%</strong> KH ngủ đông có thể được kéo lại bằng automation × ${Math.round(basePot)} triệu potential`,
+        val:v, color:'#D97706'
+      });
+    }
+  }
+
+  // Fallback nếu tất cả đều tốt nhưng score vẫn thấp
+  if(losses.length===0 && score<70){
+    const v = Math.round(basePot * 0.08);
+    losses.push({
+      icon:'📊',
+      label:'Chưa đo được ROI từ Zalo',
+      ctx:'Không có dashboard = không biết tối ưu chỗ nào',
+      logic:`<strong>8–12%</strong> doanh thu thêm nếu biết tối ưu đúng kênh và đúng nhóm KH`,
+      val:v, color:'#6B7280'
+    });
+  }
+
+  const total = losses.reduce((s,l)=>s+l.val, 0);
+  const lo = Math.round(total * 0.85);
+  const hi = Math.round(total * 1.20);
+  return { lo, hi, total, losses, range:`${lo}–${hi} triệu` };
 }
 
 // ═══════════════════════════════════════════════════════
@@ -899,16 +990,31 @@ function buildResult(){
     <div class="kpi-chip"><div class="kpi-val bad">${critical}</div><div class="kpi-lbl">Điểm yếu cần sửa</div></div>
     <div class="kpi-chip"><div class="kpi-val mid">${opp}</div><div class="kpi-lbl">Open rate Broadcast</div></div>`;
 
-  // ── MONEY LOSS BANNER ──
-  const moneyLoss = calcMoneyLoss(pct, answers['q2']||0, selectedInd);
-  document.getElementById('problems-container').insertAdjacentHTML('beforebegin', `
-    <div class="money-loss">
-      <div class="money-loss-icon">💸</div>
-      <div>
-        <div class="money-loss-val">${moneyLoss.range}</div>
-        <div class="money-loss-lbl">doanh thu bỏ phí ước tính mỗi tháng từ kênh Zalo</div>
-        <div class="money-loss-note">Dựa trên điểm ${pct}/100 và quy mô hiện tại của bạn</div>
+  // ── MONEY LOSS BANNER v2 ──
+  const branches = document.getElementById('f-branches')?.value || '1';
+  const moneyLoss = calcMoneyLoss(pct, answers, selectedInd, branches);
+  const lossRowsHtml = moneyLoss.losses.map(l=>`
+    <div class="loss-row">
+      <div class="loss-row-icon">${l.icon}</div>
+      <div class="loss-row-body">
+        <div class="loss-row-label">${l.label}</div>
+        <div class="loss-row-ctx">${l.ctx}</div>
+        <div class="loss-row-logic">→ ${l.logic}</div>
       </div>
+      <div class="loss-row-val">~${l.val}tr</div>
+    </div>`).join('<hr class="loss-divider">');
+  document.getElementById('problems-container').insertAdjacentHTML('beforebegin', `
+    <div class="money-loss-wrap">
+      <div class="money-loss-header">
+        <div class="money-loss-icon">💸</div>
+        <div>
+          <div class="money-loss-total">${moneyLoss.range} triệu/tháng</div>
+          <div class="money-loss-lbl">doanh thu đang bị bỏ phí từ kênh Zalo — phân tích từ ${moneyLoss.losses.length} điểm yếu cụ thể</div>
+          <div class="money-loss-note">Ước tính dựa trên ngành ${IND_LABELS[selectedInd]||selectedInd}, quy mô ${branches==='1'?'1 chi nhánh':branches+' chi nhánh'}, điểm audit ${pct}/100</div>
+        </div>
+      </div>
+      <hr class="loss-divider">
+      ${lossRowsHtml}
     </div>`);
 
   // Problems
