@@ -1351,45 +1351,53 @@ function buildRoadmap(score, ans, ind){
 // ═══════════════════════════════════════════════════════
 // LEAD CAPTURE
 // ═══════════════════════════════════════════════════════
+async function _submitAudit(payload, retries=2){
+  for(let i=0; i<=retries; i++){
+    try {
+      const res = await fetch('/api/audit/submit', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      });
+      if(res.ok) return true;
+      // Server error — thử lại
+      if(i < retries){ await new Promise(r=>setTimeout(r, 800*(i+1))); continue; }
+      console.error('audit/submit failed', res.status, await res.text());
+    } catch(e){
+      if(i < retries){ await new Promise(r=>setTimeout(r, 800*(i+1))); continue; }
+      console.error('audit/submit network error', e);
+    }
+  }
+  return false;
+}
+
 async function saveLeadEarly(phone, name){
   window._leadPhone = phone;
   window._leadName = name;
-  try {
-    await fetch('/api/audit/submit', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        name, phone,
-        company: document.getElementById('f-company').value.trim(),
-        industry: selectedInd,
-        industry_label: IND_LABELS[selectedInd],
-        branches: document.getElementById('f-branches').value,
-        score: 0,
-        answers: {},
-        note: 'lead_early'
-      })
-    });
-  } catch(e){}
+  await _submitAudit({
+    name, phone,
+    company: document.getElementById('f-company').value.trim(),
+    industry: selectedInd,
+    industry_label: IND_LABELS[selectedInd],
+    branches: document.getElementById('f-branches').value,
+    score: 0,
+    answers: {},
+    note: 'lead_early'
+  });
 }
 
 async function updateLeadScore(score){
-  try {
-    await fetch('/api/audit/submit', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        name: window._leadName||'',
-        phone: window._leadPhone||'',
-        company: document.getElementById('f-company').value.trim(),
-        industry: selectedInd,
-        industry_label: IND_LABELS[selectedInd],
-        branches: document.getElementById('f-branches').value,
-        score: score,
-        answers: answers,
-        note: 'lead_scored'
-      })
-    });
-  } catch(e){}
+  await _submitAudit({
+    name: window._leadName||'',
+    phone: window._leadPhone||'',
+    company: document.getElementById('f-company').value.trim(),
+    industry: selectedInd,
+    industry_label: IND_LABELS[selectedInd],
+    branches: document.getElementById('f-branches').value,
+    score: score,
+    answers: answers,
+    note: 'lead_scored'
+  });
 }
 
 function showSuccess(title, sub){
