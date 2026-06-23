@@ -348,6 +348,37 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
       </div>
     </div>
 
+    <div class="field-row" style="margin-top:16px">
+      <div class="field">
+        <label>Tên Zalo OA hiện tại</label>
+        <input type="text" id="f-oa-name" placeholder="Ví dụ: Spa Ngọc Anh Official">
+      </div>
+      <div class="field">
+        <label>Số lượng Follower OA hiện có</label>
+        <select id="f-followers">
+          <option value="">-- Chưa rõ --</option>
+          <option value="<500">Dưới 500</option>
+          <option value="500-2000">500 – 2.000</option>
+          <option value="2000-10000">2.000 – 10.000</option>
+          <option value="10000-50000">10.000 – 50.000</option>
+          <option value=">50000">Trên 50.000</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field" style="margin-top:16px">
+      <label>Số lượng khách hàng cần chăm sóc trên Zalo OA</label>
+      <select id="f-customers">
+        <option value="">-- Chưa rõ --</option>
+        <option value="<200">Dưới 200 KH</option>
+        <option value="200-1000">200 – 1.000 KH</option>
+        <option value="1000-5000">1.000 – 5.000 KH</option>
+        <option value="5000-20000">5.000 – 20.000 KH</option>
+        <option value=">20000">Trên 20.000 KH</option>
+      </select>
+      <div style="font-size:11px;color:var(--gray);margin-top:5px">Dùng để ước tính quy mô ZNS, Broadcast và tính chi phí phù hợp</div>
+    </div>
+
     <div class="nav-row">
       <button class="btn-next" id="btn-next-1" onclick="goStep(2)" disabled>Tiếp theo →</button>
     </div>
@@ -752,21 +783,36 @@ const CASE_STUDIES = {
 // ═══════════════════════════════════════════════════════
 // TÍNH TIỀN BỎ PHÍ — phân tích từ 3 nguồn thất thoát cụ thể
 // ═══════════════════════════════════════════════════════
-function calcMoneyLoss(score, ans, industry, branches){
-  // 1. Potental Zalo/tháng mỗi chi nhánh theo ngành (triệu đồng)
-  //    = giá trị trung bình mỗi đơn × số KH active / tháng × tỉ lệ Zalo đóng góp
+function calcMoneyLoss(score, ans, industry, branches, followers, customers){
+  // 1. Potential Zalo/tháng theo ngành (triệu đồng / chi nhánh)
   const IND_POT = {
-    spa:18,          // AOV 300–500k, 4 slot/ngày, Zalo drive 20% repeat
-    fnb:22,          // AOV 200k, lượt/ngày cao, Zalo drive repeat & upsell
-    retail:28,       // AOV 500k–1tr, Zalo loyalty & D2C kéo 25%
-    auto:35,         // service 1–3tr, bảo dưỡng định kỳ, win-back cao
-    fmcg:55,         // volume đại lý lớn, Zalo thay thế SMS & email
-    fitness:12,      // renewal gói tập, upsell PT
-    healthcare:22,   // lịch hẹn, tái khám, AOV 300–800k/lần
-    manufacturing:45 // đơn hàng đại lý, thông báo chính sách
+    spa:18, fnb:22, retail:28, auto:35, fmcg:55,
+    fitness:12, healthcare:22, manufacturing:45
   };
   const branchN = {1:1,'2-3':2.5,'4-10':6,'10+':15}[branches] || 1;
-  const basePot = (IND_POT[industry] || 20) * branchN; // tổng potential mỗi tháng
+  let basePot = (IND_POT[industry] || 20) * branchN;
+
+  // 2. Điều chỉnh theo số KH thực nếu có
+  // Nếu KH cung cấp số data KH → dùng để tính chính xác hơn
+  const custMid = {
+    '<200':100, '200-1000':600, '1000-5000':3000,
+    '5000-20000':12000, '>20000':30000
+  }[customers];
+  const IND_AOV = { // AOV trung bình (nghìn đồng)
+    spa:400, fnb:200, retail:700, auto:2000, fmcg:500,
+    fitness:800, healthcare:500, manufacturing:5000
+  };
+  if(custMid){
+    // Zalo potential = số KH × AOV × tần suất mua/năm × tỉ lệ Zalo đóng góp / 12
+    const freq = {spa:6,fnb:12,retail:4,auto:2,fmcg:8,fitness:12,healthcare:4,manufacturing:6}[industry]||4;
+    const zaloShare = 0.20; // Zalo có thể đóng góp 20% tổng doanh thu
+    const calcPot = custMid * (IND_AOV[industry]||400) * freq * zaloShare / 12 / 1000;
+    basePot = Math.max(basePot, Math.min(calcPot, basePot * 4)); // dùng cái lớn hơn, cap 4x
+  }
+
+  // Follower label để hiển thị
+  const followerLabel = followers ? `(${followers} followers)` : '';
+  const customerLabel = custMid ? `, ${custMid.toLocaleString()} KH cần chăm sóc` : '';
 
   // 2. Ba nguồn thất thoát cụ thể — chỉ tính khi điểm câu đó ≤ 1
   const losses = [];
@@ -991,8 +1037,10 @@ function buildResult(){
     <div class="kpi-chip"><div class="kpi-val mid">${opp}</div><div class="kpi-lbl">Open rate Broadcast</div></div>`;
 
   // ── MONEY LOSS BANNER v2 ──
-  const branches = document.getElementById('f-branches')?.value || '1';
-  const moneyLoss = calcMoneyLoss(pct, answers, selectedInd, branches);
+  const branches  = document.getElementById('f-branches')?.value || '1';
+  const followers = document.getElementById('f-followers')?.value || '';
+  const customers = document.getElementById('f-customers')?.value || '';
+  const moneyLoss = calcMoneyLoss(pct, answers, selectedInd, branches, followers, customers);
   const lossRowsHtml = moneyLoss.losses.map(l=>`
     <div class="loss-row">
       <div class="loss-row-icon">${l.icon}</div>
@@ -1010,7 +1058,7 @@ function buildResult(){
         <div>
           <div class="money-loss-total">${moneyLoss.range} triệu/tháng</div>
           <div class="money-loss-lbl">doanh thu đang bị bỏ phí từ kênh Zalo — phân tích từ ${moneyLoss.losses.length} điểm yếu cụ thể</div>
-          <div class="money-loss-note">Ước tính dựa trên ngành ${IND_LABELS[selectedInd]||selectedInd}, quy mô ${branches==='1'?'1 chi nhánh':branches+' chi nhánh'}, điểm audit ${pct}/100</div>
+          <div class="money-loss-note">Ước tính dựa trên: ngành ${IND_LABELS[selectedInd]||selectedInd} · ${branches==='1'?'1 chi nhánh':branches+' chi nhánh'}${document.getElementById('f-followers')?.value?' · '+document.getElementById('f-followers').value+' followers':''}${document.getElementById('f-customers')?.value?' · '+document.getElementById('f-customers').value+' KH cần chăm sóc':''} · điểm audit ${pct}/100</div>
         </div>
       </div>
       <hr class="loss-divider">
@@ -1048,7 +1096,14 @@ function buildResult(){
 
   // Store score for submission
   window._auditScore = pct;
-  window._auditData = {...answers, industry:selectedInd, company:document.getElementById('f-company').value};
+  window._auditData = {
+    ...answers,
+    industry: selectedInd,
+    company:   document.getElementById('f-company').value,
+    oa_name:   document.getElementById('f-oa-name')?.value.trim() || '',
+    followers: document.getElementById('f-followers')?.value || '',
+    customers: document.getElementById('f-customers')?.value || '',
+  };
 
   // Save to localStorage for audit-report.html
   localStorage.setItem('cnv_audit', JSON.stringify({
