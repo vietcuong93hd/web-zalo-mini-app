@@ -1038,16 +1038,25 @@ def audit_submit():
             )
             lead_id = c.lastrowid
 
-        # Cross-save vào bảng leads chính (nếu chưa có SĐT này)
+        # Cross-save vào bảng leads chính — luôn upsert để lead và audit đều có thông tin
         try:
+            notes_str = f'[Audit Tool] Ngành: {industry_label or industry}'
+            if branches and branches not in ('1', ''):
+                notes_str += f' | Chi nhánh: {branches}'
+            if score:
+                notes_str += f' | Score: {score}/100'
             existing_lead = conn.execute(
                 "SELECT id FROM leads WHERE phone=?" if not PG_MODE else "SELECT id FROM leads WHERE phone=%s",
                 (phone,)
             ).fetchone()
-            if not existing_lead:
-                notes_str = f'[Audit Tool] Ngành: {industry_label or industry}'
-                if branches and branches not in ('1', ''):
-                    notes_str += f' | Chi nhánh: {branches}'
+            if existing_lead:
+                # Cập nhật thông tin nếu đã có
+                conn.execute(
+                    "UPDATE leads SET name=?, industry=?, source=?, notes=? WHERE phone=?" if not PG_MODE
+                    else "UPDATE leads SET name=%s, industry=%s, source=%s, notes=%s WHERE phone=%s",
+                    (name, industry, 'audit_tool', notes_str, phone)
+                )
+            else:
                 conn.execute(
                     "INSERT INTO leads (phone,name,industry,source,notes) VALUES (?,?,?,?,?)" if not PG_MODE
                     else "INSERT INTO leads (phone,name,industry,source,notes) VALUES (%s,%s,%s,%s,%s)",
