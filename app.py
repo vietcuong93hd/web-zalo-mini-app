@@ -1025,20 +1025,14 @@ def audit_submit():
                      merged_note, merged_status, lead_id)
                 )
         else:
-            if PG_MODE:
-                c = conn.execute(
-                    """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
-                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-                    (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
-                )
-                lead_id = c.fetchone()[0]
-            else:
-                c = conn.execute(
-                    """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
-                       VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-                    (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
-                )
-                lead_id = c.lastrowid
+            # Dùng ? cho cả hai DB — _Cur.execute() tự convert sang %s cho PG
+            # và tự fetch RETURNING id, đặt vào c.lastrowid (KHÔNG gọi c.fetchone() thêm)
+            c = conn.execute(
+                """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
+            )
+            lead_id = c.lastrowid
 
         # Cross-save vào bảng leads chính — chạy cả khi INSERT lẫn UPDATE audit_leads
         try:
