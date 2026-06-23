@@ -1057,7 +1057,8 @@ function buildResult(){
   // Calculate score
   let score = 0;
   QUESTIONS.forEach(q=>{
-    score += q.opts[answers[q.id]].s;
+    const opt = q.opts[answers[q.id]];
+    if(opt) score += opt.s;
   });
   const pct = Math.round(score);
 
