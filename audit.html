@@ -595,169 +595,189 @@ const IND_LABELS = {
 // 8 câu hỏi — score tổng 100
 const QUESTIONS = [
   {
-    id:'q1', label:'Zalo OA của bạn đang được sử dụng ở mức độ nào?',
+    id:'q1', label:'Zalo OA của bạn đang hoạt động ở mức nào?',
+    hint:'Đánh giá tổng thể mức độ triển khai — từ có OA nhưng bỏ trống đến automation đầy đủ.',
     opts:[
       {l:'Chưa có OA hoặc có nhưng bỏ trống, chưa dùng', s:0},
-      {l:'Có OA, chỉ đăng bài thông báo định kỳ, chưa có chiến lược', s:8},
-      {l:'Có OA + gửi Broadcast + ZNS cho một số kịch bản cụ thể', s:16},
-      {l:'Có OA + automation đầy đủ + đo lường ROI rõ ràng', s:25},
+      {l:'Có OA, đăng bài thông báo định kỳ nhưng chưa có chiến lược', s:5},
+      {l:'Có OA + Broadcast + ZNS cho một số kịch bản cụ thể', s:10},
+      {l:'Có OA + automation đầy đủ + đo lường ROI rõ ràng', s:15},
     ]
   },
   {
-    id:'q2', label:'Khi gửi tin Broadcast hoặc ZNS, bạn có đo được hiệu quả thực tế không?',
+    id:'q2', label:'Bạn đang tăng follower OA theo cách nào?',
+    hint:'Follower là "tài sản" của OA — không tăng chủ động đồng nghĩa với OA đang thu hẹp dần.',
     opts:[
-      {l:'Chưa từng gửi Broadcast hoặc ZNS', s:0},
-      {l:'Có gửi nhưng không biết ai đọc, ai click, ai mua', s:3},
-      {l:'Biết tỷ lệ mở nhưng chưa nối được với doanh thu thực tế', s:6},
-      {l:'Biết chính xác mỗi chiến dịch Zalo mang lại bao nhiêu đơn, bao nhiêu tiền', s:15},
+      {l:'Không biết follower hiện có bao nhiêu / không có chiến lược tăng', s:0},
+      {l:'Tự nhiên — khách tự tìm và follow, không có hoạt động chủ động', s:3},
+      {l:'QR code, yêu cầu follow tại điểm bán, chạy ads dẫn về OA', s:7},
+      {l:'Tích hợp nhiều kênh: website + POS + QR + voucher đổi follow', s:10},
     ]
   },
   {
-    id:'q3', label:'Hiện tại ZNS (Zalo Notification Service) đang được dùng như thế nào?',
+    id:'q3', label:'ZNS và tin nhắn tự động đang được triển khai đến đâu?',
+    hint:'ZNS là công cụ nhắc nhở chủ động — không có ZNS đồng nghĩa với bỏ lỡ hàng trăm cơ hội/tháng.',
     opts:[
-      {l:'Chưa biết ZNS là gì / Chưa kích hoạt', s:0},
-      {l:'Đã nghe nhưng chưa triển khai — vẫn dùng SMS hoặc gọi điện thủ công', s:3},
-      {l:'Đang dùng ZNS cho 1–2 kịch bản cố định (nhắc lịch, xác nhận đơn)', s:8},
-      {l:'ZNS tự động cho nhiều kịch bản: nhắc lịch, sinh nhật, tái khám, flash sale, v.v.', s:15},
+      {l:'Chưa biết ZNS là gì / chưa kích hoạt', s:0},
+      {l:'Đã nghe nhưng chưa dùng — vẫn nhắn SMS hoặc gọi điện thủ công', s:4},
+      {l:'Đang dùng ZNS cho 1–2 kịch bản cố định (nhắc lịch, xác nhận đơn)', s:9},
+      {l:'ZNS tự động nhiều kịch bản: nhắc lịch, sinh nhật, tái mua, flash sale...', s:15},
     ]
   },
   {
-    id:'q4', label:'Bạn nhận diện và chăm sóc khách hàng/đối tác quan trọng bằng cách nào?',
+    id:'q4', label:'Bạn có thể gửi đúng nội dung đến đúng nhóm khách hàng không?',
+    hint:'Gửi đại trà cho tất cả = spam. Phân nhóm đúng mới tạo ra chuyển đổi thực sự.',
     opts:[
-      {l:'Không có hệ thống — nhân viên tự nhớ hoặc ghi chú', s:0},
-      {l:'Dùng thẻ giấy / Excel / sổ ghi tay — không tự động', s:3},
-      {l:'Có phần mềm CRM/POS/HIS nhưng Zalo hoàn toàn tách biệt', s:6},
-      {l:'Zalo được kết nối với CRM/HIS/ERP — data đồng bộ, chăm sóc tự động', s:10},
+      {l:'Không — gửi 1 nội dung chung cho tất cả mọi người', s:0},
+      {l:'Phân nhóm thủ công theo vài tiêu chí đơn giản (VIP / thường)', s:5},
+      {l:'Phân nhóm theo hành vi mua, tần suất, vùng địa lý', s:10},
+      {l:'Tự động phân nhóm realtime theo hành vi — đúng người, đúng lúc, đúng nội dung', s:15},
     ]
   },
   {
-    id:'q5', label:'Khi khách hàng/đối tác im lặng 30–60 ngày, bạn xử lý thế nào?',
+    id:'q5', label:'Zalo OA có mặt ở những giai đoạn nào trong hành trình khách hàng?',
+    hint:'OA khoẻ phải "đi cùng" KH từ trước mua đến tái mua — không chỉ xuất hiện lúc bán.',
     opts:[
-      {l:'Không làm gì — chờ họ tự quay lại', s:0},
-      {l:'Nhân viên thỉnh thoảng gọi điện hoặc nhắn tin thủ công cho một số người', s:3},
-      {l:'Gửi Broadcast chung cho tất cả, không phân biệt nhóm khách', s:7},
-      {l:'Có flow tự động phát hiện và tái kích hoạt theo từng nhóm hành vi', s:10},
+      {l:'Chỉ dùng Zalo để đăng bài quảng cáo, không có chăm sóc cá nhân', s:0},
+      {l:'Nhân viên chủ động nhắn tin cho một số KH quan trọng', s:5},
+      {l:'Có flow cơ bản: xác nhận đơn, cảm ơn sau mua', s:10},
+      {l:'Flow đầy đủ: trước mua → trong mua → sau mua → tái kích hoạt tự động', s:15},
     ]
   },
   {
-    id:'q6', label:'Data khách hàng/bệnh nhân/đối tác của bạn đang ở đâu?',
+    id:'q6', label:'Data khách hàng và Zalo OA có nói chuyện được với nhau không?',
+    hint:'Không tích hợp data = không thể cá nhân hóa, không thể tự động hóa, không thể đo lường đúng.',
     opts:[
-      {l:'Rải rác nhiều chỗ, không có hệ thống trung tâm', s:0},
-      {l:'Excel / Google Sheets — phải cập nhật thủ công', s:4},
-      {l:'Có phần mềm chuyên ngành (POS, HIS, ERP) nhưng không liên thông Zalo', s:7},
-      {l:'Data đồng bộ đa chiều: Zalo ↔ CRM/HIS/ERP — một hồ sơ duy nhất cho mỗi khách', s:10},
+      {l:'Data rải rác nhiều chỗ, Zalo OA hoàn toàn tách biệt với hệ thống', s:0},
+      {l:'Excel / Google Sheets — cập nhật thủ công, dễ sai sót', s:3},
+      {l:'Có phần mềm (POS/HIS/ERP) nhưng không liên thông Zalo', s:6},
+      {l:'Zalo ↔ CRM/HIS/ERP đồng bộ hai chiều — một hồ sơ duy nhất mỗi KH', s:10},
     ]
   },
   {
-    id:'q7', label:'Sau khi khách mua hàng / sử dụng dịch vụ / xuất viện / nhận hàng, bạn làm gì?',
+    id:'q7', label:'Khi khách nhắn tin vào OA, điều gì xảy ra?',
+    hint:'Phản hồi chậm hoặc không trả lời = mất KH ngay tại điểm chốt. OA khoẻ phải phản hồi 24/7.',
     opts:[
-      {l:'Không có quy trình follow-up — khách đi là đi', s:0},
-      {l:'Nhân viên nhắn tin thủ công cho một vài trường hợp đặc biệt', s:4},
-      {l:'Có gửi 1–2 tin cảm ơn nhưng chưa thành flow nhất quán', s:9},
-      {l:'Flow đầy đủ: cảm ơn → đánh giá → nhắc tái mua/tái khám → cross-sell tự động', s:15},
+      {l:'Không có ai trực — khách nhắn nhưng không được trả lời', s:0},
+      {l:'Nhân viên trả lời thủ công trong giờ hành chính', s:3},
+      {l:'Auto-reply ngoài giờ + nhân viên phản hồi trong vòng 30 phút', s:7},
+      {l:'Chatbot xử lý 70%+ câu hỏi thường gặp, nhân viên xử lý trường hợp phức tạp', s:10},
     ]
   },
   {
-    id:'q8', label:'Trong 30 ngày qua, bạn có thể trả lời câu hỏi này không: Zalo OA mang về bao nhiêu tiền?',
+    id:'q8', label:'Sau mỗi đợt gửi tin / chiến dịch Zalo, bạn biết được những gì?',
+    hint:'Không đo = không cải thiện được. OA khoẻ phải biết chiến dịch nào hiệu quả và vì sao.',
     opts:[
-      {l:'Không biết — chưa bao giờ đặt câu hỏi này', s:0},
-      {l:'Có cảm giác hiệu quả nhưng không có số liệu cụ thể', s:5},
-      {l:'Biết số nhưng phải tổng hợp thủ công từ nhiều nguồn', s:10},
-      {l:'Có dashboard tự động: doanh thu / đơn hàng / tái khám / đơn đại lý từ Zalo theo ngày', s:15},
+      {l:'Không theo dõi gì — gửi xong không biết hiệu quả thế nào', s:0},
+      {l:'Chỉ nhìn số follower tăng giảm, lượt xem bài — chưa đo được chuyển đổi', s:3},
+      {l:'Theo dõi được open rate, click rate của từng chiến dịch ZNS/Broadcast', s:7},
+      {l:'Có báo cáo tự động: đơn hàng / doanh thu / KH mới / tỷ lệ chuyển đổi từ Zalo theo ngày', s:10},
     ]
   },
 ];
 
-// Problems per dimension — dùng function để lấy nội dung sát ngành
+// Problems per dimension — nội dung sát từng ngành
 function getIndustryProblems(ind){
-  const isHealth = ind==='healthcare';
-  const isMfg = ind==='manufacturing';
+  const isHealth  = ind==='healthcare';
+  const isMfg    = ind==='manufacturing';
+  const isFnb    = ind==='fnb';
+  const isSpa    = ind==='spa';
   return {
     q1:{
-      title: isHealth ? 'Zalo OA y tế chưa khai thác — bỏ phí kênh tiếp cận bệnh nhân hiệu quả nhất'
-           : isMfg   ? 'Zalo OA chưa khai thác — thông tin đến đại lý chậm và thất lạc'
-           : 'Zalo OA chưa được khai thác đúng tiềm năng',
-      desc: isHealth ? 'Bệnh nhân sử dụng Zalo nhiều hơn email hay app riêng. OA chưa có automation = đội ngũ phải gọi điện nhắc lịch thủ công mỗi ngày, vừa tốn nhân lực vừa no-show cao.'
-           : isMfg   ? 'Đại lý / NPP nhận thông tin qua group Zalo cá nhân rất dễ bỏ sót. OA chưa có automation = chính sách giá, khuyến mãi, đơn hàng không đến đúng người đúng lúc.'
-           : 'OA đang hoạt động ở mức cơ bản — chưa tận dụng được automation, ZNS và Mini App.',
-      loss: isHealth ? 'No-show rate tăng 25–35% khi không nhắc lịch tự động — mỗi slot bỏ trống = mất 300–800K doanh thu'
-           : isMfg   ? 'Đại lý bỏ lỡ chương trình khuyến mãi = giảm đơn hàng 15–30% mỗi đợt campaign'
-           : 'Ước tính bỏ phí 60–70% cơ hội remarketing từ kênh Zalo',
+      title: isHealth ? 'Zalo OA y tế chưa khai thác — bỏ phí kênh tiếp cận bệnh nhân số 1'
+           : isMfg   ? 'Zalo OA chưa khai thác — thông tin đến đại lý chậm và dễ thất lạc'
+           : 'Zalo OA đang ở mức cơ bản — chưa tạo ra doanh thu thực sự',
+      desc: isHealth ? 'Bệnh nhân dùng Zalo nhiều hơn email hay app riêng. OA bỏ trống = đội ngũ gọi điện nhắc lịch thủ công mỗi ngày, tốn nhân lực và no-show vẫn cao.'
+           : isMfg   ? 'Đại lý nhận thông tin qua group Zalo cá nhân rất dễ bỏ sót. Chưa có OA chuẩn = chính sách giá, khuyến mãi, đơn hàng không đến đúng người đúng lúc.'
+           : 'OA chỉ đăng bài như trang tin tức — chưa có flow chăm sóc, chưa có ZNS, chưa tạo được vòng lặp mua lại.',
+      loss: isHealth ? 'Mỗi slot bỏ trống do no-show = mất 300–800K. Không có automation = bỏ phí 60–70% công suất OA'
+           : isMfg   ? 'Đại lý bỏ lỡ thông báo khuyến mãi = giảm đơn 15–30% mỗi đợt campaign'
+           : 'Bỏ phí 60–70% cơ hội remarketing từ tệp KH đã có sẵn',
       icon:'📱', severity:'red'
     },
+    q2:{
+      title: isHealth ? 'OA y tế không tăng follower chủ động — tệp bệnh nhân trên Zalo ngày càng thu hẹp'
+           : isMfg   ? 'Đại lý chưa được onboard lên OA — vẫn quản lý qua group Zalo cá nhân'
+           : 'Không có chiến lược tăng follower — OA đang mất dần tầm với',
+      desc: isHealth ? 'Bệnh nhân đến khám nhưng không được hướng dẫn follow OA = mỗi ngày bỏ lỡ hàng chục follower tiềm năng. Không có tệp Zalo = không thể nhắc tái khám, không thể remarketing.'
+           : isMfg   ? 'Đại lý chưa follow OA = không nhận được ZNS thông báo chính sách, không tham gia được loyalty, thông tin đến chậm và không kiểm soát được.'
+           : 'Follower = tài sản miễn phí của OA. Không tăng chủ động = phụ thuộc ads mãi mãi, chi phí tiếp cận KH cũ tăng dần theo thời gian.',
+      loss: isHealth ? 'Mỗi bệnh nhân không follow OA = mất 1 kênh nhắc tái khám miễn phí trọn đời'
+           : isMfg   ? 'Đại lý onboard lên OA đặt hàng nhanh hơn 3x và phản hồi chương trình cao hơn 70%'
+           : 'Doanh nghiệp có chiến lược follower tích cực tiết kiệm 40–60% chi phí remarketing',
+      icon:'👥', severity:'amber'
+    },
     q3:{
-      title: isHealth ? 'Chưa có ZNS — nhân viên phải gọi điện nhắc lịch khám thủ công'
-           : isMfg   ? 'Chưa dùng ZNS — đại lý không nhận được thông báo đơn hàng, giá, chính sách kịp thời'
-           : 'Chưa có ZNS — mất cơ hội nhắc khách tự động',
-      desc: isHealth ? 'Nhắc lịch bằng điện thoại tốn 15–20 phút/cuộc, nhân viên mỗi ngày gọi hàng chục ca. ZNS tự động gửi 2h trước hẹn, tỷ lệ xác nhận cao hơn 3 lần so với gọi điện.'
-           : isMfg   ? 'SMS nhắc đặt hàng chi phí 450–700đ/tin, open rate chỉ 25%. ZNS 150–300đ/tin, open rate 85–90%. Với 500 đại lý gửi 2 tin/tháng, bạn đang trả thừa 5–7 triệu/tháng.'
-           : 'ZNS cho phép nhắc lịch, xác nhận đặt chỗ, thông báo giao dịch tự động.',
-      loss: isHealth ? 'No-show giảm 25–40% và tiết kiệm 3–5 giờ gọi điện/ngày khi triển khai ZNS nhắc lịch'
-           : isMfg   ? 'Tỷ lệ đại lý đọc thông báo chương trình tăng từ 20% lên 85–90% khi chuyển sang ZNS'
-           : 'No-show rate tăng 20–30% khi không có ZNS nhắc lịch tự động',
+      title: isHealth ? 'Chưa có ZNS — nhân viên phải gọi điện nhắc lịch khám thủ công mỗi ngày'
+           : isMfg   ? 'Chưa dùng ZNS — đại lý không nhận được thông báo đơn hàng, giá mới, chính sách kịp thời'
+           : 'Chưa có ZNS tự động — đang bỏ lỡ hàng trăm cơ hội nhắc KH mỗi tháng',
+      desc: isHealth ? 'Nhắc lịch bằng điện thoại tốn 15–20 phút/cuộc, mỗi ngày gọi hàng chục ca. ZNS tự động gửi trước 2h, tỷ lệ xác nhận cao gấp 3 lần so với gọi điện.'
+           : isMfg   ? 'SMS nhắc đặt hàng chi phí 450–700đ/tin, open rate chỉ 25%. ZNS 150–300đ/tin, open rate 85–90%. 500 đại lý × 2 tin/tháng = đang trả thừa 5–7 triệu/tháng.'
+           : 'ZNS nhắc lịch, xác nhận đơn, sinh nhật, flash sale — gửi đúng lúc KH đang cần, chi phí thấp hơn SMS 60%.',
+      loss: isHealth ? 'No-show giảm 25–40%, tiết kiệm 3–5 giờ gọi điện/ngày khi triển khai ZNS nhắc lịch tự động'
+           : isMfg   ? 'Tỷ lệ đại lý đọc thông báo chương trình tăng từ 20% → 85–90% khi chuyển sang ZNS'
+           : 'Chi phí thông báo giảm 40–60%, chuyển đổi tăng khi thay SMS bằng ZNS đúng timing',
       icon:'🔔', severity:'red'
     },
     q4:{
-      title: isHealth ? 'Hồ sơ bệnh nhân tách rời Zalo — không thể nhắc tái khám tự động'
-           : isMfg   ? 'Data đại lý không liên thông Zalo — không biết ai đang cần chăm sóc'
-           : 'Data và Zalo đang hoạt động riêng lẻ — không thể chăm sóc đúng người đúng lúc',
-      desc: isHealth ? 'HIS/CRM phòng khám lưu lịch sử bệnh nhân nhưng không kết nối Zalo = phải xuất danh sách bằng tay rồi gọi điện nhắc. Không thể scale khi số bệnh nhân tăng.'
-           : isMfg   ? 'ERP/phần mềm đại lý lưu data đơn hàng nhưng không nói chuyện được với Zalo = thông báo tồn kho, khuyến mãi, hạn mức phải báo qua group chat cá nhân, dễ sai sót.'
-           : 'Không có hệ thống kết nối Zalo với data thực tế = không phân nhóm được, không gửi đúng người.',
-      loss: isHealth ? 'Tỷ lệ tái khám đúng hẹn tăng 25–35% khi có ZNS tự động nhắc từ HIS'
-           : isMfg   ? 'Đại lý có Zalo được chăm sóc đúng lúc tăng đơn hàng trung bình 30–45% so với nhóm không có'
-           : 'Remarketing sai tệp = tỷ lệ chuyển đổi thấp hơn 3–5 lần',
+      title: isHealth ? 'Gửi tin đại trà cho toàn bộ bệnh nhân — không phân biệt bệnh mãn tính, cấp tính, hậu phẫu'
+           : isMfg   ? 'Gửi thông báo giống nhau cho tất cả đại lý — không phân loại theo vùng, quy mô, tiềm năng'
+           : 'Đang gửi 1 nội dung cho tất cả — đúng người 20%, lãng phí 80%',
+      desc: isHealth ? 'Bệnh nhân tiểu đường và bệnh nhân sản khoa cần nội dung hoàn toàn khác nhau. Gửi chung = không ai cảm thấy được quan tâm đúng mức, tỷ lệ đọc thấp, dễ bị block OA.'
+           : isMfg   ? 'Đại lý lớn và đại lý nhỏ cần chính sách chiết khấu, KPI, hỗ trợ khác nhau. Gửi đồng loạt = thông tin không liên quan, đại lý mất dần hứng thú với OA.'
+           : 'KH mới cần nội dung khác KH VIP, KH chưa mua lại cần offer khác KH trung thành. Phân nhóm = tăng tỷ lệ chuyển đổi 3–5 lần.',
+      loss: isHealth ? 'Phân nhóm đúng giúp tăng open rate từ 15% lên 60–80% và giảm tỷ lệ block OA'
+           : isMfg   ? 'Đại lý nhận đúng thông tin theo nhóm: tỷ lệ phản hồi chương trình tăng 3–4 lần'
+           : 'Segmentation đúng tăng conversion rate 3–5 lần so với broadcast đại trà',
       icon:'🎯', severity:'red'
     },
     q5:{
-      title: isHealth ? 'Bệnh nhân không tái khám — không có gì nhắc nhở tự động'
-           : isMfg   ? 'Đại lý im lặng 30–60 ngày không có quy trình tái kích hoạt'
-           : 'Khách im lặng không được xử lý — đang chảy máu khách hàng mỗi tháng',
-      desc: isHealth ? '60–70% bệnh nhân mãn tính quên lịch tái khám hoặc không biết khi nào cần quay lại. Không có ZNS nhắc tự động = họ đến chỗ khác khi cần.'
-           : isMfg   ? 'Đại lý không đặt hàng 45+ ngày thường đang mua từ đối thủ. Không có hệ thống phát hiện sớm = mất đại lý mà không biết lý do.'
-           : 'Mỗi tháng 15–25% khách im lặng nếu không có flow tái kích hoạt sẽ không quay lại.',
-      loss: isHealth ? 'Win-back 20–30% bệnh nhân thất lạc bằng flow ZNS nhắc tái khám định kỳ'
-           : isMfg   ? 'Đại lý quay lại sau tái kích hoạt trung bình mang đơn hàng gấp 1.5–2x bình thường'
-           : '70% khách rời bỏ vì không được chăm sóc đúng lúc',
-      icon:'⚠️', severity:'amber'
+      title: isHealth ? 'Zalo OA chỉ xuất hiện lúc quảng cáo — không có mặt ở hành trình điều trị'
+           : isMfg   ? 'OA chỉ dùng để thông báo — không có chăm sóc trước và sau đơn hàng'
+           : 'OA chỉ xuất hiện lúc muốn bán — không "đi cùng" KH',
+      desc: isHealth ? 'Bệnh nhân cần được đồng hành từ đặt lịch → xác nhận → nhắc trước giờ → cảm ơn → nhắc tái khám. Thiếu bất kỳ bước nào = mất bệnh nhân hoặc no-show.'
+           : isMfg   ? 'Đại lý cần được hỗ trợ từ khi nhận hàng → theo dõi bán ra → nhắc đặt hàng mới → hỗ trợ sell-out. Không có flow này = đại lý thụ động, doanh số không ổn định.'
+           : 'KH cần được chăm sóc từ trước mua → sau mua → tái mua. Chỉ xuất hiện lúc bán = KH không có lý do quay lại.',
+      loss: isHealth ? 'Flow đầy đủ giúp tỷ lệ tái khám tăng 30–40%, no-show giảm 25–35%'
+           : isMfg   ? 'Đại lý được chăm sóc đúng flow tăng đơn hàng 25–40% và ít bỏ sang đối thủ hơn'
+           : 'KH có trải nghiệm chăm sóc đầy đủ: LTV tăng 1.5–2x, churn giảm 30–40%',
+      icon:'🛤️', severity:'amber'
     },
     q6:{
-      title: isHealth ? 'Hồ sơ bệnh nhân rời rạc — không thể theo dõi hành trình điều trị'
-           : isMfg   ? 'Data đại lý/NPP không tập trung — không biết ai đang cần hỗ trợ'
-           : 'Data khách hàng rời rạc — không thể remarketing chính xác',
-      desc: isHealth ? 'Bệnh nhân đến nhiều lần nhưng mỗi lần lại nhập thông tin lại từ đầu, hoặc thông tin ở nhiều phần mềm khác nhau. Không có full journey = chăm sóc không liên tục.'
-           : isMfg   ? 'Lịch sử đặt hàng ở ERP, liên lạc ở Zalo cá nhân, phản hồi ở email — không ai có bức tranh đầy đủ về một đại lý. Dẫn đến chăm sóc trùng lặp hoặc bỏ sót.'
-           : 'Data nằm nhiều nơi = không phân nhóm được, không gửi đúng người, không đo ROI.',
-      loss: isHealth ? 'Bệnh viện/phòng khám có data tập trung giảm 40% thời gian xử lý thủ tục cho bệnh nhân quen'
-           : isMfg   ? 'Giảm 50–60% thời gian xử lý khiếu nại đại lý khi có đầy đủ lịch sử trong một hệ thống'
-           : 'Remarketing sai tệp = tỷ lệ chuyển đổi thấp hơn 3–5 lần',
-      icon:'📊', severity:'amber'
+      title: isHealth ? 'Hồ sơ bệnh nhân tách rời Zalo — không thể chăm sóc cá nhân hoá tự động'
+           : isMfg   ? 'Data đại lý không liên thông Zalo — không ai có bức tranh đầy đủ về từng đại lý'
+           : 'Data và Zalo chạy song song, không nói chuyện được với nhau',
+      desc: isHealth ? 'HIS/CRM lưu lịch sử khám nhưng không kết nối Zalo = phải xuất danh sách tay rồi gọi điện nhắc. Không thể scale khi số bệnh nhân tăng.'
+           : isMfg   ? 'Lịch sử đơn hàng ở ERP, liên lạc ở Zalo cá nhân, phản hồi ở email = không ai có đủ thông tin để chăm sóc đúng. Dẫn đến bỏ sót hoặc chăm sóc trùng lặp.'
+           : 'Data ở Excel/POS, Zalo ở OA riêng = không phân nhóm được, không trigger automation được, không biết KH nào đang cần gì.',
+      loss: isHealth ? 'Tích hợp HIS ↔ Zalo giúp giảm 40% thao tác thủ công và tăng 25–35% tỷ lệ tái khám đúng hẹn'
+           : isMfg   ? 'Data tập trung giảm 50–60% thời gian xử lý khiếu nại và tăng tốc độ phản hồi đại lý'
+           : 'CRM ↔ Zalo đồng bộ: tăng tỷ lệ chuyển đổi remarketing 3–5 lần so với gửi đại trà',
+      icon:'🔗', severity:'amber'
     },
     q7:{
-      title: isHealth ? 'Không có quy trình chăm sóc sau điều trị — bệnh nhân xuất viện là mất liên lạc'
-           : isMfg   ? 'Không có quy trình follow-up sau giao hàng — không biết đại lý có hài lòng không'
-           : 'Không có automation sau mua — bỏ phí khách hàng đã tốn tiền có được',
-      desc: isHealth ? 'Sau điều trị/xuất viện, bệnh nhân cần được hướng dẫn chế độ sinh hoạt, nhắc uống thuốc, lịch tái khám. Không có flow này = bệnh nhân tự xử, dễ biến chứng, không quay lại.'
-           : isMfg   ? 'Sau mỗi đợt giao hàng, không ai hỏi đại lý về chất lượng sản phẩm, tiến độ bán ra, khó khăn cần hỗ trợ. Đợi đến khi đại lý phàn nàn thì đã muộn.'
-           : 'Khách mua xong không được chăm sóc tự động. Chi phí giữ KH cũ chỉ bằng 1/5 chi phí tìm KH mới.',
-      loss: isHealth ? 'Tỷ lệ tái khám tự nguyện tăng 30–40% khi có flow chăm sóc sau điều trị đầy đủ'
-           : isMfg   ? 'Phát hiện sớm vấn đề với đại lý giúp giảm 60% đơn khiếu nại leo thang và mất đại lý'
-           : 'Tỷ lệ quay lại tăng 15–25% khi có flow chăm sóc sau mua đầy đủ',
-      icon:'🔄', severity:'amber'
-    },
-    q2:{
-      title:'Đang gửi tin nhưng không biết ai đọc, ai không đọc',
-      desc:'Không đo được hiệu quả từng chiến dịch Zalo = không có cơ sở để cải thiện. Gửi nhiều mà không ai đọc còn gây mất follower hoặc block OA.',
-      loss:'OA không đo lường được thường gửi nội dung sai tệp — lãng phí 40–60% chi phí ZNS',
-      icon:'📨', severity:'amber'
+      title: isHealth ? 'Bệnh nhân nhắn vào OA không có ai trả lời — mất KH ngay tại điểm quan trọng nhất'
+           : isMfg   ? 'Đại lý hỏi qua OA không được phản hồi kịp thời — đặt hàng chậm hoặc chuyển sang kênh khác'
+           : 'Khách nhắn vào OA không được trả lời — mất đơn ngay tại điểm chốt',
+      desc: isHealth ? 'Bệnh nhân thường nhắn hỏi về lịch, giá, chuyên khoa vào buổi tối hoặc cuối tuần. Không có auto-reply và chatbot = họ tìm phòng khám khác ngay trong đêm đó.'
+           : isMfg   ? 'Đại lý hỏi về tồn kho, giá, chính sách cần phản hồi trong 15–30 phút. Chậm hơn = họ đặt hàng từ đối thủ hoặc tự xử lý, bỏ lỡ đơn.'
+           : 'Khách hỏi về sản phẩm, giá, ưu đãi — không trả lời trong 30 phút là mất 60–70% cơ hội chốt đơn.',
+      loss: isHealth ? 'Phòng khám có chatbot + nhân viên trực OA: tỷ lệ đặt lịch qua Zalo tăng 2–3 lần'
+           : isMfg   ? 'Phản hồi đại lý trong 15 phút tăng tỷ lệ đặt đơn thành công lên 80%+'
+           : 'Chatbot + nhân viên trực 24/7 giúp tăng tỷ lệ chốt đơn qua Zalo 40–60%',
+      icon:'💬', severity:'red'
     },
     q8:{
-      title:'Zalo OA đang chạy nhưng không biết hiệu quả thật sự',
-      desc: isHealth ? 'Không đo được bệnh nhân tái khám từ Zalo = không biết ZNS nhắc lịch có hiệu quả không, không có cơ sở để đầu tư thêm hay tối ưu.'
-           : isMfg   ? 'Không đo được đơn hàng đại lý xuất phát từ ZNS/OA = không biết kênh nào hiệu quả nhất, không có số liệu để báo cáo ban lãnh đạo.'
-           : 'Không đo được doanh thu từ Zalo = không có cơ sở tăng ngân sách hay tối ưu.',
-      loss:'Không đo ROI từng kênh = lãng phí 30–40% ngân sách marketing vào kênh không hiệu quả',
-      icon:'💰', severity:'red'
+      title: isHealth ? 'Không đo được hiệu quả từ Zalo — không biết ZNS nhắc lịch có giảm no-show không'
+           : isMfg   ? 'Không có báo cáo Zalo — không biết chiến dịch nào đưa được đại lý vào đặt hàng'
+           : 'Zalo đang chạy nhưng không biết hiệu quả thực sự — không có cơ sở để tối ưu',
+      desc: isHealth ? 'Gửi ZNS nhắc lịch nhưng không biết no-show có giảm không, bệnh nhân nào đến sau khi nhắc = không có cơ sở để cải thiện template, timing, tần suất.'
+           : isMfg   ? 'Broadcast thông báo chương trình nhưng không biết đại lý nào đọc, ai click vào đặt hàng = không tối ưu được nội dung, không biết chiến dịch nào đáng nhân rộng.'
+           : 'Không đo open rate, không biết chiến dịch nào hiệu quả = gửi theo cảm tính, lãng phí chi phí ZNS và cả follower.',
+      loss: isHealth ? 'Dashboard Zalo đầy đủ giúp tăng hiệu quả ZNS 30–50% chỉ sau 1 tháng tối ưu'
+           : isMfg   ? 'Báo cáo rõ ràng giúp cắt 30–40% chi phí ZNS không hiệu quả và tập trung vào đại lý tiềm năng cao'
+           : 'Đo lường đúng giúp tăng ROI từ Zalo 2–3 lần mà không tăng thêm chi phí',
+      icon:'📊', severity:'red'
     },
   };
 }
@@ -904,19 +924,18 @@ function calcMoneyLoss(score, ans, industry, branches, followers, customers, ord
     losses.push({ icon:'⭐', label:'Chưa có chương trình tích điểm / loyalty', calc:calcLines, val:revLoss });
   }
 
-  // ─── Nguồn 3: Không có win-back automation ───
+  // ─── Nguồn 3: Hành trình KH chưa đầy đủ (q5) → mất KH sau mua ───
   const q5 = ans.q5 ?? 0;
-  const q7 = ans.q7 ?? 0;
-  if(q5 <= 1 || q7 <= 1){
+  if(q5 <= 1){
     const churnPerMonth = Math.round(baseKH * churn / 12);
     const recovered     = Math.round(churnPerMonth * 0.15);
     const revLoss       = Math.round(recovered * aov / 1000);
     if(revLoss > 0){
       losses.push({
-        icon:'🔄', label:'Không có chăm sóc sau mua & win-back',
+        icon:'🔄', label:'Không có flow chăm sóc sau mua — KH đi không quay lại',
         calc:[
           `${khLabel} × ${Math.round(churn*100)}% churn/năm ÷ 12 = <strong>${churnPerMonth} KH/tháng</strong> ngủ đông, không ai nhắc`,
-          `${churnPerMonth} KH × 15% win-back rate (automation) × AOV ${aovLabel} = <strong>${revLoss} triệu/tháng</strong> có thể thu hồi`,
+          `${churnPerMonth} KH × 15% win-back rate (có flow automation) × AOV ${aovLabel} = <strong>${revLoss} triệu/tháng</strong> có thể thu hồi`,
         ],
         val: revLoss
       });
@@ -1188,7 +1207,8 @@ function countCritical(){
 
 function getProblems(){
   const PROBLEMS = getIndustryProblems(selectedInd);
-  const order=['q1','q3','q4','q5','q6','q7'];
+  // Ưu tiên: q1 (nền tảng), q3 (ZNS), q7 (CSKH), q4 (segmentation), q5 (hành trình), q6 (data), q2 (follower), q8 (báo cáo)
+  const order=['q1','q3','q7','q4','q5','q6','q2','q8'];
   return order
     .filter(qid=>answers[qid]!==undefined && answers[qid]<=1)
     .slice(0,3)
@@ -1206,89 +1226,100 @@ function buildRoadmap(score, ans, ind){
   const isSpa    = ind==='spa';
   const isFitness= ind==='fitness';
 
-  // Xác định điểm yếu ưu tiên
+  // Xác định điểm yếu — theo 8 chiều mới
   const weak = {
-    foundation : (ans.q1||0) <= 1,
-    zns        : (ans.q3||0) <= 1,
-    crm        : (ans.q4||0) <= 1,
-    retention  : (ans.q5||0) <= 1,
-    data       : (ans.q6||0) <= 1,
-    automation : (ans.q7||0) <= 1,
-    measurement: (ans.q8||0) <= 1,
+    foundation  : (ans.q1||0) <= 1,
+    follower    : (ans.q2||0) <= 1,
+    zns         : (ans.q3||0) <= 1,
+    segment     : (ans.q4||0) <= 1,
+    journey     : (ans.q5||0) <= 1,
+    data        : (ans.q6||0) <= 1,
+    cskh        : (ans.q7||0) <= 1,
+    measurement : (ans.q8||0) <= 1,
   };
 
-  // ── PHASE 1: Tuần 1–2 ──
+  // ── PHASE 1: Tuần 1–2 — Nền tảng & Quick win ──
   const p1tasks = [];
   if(weak.foundation){
     p1tasks.push('Thiết lập Zalo Menu đầy đủ (3–4 nút: Đặt lịch / Ưu đãi / Liên hệ / Tích điểm)');
-    p1tasks.push('Viết tin chào mừng follower mới — có kèm voucher hoặc ưu đãi ngay');
-    p1tasks.push('Cài auto-reply cho 5 từ khóa phổ biến nhất (giá, địa chỉ, giờ, đặt lịch, khuyến mãi)');
+    p1tasks.push('Viết tin chào mừng follower mới kèm voucher hoặc ưu đãi ngay lập tức');
   } else {
-    p1tasks.push('Review và tối ưu lại Zalo Menu — đảm bảo nút CTA đang hoạt động đúng');
-    p1tasks.push('A/B test tin chào mừng: thử 2 phiên bản nội dung khác nhau');
+    p1tasks.push('Review và tối ưu Zalo Menu — đảm bảo mọi nút CTA đang hoạt động đúng');
   }
-  if(isHealth) p1tasks.push('Cài QR check-in tại quầy lễ tân — follower OA ngay khi đến khám');
-  else if(isMfg) p1tasks.push('Tạo OA cho kênh B2B đại lý riêng biệt với kênh end-user');
-  else p1tasks.push('In QR follow OA lên bảng hiệu, menu, receipt và training nhân viên hướng dẫn khách quét');
+  if(weak.cskh){
+    p1tasks.push('Cài auto-reply cho 5 từ khóa phổ biến nhất (giá, địa chỉ, giờ, đặt lịch, khuyến mãi)');
+    p1tasks.push('Thiết lập chatbot hỏi đáp cơ bản — đảm bảo KH nhận phản hồi 24/7 dù không có nhân viên trực');
+  }
+  if(weak.follower){
+    if(isHealth) p1tasks.push('Đặt QR follow OA tại quầy lễ tân, phòng chờ — follower ngay khi bệnh nhân đến khám');
+    else if(isMfg) p1tasks.push('Onboard đại lý lên OA: gửi link follow kèm hướng dẫn + ưu đãi đặt hàng qua OA');
+    else p1tasks.push('In QR follow OA lên bảng hiệu, hóa đơn, bao bì — training nhân viên hướng dẫn KH quét');
+  }
 
-  // ── PHASE 2: Tuần 3–4 ──
+  // ── PHASE 2: Tuần 3–4 — ZNS & Kết nối data ──
   const p2tasks = [];
   if(weak.zns){
-    if(isHealth) p2tasks.push('Đăng ký và duyệt ZNS template nhắc lịch khám trước 24h và 2h');
-    else if(isMfg) p2tasks.push('Đăng ký ZNS template thông báo đơn hàng, giá mới, chương trình cho đại lý');
-    else p2tasks.push('Đăng ký và duyệt ZNS template: nhắc lịch hẹn, xác nhận đặt chỗ/đơn hàng');
-    p2tasks.push('Thay thế toàn bộ SMS thông báo bằng ZNS — tiết kiệm 40–60% chi phí ngay');
+    if(isHealth) p2tasks.push('Đăng ký và duyệt ZNS template: nhắc lịch khám trước 24h và 2h — thay thế gọi điện thủ công');
+    else if(isMfg) p2tasks.push('Đăng ký ZNS template: thông báo đơn hàng, giá mới, chính sách cho đại lý');
+    else p2tasks.push('Đăng ký và duyệt ZNS template: nhắc lịch hẹn, xác nhận đơn, cảm ơn sau mua');
+    p2tasks.push('Thay toàn bộ SMS thông báo bằng ZNS — tiết kiệm 40–60% chi phí, tăng open rate 3–4 lần');
   } else {
-    p2tasks.push('Mở rộng thêm ZNS template: sinh nhật, tái kích hoạt, cross-sell theo hành vi');
+    p2tasks.push('Mở rộng ZNS template: sinh nhật, tái kích hoạt, cross-sell theo hành vi mua cụ thể');
   }
-  if(weak.crm){
-    if(isHealth) p2tasks.push('Kết nối Zalo OA với HIS/phần mềm phòng khám — đồng bộ hồ sơ bệnh nhân');
-    else if(isMfg) p2tasks.push('Kết nối Zalo OA với ERP/phần mềm đại lý — đồng bộ lịch sử đơn hàng');
-    else p2tasks.push('Kết nối tích điểm loyalty với Zalo — khách quét QR tích điểm tự động');
+  if(weak.data){
+    if(isHealth) p2tasks.push('Kết nối Zalo OA ↔ HIS/phần mềm phòng khám — đồng bộ hồ sơ bệnh nhân tự động');
+    else if(isMfg) p2tasks.push('Kết nối Zalo OA ↔ ERP — đồng bộ lịch sử đơn hàng, tồn kho, chính sách đại lý');
+    else p2tasks.push('Kết nối Zalo OA ↔ POS/CRM — đồng bộ lịch sử mua hàng, điểm thưởng tự động');
   }
 
-  // ── PHASE 3: Tháng 2 ──
+  // ── PHASE 3: Tháng 2 — Segmentation & Hành trình KH ──
   const p3tasks = [];
-  if(weak.retention || weak.automation){
-    if(isHealth){
-      p3tasks.push('Cài flow tự động nhắc tái khám định kỳ dựa trên hồ sơ điều trị');
-      p3tasks.push('Flow chăm sóc sau điều trị: hướng dẫn uống thuốc, theo dõi tiến triển');
-    } else if(isMfg){
-      p3tasks.push('Flow tự động phát hiện đại lý im lặng 30 ngày → ZNS tái kích hoạt kèm offer');
-      p3tasks.push('Automation thông báo chương trình KPI quý, đơn hàng tối thiểu, chiết khấu');
-    } else {
-      p3tasks.push('Cài flow sinh nhật tự động: ZNS trước 3 ngày + voucher đặc biệt');
-      p3tasks.push('Flow tái kích hoạt: phát hiện khách im lặng 30 ngày → ZNS "chúng tôi nhớ bạn" + ưu đãi');
-      if(isSpa||isFitness) p3tasks.push('Flow nhắc lịch hẹn/gia hạn thẻ tự động trước 7 ngày và 1 ngày');
-    }
-  } else {
-    p3tasks.push('Nâng cấp segmentation: phân nhóm KH theo RFM (Recency, Frequency, Monetary)');
-    p3tasks.push('Chạy chiến dịch ZNS flash sale phân nhóm — so sánh hiệu quả với broadcast đại trà');
+  if(weak.segment){
+    p3tasks.push('Phân nhóm KH theo hành vi: VIP / tiềm năng / ngủ đông / mới — mỗi nhóm 1 nội dung riêng');
+    if(isHealth) p3tasks.push('Phân nhóm bệnh nhân theo chuyên khoa, tần suất tái khám, độ tuổi — gửi đúng thông tin y tế');
+    else if(isMfg) p3tasks.push('Phân nhóm đại lý theo vùng, quy mô, ngành hàng — chính sách và thông báo riêng từng nhóm');
+    else p3tasks.push('Chạy ZNS flash sale phân nhóm — đo và so sánh hiệu quả với broadcast đại trà cũ');
   }
-  if(weak.data) p3tasks.push('Đồng bộ toàn bộ data khách hàng vào CDP — xây dựng hồ sơ 360° cho từng khách');
+  if(weak.journey){
+    if(isHealth){
+      p3tasks.push('Cài flow hành trình bệnh nhân: đặt lịch → nhắc trước 2h → cảm ơn sau khám → nhắc tái khám');
+      p3tasks.push('Flow chăm sóc sau điều trị: nhắc uống thuốc, hướng dẫn phục hồi, lịch tái kiểm tra');
+    } else if(isMfg){
+      p3tasks.push('Flow hành trình đại lý: xác nhận đơn → theo dõi giao hàng → hỏi thăm sau nhận → nhắc đặt lại');
+      p3tasks.push('Flow phát hiện đại lý im lặng 30 ngày → ZNS tái kích hoạt kèm ưu đãi đặc biệt');
+    } else {
+      p3tasks.push('Flow sinh nhật: ZNS trước 3 ngày + voucher → nhắc dùng voucher trước khi hết hạn');
+      p3tasks.push('Flow tái kích hoạt: phát hiện KH im lặng 30 ngày → ZNS "chúng tôi nhớ bạn" + offer riêng');
+      if(isSpa||isFitness) p3tasks.push('Flow gia hạn thẻ/liệu trình: nhắc trước 7 ngày và 1 ngày hết hạn');
+    }
+  }
 
-  // ── PHASE 4: Tháng 3 ──
+  // ── PHASE 4: Tháng 3 — Đo lường & Scale ──
   const p4tasks = [];
   if(weak.measurement){
-    p4tasks.push('Thiết lập dashboard theo dõi: doanh thu từ Zalo, ROI từng campaign, open rate');
-    p4tasks.push('Đặt KPI tháng: follower mới, tỷ lệ mở ZNS, conversion rate, doanh thu từ kênh Zalo');
+    p4tasks.push('Thiết lập dashboard: open rate ZNS, conversion rate, doanh thu từ Zalo, ROI từng campaign');
+    p4tasks.push('Đặt KPI tháng: follower mới, tỷ lệ mở, chuyển đổi, doanh thu từ kênh Zalo');
   } else {
-    p4tasks.push('A/B test nội dung ZNS: tiêu đề, thời điểm gửi, CTA — tối ưu conversion rate');
+    p4tasks.push('A/B test nội dung ZNS: tiêu đề, thời điểm gửi, CTA — tối ưu conversion rate từ data thực');
   }
-  if(isMfg) p4tasks.push('Mở rộng: onboard toàn bộ đại lý lên Zalo OA — hướng tới 80%+ đại lý active');
-  else if(isHealth) p4tasks.push('Scale: nhắc tái khám tự động cho 100% bệnh nhân có lịch sử điều trị');
-  else p4tasks.push('Scale: nhân rộng mô hình sang chi nhánh khác — chuẩn hóa quy trình Zalo');
-  p4tasks.push('Review kết quả 90 ngày: đo doanh thu tăng thêm từ Zalo, quyết định nâng cấp gói tiếp theo');
+  if(isMfg) p4tasks.push('Scale: onboard 80%+ đại lý lên OA — chuẩn hóa quy trình thông tin B2B');
+  else if(isHealth) p4tasks.push('Scale: tự động hóa 100% nhắc tái khám — không còn gọi điện thủ công');
+  else p4tasks.push('Scale: nhân rộng toàn bộ flow sang các chi nhánh — chuẩn hóa quy trình Zalo');
+  p4tasks.push('Review kết quả 90 ngày: doanh thu tăng thêm từ Zalo, quyết định nâng cấp gói và tính năng mới');
 
-  // KPI dự kiến theo score
-  const kpiP1 = score < 40 ? 'Follower tăng 30–50%, tin chào mừng có phản hồi' : 'Tối ưu menu + auto-reply → engagement tăng 20%';
-  const kpiP2 = isHealth ? 'No-show giảm 25–40% nhờ ZNS nhắc lịch tự động'
-              : isMfg    ? 'Tỷ lệ đại lý đọc thông báo tăng từ 20% → 85%'
-              : 'Chi phí thông báo giảm 40–60% khi thay SMS bằng ZNS';
-  const kpiP3 = isHealth ? 'Tỷ lệ tái khám tăng 25–35%'
-              : isMfg    ? 'Đại lý active tăng 30%, đơn hàng qua Zalo tăng 25–40%'
-              : 'Khách quay lại tăng 20–35%, LTV tăng 1.5–2x';
-  const kpiP4 = 'ROI từ Zalo dương, có số liệu cụ thể để quyết định scale';
+  // KPI dự kiến
+  const kpiP1 = weak.foundation || weak.cskh
+    ? (isHealth ? 'Chatbot trả lời 24/7, QR check-in tại lễ tân → follower OA tăng 30–50%'
+       : isMfg  ? 'Đại lý nhận được phản hồi nhanh hơn → tỷ lệ đặt hàng qua OA tăng 20–30%'
+       : 'Auto-reply hoạt động, QR tại điểm bán → follower tăng 30–50%, tỷ lệ mất KH giảm')
+    : 'Menu + auto-reply được tối ưu → engagement tăng 20%, không còn câu hỏi bị bỏ sót';
+  const kpiP2 = isHealth ? 'No-show giảm 25–40% nhờ ZNS nhắc lịch tự động, tiết kiệm 3–5h gọi điện/ngày'
+              : isMfg    ? 'Tỷ lệ đại lý đọc thông báo chương trình tăng từ 20% → 85–90%'
+              : 'Chi phí thông báo giảm 40–60%, open rate tăng gấp 3 khi thay SMS bằng ZNS';
+  const kpiP3 = isHealth ? 'Tỷ lệ tái khám tăng 30–40%, no-show giảm thêm 15–20%'
+              : isMfg    ? 'Đại lý active tăng 30%, đơn qua Zalo tăng 25–40%'
+              : 'KH quay lại tăng 20–35%, LTV tăng 1.5–2x, churn giảm 30%';
+  const kpiP4 = 'Có dashboard đo ROI từ Zalo — số liệu cụ thể để quyết định scale và tăng ngân sách';
 
   const phases = [
     {cls:'p1', label:'Tuần 1–2', title:'Nền tảng & Quick Win', tasks:p1tasks, kpi:kpiP1},
