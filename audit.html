@@ -366,32 +366,48 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
       </div>
     </div>
 
-    <div class="field" style="margin-top:16px">
-      <label>Số lượng khách hàng cần chăm sóc trên Zalo OA</label>
-      <select id="f-customers">
-        <option value="">-- Chưa rõ --</option>
-        <option value="<200">Dưới 200 KH</option>
-        <option value="200-1000">200 – 1.000 KH</option>
-        <option value="1000-5000">1.000 – 5.000 KH</option>
-        <option value="5000-20000">5.000 – 20.000 KH</option>
-        <option value=">20000">Trên 20.000 KH</option>
-      </select>
-      <div style="font-size:11px;color:var(--gray);margin-top:5px">Dùng để ước tính quy mô ZNS, Broadcast và tính chi phí phù hợp</div>
+    <div class="nav-row">
+      <button class="btn-next" id="btn-next-1" onclick="goStep(2)" disabled>Tiếp theo →</button>
     </div>
+  </div>
 
-    <div class="field-row" style="margin-top:16px">
-      <div class="field">
-        <label>Số đơn hàng trung bình / tháng</label>
-        <select id="f-orders">
-          <option value="">-- Chưa rõ --</option>
-          <option value="<50">Dưới 50 đơn</option>
-          <option value="50-200">50 – 200 đơn</option>
-          <option value="200-1000">200 – 1.000 đơn</option>
-          <option value="1000-5000">1.000 – 5.000 đơn</option>
-          <option value=">5000">Trên 5.000 đơn</option>
-        </select>
+  <!-- STEP 2: Câu hỏi + thông tin doanh thu -->
+  <div class="step-panel" id="panel-2">
+    <div class="step-head">
+      <div class="step-num">Bước 02 / 03</div>
+      <div class="step-title">Đánh giá Zalo OA hiện tại của bạn</div>
+      <div class="step-sub">Chọn câu trả lời phản ánh đúng nhất tình trạng thực tế — kết quả càng chính xác, phân tích càng có giá trị.</div>
+    </div>
+    <div id="questions-container"></div>
+
+    <!-- Thêm thông tin doanh thu để tính chính xác -->
+    <div style="background:#f0f4ff;border-radius:12px;padding:18px 20px;margin-top:24px;border:1px solid #dce4f8">
+      <div style="font-size:13px;font-weight:700;color:#1a3a8f;margin-bottom:14px">📊 Thêm thông tin để tính doanh thu bị bỏ phí chính xác hơn <span style="font-weight:400;color:#888">(không bắt buộc)</span></div>
+      <div class="field-row">
+        <div class="field">
+          <label>Số lượng KH cần chăm sóc trên Zalo OA</label>
+          <select id="f-customers">
+            <option value="">-- Chưa rõ --</option>
+            <option value="<200">Dưới 200 KH</option>
+            <option value="200-1000">200 – 1.000 KH</option>
+            <option value="1000-5000">1.000 – 5.000 KH</option>
+            <option value="5000-20000">5.000 – 20.000 KH</option>
+            <option value=">20000">Trên 20.000 KH</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Số đơn hàng trung bình / tháng</label>
+          <select id="f-orders">
+            <option value="">-- Chưa rõ --</option>
+            <option value="<50">Dưới 50 đơn</option>
+            <option value="50-200">50 – 200 đơn</option>
+            <option value="200-1000">200 – 1.000 đơn</option>
+            <option value="1000-5000">1.000 – 5.000 đơn</option>
+            <option value=">5000">Trên 5.000 đơn</option>
+          </select>
+        </div>
       </div>
-      <div class="field">
+      <div class="field" style="margin-top:12px">
         <label>Giá trị đơn hàng trung bình (AOV)</label>
         <select id="f-aov">
           <option value="">-- Chưa rõ --</option>
@@ -402,22 +418,8 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
           <option value=">2000">Trên 2 triệu</option>
         </select>
       </div>
+      <div style="font-size:11px;color:#888;margin-top:8px">Càng điền đủ → phép tính doanh thu thất thoát càng chính xác theo số liệu thực của bạn</div>
     </div>
-    <div style="font-size:11px;color:var(--gray);margin-top:6px">Dùng để tính chính xác doanh thu thất thoát theo số liệu thực của bạn</div>
-
-    <div class="nav-row">
-      <button class="btn-next" id="btn-next-1" onclick="goStep(2)" disabled>Tiếp theo →</button>
-    </div>
-  </div>
-
-  <!-- STEP 2: 8 câu hỏi -->
-  <div class="step-panel" id="panel-2">
-    <div class="step-head">
-      <div class="step-num">Bước 02 / 03</div>
-      <div class="step-title">Đánh giá Zalo OA hiện tại của bạn</div>
-      <div class="step-sub">Chọn câu trả lời phản ánh đúng nhất tình trạng thực tế — kết quả càng chính xác, phân tích càng có giá trị.</div>
-    </div>
-    <div id="questions-container"></div>
     <div class="nav-row">
       <button class="btn-back" onclick="goStep(1)">← Quay lại</button>
       <button class="btn-next" id="btn-next-2" onclick="goStep(3)">Xem kết quả →</button>
