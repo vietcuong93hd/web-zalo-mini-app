@@ -595,13 +595,13 @@ const IND_LABELS = {
 // 8 câu hỏi — score tổng 100
 const QUESTIONS = [
   {
-    id:'q1', label:'Zalo OA của bạn đang hoạt động ở mức nào?',
-    hint:'Đánh giá tổng thể mức độ triển khai — từ có OA nhưng bỏ trống đến automation đầy đủ.',
+    id:'q1', label:'Zalo OA của bạn hiện đang hoạt động ở mức nào?',
+    hint:'Đánh giá tổng thể mức độ triển khai — từ có OA nhưng bỏ trống đến kênh chuyển đổi chính.',
     opts:[
-      {l:'Chưa có OA hoặc có nhưng bỏ trống, chưa dùng', s:0},
-      {l:'Có OA, đăng bài thông báo định kỳ nhưng chưa có chiến lược', s:5},
-      {l:'Có OA + Broadcast + ZNS cho một số kịch bản cụ thể', s:10},
-      {l:'Có OA + automation đầy đủ + đo lường ROI rõ ràng', s:15},
+      {l:'Chưa có OA / có nhưng bỏ trống, chưa dùng', s:0},
+      {l:'Có OA, thỉnh thoảng đăng bài nhưng chưa có kế hoạch rõ ràng', s:5},
+      {l:'Có lịch nội dung, có người phụ trách, có gửi tin/chăm sóc định kỳ', s:10},
+      {l:'OA được xem là kênh chăm sóc/chuyển đổi chính, có quy trình vận hành rõ ràng', s:15},
     ]
   },
   {
@@ -615,7 +615,7 @@ const QUESTIONS = [
     ]
   },
   {
-    id:'q3', label:'ZNS và tin nhắn tự động đang được triển khai đến đâu?',
+    id:'q3', label:'Bạn đã tự động hóa tin nhắn ZNS trên Zalo OA đến mức nào?',
     hint:'ZNS là công cụ nhắc nhở chủ động — không có ZNS đồng nghĩa với bỏ lỡ hàng trăm cơ hội/tháng.',
     opts:[
       {l:'Chưa biết ZNS là gì / chưa kích hoạt', s:0},
@@ -635,7 +635,7 @@ const QUESTIONS = [
     ]
   },
   {
-    id:'q5', label:'Zalo OA có mặt ở những giai đoạn nào trong hành trình khách hàng?',
+    id:'q5', label:'Sau khi khách quan tâm / mua hàng / sử dụng dịch vụ, bạn có flow chăm sóc tiếp theo không?',
     hint:'OA khoẻ phải "đi cùng" KH từ trước mua đến tái mua — không chỉ xuất hiện lúc bán.',
     opts:[
       {l:'Chỉ dùng Zalo để đăng bài quảng cáo, không có chăm sóc cá nhân', s:0},
