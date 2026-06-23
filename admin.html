@@ -2438,6 +2438,13 @@ async function renderPayments() {
 }
 
 async function updatePaymentStatus(id, status) {
+  if (status === 'deleted') {
+    if (!confirm('Xoá đơn này khỏi danh sách?')) return;
+    await api(`/api/audit/leads/${id}`, 'DELETE');
+    document.getElementById('pay-row-'+id)?.remove();
+    showToast('🗑️ Đã xoá đơn');
+    return;
+  }
   await api(`/api/audit/leads/${id}`, 'PUT', {status, notes: document.getElementById('note-'+id)?.value || ''});
   showToast('✅ Đã cập nhật trạng thái');
 }
