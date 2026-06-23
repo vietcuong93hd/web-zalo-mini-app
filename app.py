@@ -994,51 +994,53 @@ def audit_submit():
             (phone,)
         ).fetchone()
 
-    if existing:
-        lead_id = existing['id']
-        # Chỉ nâng cấp status nếu note mới quan trọng hơn (payment > scored > early)
-        weight = {'audit_pro_paid_confirm': 3, 'audit_pro_3tr': 2, 'lead_scored': 1, 'lead_early': 0, '': 0}
-        old_note   = existing['note'] or ''
-        new_weight = weight.get(note, 0)
-        old_weight = weight.get(old_note, 0)
-        merged_note   = note if new_weight >= old_weight else old_note
-        merged_status = init_status if new_weight >= old_weight else existing['status']
+    lead_id = None
+    try:
+        if existing:
+            lead_id = existing['id']
+            # Chỉ nâng cấp status nếu note mới quan trọng hơn (payment > scored > early)
+            weight = {'audit_pro_paid_confirm': 3, 'audit_pro_3tr': 2, 'lead_scored': 1, 'lead_early': 0, '': 0}
+            old_note   = existing['note'] or ''
+            new_weight = weight.get(note, 0)
+            old_weight = weight.get(old_note, 0)
+            merged_note   = note if new_weight >= old_weight else old_note
+            merged_status = init_status if new_weight >= old_weight else existing['status']
 
-        if PG_MODE:
-            conn.execute(
-                """UPDATE audit_leads
-                   SET name=%s, email=%s, company=%s, industry=%s, industry_label=%s,
-                       branches=%s, score=%s, answers=%s, note=%s, status=%s
-                   WHERE id=%s""",
-                (name, email, company, industry, industry_label, branches, score, answers_str,
-                 merged_note, merged_status, lead_id)
-            )
+            if PG_MODE:
+                conn.execute(
+                    """UPDATE audit_leads
+                       SET name=%s, email=%s, company=%s, industry=%s, industry_label=%s,
+                           branches=%s, score=%s, answers=%s, note=%s, status=%s
+                       WHERE id=%s""",
+                    (name, email, company, industry, industry_label, branches, score, answers_str,
+                     merged_note, merged_status, lead_id)
+                )
+            else:
+                conn.execute(
+                    """UPDATE audit_leads
+                       SET name=?, email=?, company=?, industry=?, industry_label=?,
+                           branches=?, score=?, answers=?, note=?, status=?
+                       WHERE id=?""",
+                    (name, email, company, industry, industry_label, branches, score, answers_str,
+                     merged_note, merged_status, lead_id)
+                )
         else:
-            conn.execute(
-                """UPDATE audit_leads
-                   SET name=?, email=?, company=?, industry=?, industry_label=?,
-                       branches=?, score=?, answers=?, note=?, status=?
-                   WHERE id=?""",
-                (name, email, company, industry, industry_label, branches, score, answers_str,
-                 merged_note, merged_status, lead_id)
-            )
-    else:
-        if PG_MODE:
-            c = conn.execute(
-                """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
-                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
-                (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
-            )
-            lead_id = c.fetchone()[0]
-        else:
-            c = conn.execute(
-                """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
-                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-                (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
-            )
-            lead_id = c.lastrowid
+            if PG_MODE:
+                c = conn.execute(
+                    """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
+                       VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                    (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
+                )
+                lead_id = c.fetchone()[0]
+            else:
+                c = conn.execute(
+                    """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                    (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
+                )
+                lead_id = c.lastrowid
 
-        # Cross-save vào bảng leads chính — luôn upsert để lead và audit đều có thông tin
+        # Cross-save vào bảng leads chính — chạy cả khi INSERT lẫn UPDATE audit_leads
         try:
             notes_str = f'[Audit Tool] Ngành: {industry_label or industry}'
             if branches and branches not in ('1', ''):
@@ -1050,7 +1052,6 @@ def audit_submit():
                 (phone,)
             ).fetchone()
             if existing_lead:
-                # Cập nhật thông tin nếu đã có
                 conn.execute(
                     "UPDATE leads SET name=?, industry=?, source=?, notes=? WHERE phone=?" if not PG_MODE
                     else "UPDATE leads SET name=%s, industry=%s, source=%s, notes=%s WHERE phone=%s",
@@ -1065,8 +1066,9 @@ def audit_submit():
         except Exception:
             pass  # Không để lỗi leads làm hỏng audit submit
 
-    conn.commit()
-    conn.close()
+        conn.commit()
+    finally:
+        conn.close()
     return jsonify({'ok': True, 'id': lead_id}), 201
 
 @app.route('/api/audit/leads', methods=['GET'])

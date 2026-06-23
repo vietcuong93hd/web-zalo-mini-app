@@ -1411,24 +1411,17 @@ function showSuccess(title, sub){
 }
 
 async function registerAuditPro(){
-  // Lưu lead trước
-  try {
-    await fetch('/api/audit/submit', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        name: window._leadName||'',
-        phone: window._leadPhone||'',
-        company: document.getElementById('f-company').value.trim(),
-        industry: selectedInd,
-        industry_label: IND_LABELS[selectedInd]||selectedInd,
-        branches: document.getElementById('f-branches').value,
-        score: window._auditScore,
-        answers: answers,
-        note: 'audit_pro_3tr'
-      })
-    });
-  } catch(e){}
+  await _submitAudit({
+    name: window._leadName||'',
+    phone: window._leadPhone||'',
+    company: document.getElementById('f-company').value.trim(),
+    industry: selectedInd,
+    industry_label: IND_LABELS[selectedInd]||selectedInd,
+    branches: document.getElementById('f-branches').value,
+    score: window._auditScore,
+    answers: answers,
+    note: 'audit_pro_3tr'
+  });
 
   // Tạo nội dung chuyển khoản
   const company = (document.getElementById('f-company').value.trim() || window._leadName || 'KH').toUpperCase().replace(/[^A-Z0-9 ]/gi,'').substring(0,20);
@@ -1450,23 +1443,17 @@ async function registerAuditPro(){
 }
 
 async function confirmPayment(){
-  try {
-    await fetch('/api/audit/submit', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        name: window._leadName||'',
-        phone: window._leadPhone||'',
-        company: document.getElementById('f-company').value.trim(),
-        industry: selectedInd,
-        industry_label: IND_LABELS[selectedInd]||selectedInd,
-        branches: document.getElementById('f-branches').value,
-        score: window._auditScore,
-        answers: answers,
-        note: 'audit_pro_paid_confirm'
-      })
-    });
-  } catch(e){}
+  await _submitAudit({
+    name: window._leadName||'',
+    phone: window._leadPhone||'',
+    company: document.getElementById('f-company').value.trim(),
+    industry: selectedInd,
+    industry_label: IND_LABELS[selectedInd]||selectedInd,
+    branches: document.getElementById('f-branches').value,
+    score: window._auditScore,
+    answers: answers,
+    note: 'audit_pro_paid_confirm'
+  });
   document.getElementById('payment-section').style.display='none';
   showSuccess('Xác nhận thành công! Chuyên gia sẽ liên hệ ngay.',
     'CNV đã nhận thông tin. Chuyên gia sẽ gọi cho <strong>{{name}}</strong> trong <strong>2h làm việc</strong> để xác nhận lịch audit và hướng dẫn chuẩn bị.');
@@ -1482,23 +1469,17 @@ function copyTransferNote(){
 }
 
 async function registerFreeConsult(){
-  try {
-    await fetch('/api/audit/submit', {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({
-        name: window._leadName||'',
-        phone: window._leadPhone||'',
-        company: document.getElementById('f-company').value.trim(),
-        industry: selectedInd,
-        industry_label: IND_LABELS[selectedInd],
-        branches: document.getElementById('f-branches').value,
-        score: window._auditScore,
-        answers: answers,
-        note: 'free_consult'
-      })
-    });
-  } catch(e){}
+  await _submitAudit({
+    name: window._leadName||'',
+    phone: window._leadPhone||'',
+    company: document.getElementById('f-company').value.trim(),
+    industry: selectedInd,
+    industry_label: IND_LABELS[selectedInd],
+    branches: document.getElementById('f-branches').value,
+    score: window._auditScore,
+    answers: answers,
+    note: 'free_consult'
+  });
   showSuccess('Đặt lịch tư vấn thành công!',
     'Chuyên gia CNV sẽ gọi điện cho {{name}} trong <strong>2h làm việc</strong> để xác nhận lịch hẹn.');
 }
