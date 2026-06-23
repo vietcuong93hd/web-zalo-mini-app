@@ -977,21 +977,70 @@ def audit_submit():
     init_status = 'pending' if note in ('audit_pro_3tr', 'audit_pro_paid_confirm') else 'new'
 
     conn = get_db()
+
+    # Upsert: nếu cùng phone đã có lead trong 2 giờ qua → UPDATE thay vì INSERT
     if PG_MODE:
-        conn.execute(
-            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-            (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
-        )
+        existing = conn.execute(
+            """SELECT id, note, status FROM audit_leads
+               WHERE phone=%s AND created_at >= NOW() - INTERVAL '2 hours'
+               ORDER BY created_at DESC LIMIT 1""",
+            (phone,)
+        ).fetchone()
     else:
-        conn.execute(
-            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
-               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
-            (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
-        )
+        existing = conn.execute(
+            """SELECT id, note, status FROM audit_leads
+               WHERE phone=? AND created_at >= datetime('now', '-2 hours')
+               ORDER BY created_at DESC LIMIT 1""",
+            (phone,)
+        ).fetchone()
+
+    if existing:
+        lead_id = existing['id']
+        # Chỉ nâng cấp status nếu note mới quan trọng hơn (payment > scored > early)
+        weight = {'audit_pro_paid_confirm': 3, 'audit_pro_3tr': 2, 'lead_scored': 1, 'lead_early': 0, '': 0}
+        old_note   = existing['note'] or ''
+        new_weight = weight.get(note, 0)
+        old_weight = weight.get(old_note, 0)
+        merged_note   = note if new_weight >= old_weight else old_note
+        merged_status = init_status if new_weight >= old_weight else existing['status']
+
+        if PG_MODE:
+            conn.execute(
+                """UPDATE audit_leads
+                   SET name=%s, email=%s, company=%s, industry=%s, industry_label=%s,
+                       branches=%s, score=%s, answers=%s, note=%s, status=%s
+                   WHERE id=%s""",
+                (name, email, company, industry, industry_label, branches, score, answers_str,
+                 merged_note, merged_status, lead_id)
+            )
+        else:
+            conn.execute(
+                """UPDATE audit_leads
+                   SET name=?, email=?, company=?, industry=?, industry_label=?,
+                       branches=?, score=?, answers=?, note=?, status=?
+                   WHERE id=?""",
+                (name, email, company, industry, industry_label, branches, score, answers_str,
+                 merged_note, merged_status, lead_id)
+            )
+    else:
+        if PG_MODE:
+            c = conn.execute(
+                """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
+            )
+            lead_id = c.fetchone()[0]
+        else:
+            c = conn.execute(
+                """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
+                   VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+                (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
+            )
+            lead_id = c.lastrowid
+
     conn.commit()
     conn.close()
-    return jsonify({'ok': True}), 201
+    return jsonify({'ok': True, 'id': lead_id}), 201
 
 @app.route('/api/audit/leads', methods=['GET'])
 @require_admin
