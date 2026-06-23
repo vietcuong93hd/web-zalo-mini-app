@@ -235,9 +235,9 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
 .loss-row-icon{font-size:16px;flex-shrink:0;margin-top:1px}
 .loss-row-body{flex:1}
 .loss-row-label{font-size:12.5px;font-weight:700;color:#fff;margin-bottom:2px}
-.loss-row-ctx{font-size:11.5px;color:rgba(255,255,255,.55);line-height:1.5;margin-bottom:3px}
-.loss-row-logic{font-size:11px;color:rgba(255,255,255,.4);line-height:1.5}
-.loss-row-val{font-size:14px;font-weight:800;color:#FCA5A5;flex-shrink:0;min-width:60px;text-align:right;padding-top:1px}
+.loss-calc-step{font-size:11.5px;color:rgba(255,255,255,.62);line-height:1.6;margin-top:3px}
+.loss-calc-step strong{color:#FCA5A5;font-weight:700}
+.loss-row-val{font-size:13px;font-weight:800;color:#FCA5A5;flex-shrink:0;min-width:80px;text-align:right;padding-top:1px;white-space:nowrap}
 
 /* CASE STUDY SOCIAL PROOF */
 .case-study{background:#fff;border:1.5px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px}
@@ -378,6 +378,32 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
       </select>
       <div style="font-size:11px;color:var(--gray);margin-top:5px">Dùng để ước tính quy mô ZNS, Broadcast và tính chi phí phù hợp</div>
     </div>
+
+    <div class="field-row" style="margin-top:16px">
+      <div class="field">
+        <label>Số đơn hàng trung bình / tháng</label>
+        <select id="f-orders">
+          <option value="">-- Chưa rõ --</option>
+          <option value="<50">Dưới 50 đơn</option>
+          <option value="50-200">50 – 200 đơn</option>
+          <option value="200-1000">200 – 1.000 đơn</option>
+          <option value="1000-5000">1.000 – 5.000 đơn</option>
+          <option value=">5000">Trên 5.000 đơn</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Giá trị đơn hàng trung bình (AOV)</label>
+        <select id="f-aov">
+          <option value="">-- Chưa rõ --</option>
+          <option value="<100">Dưới 100k</option>
+          <option value="100-300">100k – 300k</option>
+          <option value="300-700">300k – 700k</option>
+          <option value="700-2000">700k – 2 triệu</option>
+          <option value=">2000">Trên 2 triệu</option>
+        </select>
+      </div>
+    </div>
+    <div style="font-size:11px;color:var(--gray);margin-top:6px">Dùng để tính chính xác doanh thu thất thoát theo số liệu thực của bạn</div>
 
     <div class="nav-row">
       <button class="btn-next" id="btn-next-1" onclick="goStep(2)" disabled>Tiếp theo →</button>
@@ -783,99 +809,112 @@ const CASE_STUDIES = {
 // ═══════════════════════════════════════════════════════
 // TÍNH TIỀN BỎ PHÍ — phân tích từ 3 nguồn thất thoát cụ thể
 // ═══════════════════════════════════════════════════════
-function calcMoneyLoss(score, ans, industry, branches, followers, customers){
-  // ── Dữ liệu ngành ──
-  const IND_AOV = { // AOV trung bình (nghìn đồng/đơn)
+function calcMoneyLoss(score, ans, industry, branches, followers, customers, orders, aovInput){
+  // ── Dữ liệu ngành (fallback khi KH không nhập) ──
+  const IND_AOV_DEF = {
     spa:380, fnb:180, retail:650, auto:1800,
     fmcg:420, fitness:750, healthcare:480, manufacturing:4500
   };
-  const IND_FREQ = { // Tần suất mua/năm trung bình
+  const IND_FREQ = {
     spa:6, fnb:18, retail:4, auto:2,
     fmcg:10, fitness:12, healthcare:4, manufacturing:6
   };
-  const IND_CHURN = { // % KH không quay lại sau 30 ngày (không có automation)
+  const IND_CHURN = {
     spa:0.40, fnb:0.55, retail:0.60, auto:0.65,
     fmcg:0.35, fitness:0.45, healthcare:0.50, manufacturing:0.30
   };
-  const IND_NOSHOWRATE = { // no-show/miss rate khi không có ZNS
+  const IND_NOSHOWRATE = {
     spa:0.28, fnb:0.20, retail:0.18, auto:0.32,
     fmcg:0.15, fitness:0.25, healthcare:0.35, manufacturing:0.18
   };
 
-  const aov    = IND_AOV[industry] || 400;        // nghìn đồng
-  const freq   = IND_FREQ[industry] || 6;          // lần/năm
+  const freq   = IND_FREQ[industry] || 6;
   const churn  = IND_CHURN[industry] || 0.45;
   const noshow = IND_NOSHOWRATE[industry] || 0.25;
 
+  // ── AOV: ưu tiên KH nhập, fallback theo ngành ──
+  const aovMap = {'<100':70,'100-300':200,'300-700':500,'700-2000':1300,'>2000':3000};
+  const aov    = aovMap[aovInput] || IND_AOV_DEF[industry] || 400; // nghìn đồng
+  const aovLabel = aovInput ? `${aov}k (bạn nhập)` : `${aov}k (benchmark ngành)`;
+  const hasRealAov = !!aovMap[aovInput];
+
+  // ── Số đơn thực tế / tháng: ưu tiên KH nhập ──
+  const orderMap = {'<50':30,'50-200':120,'200-1000':500,'1000-5000':2500,'>5000':7000};
+  const ordersN  = orderMap[orders] || null;
+  const hasRealOrders = !!ordersN;
+
   // ── Số KH thực tế ──
   const custMap = {'<200':150,'200-1000':600,'1000-5000':3000,'5000-20000':12000,'>20000':25000};
-  const follMap = {'<500':300,'500-2000':1200,'2000-10000':6000,'10000-50000':30000,'>50000':70000};
   const custN   = custMap[customers] || null;
-  const follN   = follMap[followers] || null;
-
-  // Nếu có số KH thực → dùng bottom-up. Không thì ước từ branches.
   const branchN = {1:1,'2-3':2.5,'4-10':6,'10+':15}[branches] || 1;
   const IND_KH_PER_BRANCH = {spa:300,fnb:500,retail:400,auto:200,fmcg:800,fitness:250,healthcare:350,manufacturing:150};
   const baseKH  = custN || (IND_KH_PER_BRANCH[industry]||300) * branchN;
+  const khLabel = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH (ước tính)`;
 
   const losses = [];
 
   // ─── Nguồn 1: ZNS chưa triển khai ───
-  // KH bị no-show/bỏ lỡ nhắc = baseKH × churn/12 × no-show-rate
-  // Thu hồi được nếu có ZNS: ~60% của số đó
   const q3 = ans.q3 ?? 0;
   if(q3 <= 1){
-    const monthlyAtRisk = Math.round(baseKH * (freq/12) * noshow);
-    const recoverable   = Math.round(monthlyAtRisk * 0.60);
-    const revLoss       = Math.round(recoverable * aov / 1000); // triệu
-    const custLabel     = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH (ước tính)`;
-    losses.push({
-      icon:'📅',
-      label:'Chưa có ZNS nhắc tự động',
-      calc:[
-        `${custLabel} × ${freq} lần mua/năm ÷ 12 tháng × ${Math.round(noshow*100)}% no-show/bỏ lỡ = <strong>${monthlyAtRisk} lượt/tháng</strong> không được nhắc`,
-        `${monthlyAtRisk} lượt × 60% có thể cứu được bằng ZNS × AOV ${aov}k = <strong>${revLoss} triệu/tháng</strong>`,
-      ],
-      val: revLoss
-    });
+    let monthlyAtRisk, revLoss, calcLines;
+    if(hasRealOrders){
+      // Dùng số đơn thực: đơn/tháng × % no-show = đơn bị bỏ lỡ
+      monthlyAtRisk = Math.round(ordersN * noshow);
+      const recoverable = Math.round(monthlyAtRisk * 0.60);
+      revLoss = Math.round(recoverable * aov / 1000);
+      calcLines = [
+        `${ordersN.toLocaleString()} đơn/tháng × ${Math.round(noshow*100)}% bị bỏ lỡ do không nhắc = <strong>${monthlyAtRisk} đơn/tháng</strong> không được follow`,
+        `${monthlyAtRisk} đơn × 60% có thể cứu bằng ZNS × AOV ${aovLabel} = <strong>${revLoss} triệu/tháng</strong>`,
+      ];
+    } else {
+      monthlyAtRisk = Math.round(baseKH * (freq/12) * noshow);
+      const recoverable = Math.round(monthlyAtRisk * 0.60);
+      revLoss = Math.round(recoverable * aov / 1000);
+      calcLines = [
+        `${khLabel} × ${freq} lần mua/năm ÷ 12 tháng × ${Math.round(noshow*100)}% no-show = <strong>${monthlyAtRisk} lượt/tháng</strong> không được nhắc`,
+        `${monthlyAtRisk} lượt × 60% có thể cứu bằng ZNS × AOV ${aovLabel} = <strong>${revLoss} triệu/tháng</strong>`,
+      ];
+    }
+    losses.push({ icon:'📅', label:'Chưa có ZNS nhắc tự động', calc:calcLines, val:revLoss });
   }
 
   // ─── Nguồn 2: Không có loyalty/tích điểm ───
-  // Nghiên cứu: loyalty tăng repeat rate +15% so với không có
   const q4 = ans.q4 ?? 0;
   if(q4 <= 1){
-    const repeatUplift  = q4===0 ? 0.18 : 0.10;
-    const extraBuyers   = Math.round(baseKH * repeatUplift);
-    const revLoss       = Math.round(extraBuyers * aov * (freq/12) / 1000);
-    const custLabel     = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH`;
-    losses.push({
-      icon:'⭐',
-      label:'Chưa có chương trình tích điểm / loyalty',
-      calc:[
+    const repeatUplift = q4===0 ? 0.18 : 0.10;
+    let revLoss, calcLines;
+    if(hasRealOrders){
+      // Có loyalty → +uplift% đơn mỗi tháng
+      const extraOrders = Math.round(ordersN * repeatUplift);
+      revLoss = Math.round(extraOrders * aov / 1000);
+      calcLines = [
+        `Có loyalty → repeat rate tăng thêm ${Math.round(repeatUplift*100)}% (benchmark ngành ${industry})`,
+        `${ordersN.toLocaleString()} đơn/tháng × ${Math.round(repeatUplift*100)}% = <strong>${extraOrders} đơn thêm/tháng</strong> × AOV ${aovLabel} = <strong>${revLoss} triệu/tháng</strong>`,
+      ];
+    } else {
+      const extraBuyers = Math.round(baseKH * repeatUplift);
+      revLoss = Math.round(extraBuyers * aov * (freq/12) / 1000);
+      calcLines = [
         `Có loyalty → repeat rate tăng thêm ${Math.round(repeatUplift*100)}% (benchmark ngành)`,
-        `${custLabel} × ${Math.round(repeatUplift*100)}% = <strong>${extraBuyers} KH</strong> quay lại thêm/tháng × AOV ${aov}k × ${freq} lần/năm ÷ 12 = <strong>${revLoss} triệu/tháng</strong> đang bị bỏ phí`,
-      ],
-      val: revLoss
-    });
+        `${khLabel} × ${Math.round(repeatUplift*100)}% = <strong>${extraBuyers} KH</strong> quay lại thêm/tháng × AOV ${aovLabel} = <strong>${revLoss} triệu/tháng</strong>`,
+      ];
+    }
+    losses.push({ icon:'⭐', label:'Chưa có chương trình tích điểm / loyalty', calc:calcLines, val:revLoss });
   }
 
   // ─── Nguồn 3: Không có win-back automation ───
-  // KH ngủ đông mỗi tháng = baseKH × churn/12. Win-back automation cứu được ~15%.
   const q5 = ans.q5 ?? 0;
   const q7 = ans.q7 ?? 0;
   if(q5 <= 1 || q7 <= 1){
     const churnPerMonth = Math.round(baseKH * churn / 12);
-    const winbackRate   = 0.15;
-    const recovered     = Math.round(churnPerMonth * winbackRate);
+    const recovered     = Math.round(churnPerMonth * 0.15);
     const revLoss       = Math.round(recovered * aov / 1000);
     if(revLoss > 0){
-      const custLabel   = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH`;
       losses.push({
-        icon:'🔄',
-        label:'Không có chăm sóc sau mua & win-back',
+        icon:'🔄', label:'Không có chăm sóc sau mua & win-back',
         calc:[
-          `${custLabel} × ${Math.round(churn*100)}% churn/năm ÷ 12 = <strong>${churnPerMonth} KH/tháng</strong> ngủ đông không ai nhắc`,
-          `${churnPerMonth} KH × 15% win-back rate (có automation) × AOV ${aov}k = <strong>${revLoss} triệu/tháng</strong> có thể thu hồi`,
+          `${khLabel} × ${Math.round(churn*100)}% churn/năm ÷ 12 = <strong>${churnPerMonth} KH/tháng</strong> ngủ đông, không ai nhắc`,
+          `${churnPerMonth} KH × 15% win-back rate (automation) × AOV ${aovLabel} = <strong>${revLoss} triệu/tháng</strong> có thể thu hồi`,
         ],
         val: revLoss
       });
@@ -884,10 +923,12 @@ function calcMoneyLoss(score, ans, industry, branches, followers, customers){
 
   // Fallback
   if(losses.length===0 && score<70){
-    const v = Math.round(baseKH * aov * (freq/12) * 0.05 / 1000);
+    let v;
+    if(hasRealOrders) v = Math.round(ordersN * aov * 0.05 / 1000);
+    else v = Math.round(baseKH * aov * (freq/12) * 0.05 / 1000);
     losses.push({
       icon:'📊', label:'Chưa tối ưu kênh Zalo',
-      calc:[`${baseKH.toLocaleString()} KH × 5% uplift nếu tối ưu đúng × AOV ${aov}k = <strong>${v} triệu/tháng</strong>`],
+      calc:[`5% uplift khi tối ưu đúng × ${hasRealOrders?ordersN.toLocaleString()+' đơn/tháng':khLabel} × AOV ${aovLabel} = <strong>${Math.max(v,1)} triệu/tháng</strong>`],
       val: Math.max(v,1)
     });
   }
@@ -1045,25 +1086,26 @@ function buildResult(){
   const branches  = document.getElementById('f-branches')?.value || '1';
   const followers = document.getElementById('f-followers')?.value || '';
   const customers = document.getElementById('f-customers')?.value || '';
-  const moneyLoss = calcMoneyLoss(pct, answers, selectedInd, branches, followers, customers);
+  const orders   = document.getElementById('f-orders')?.value || '';
+  const aovInput = document.getElementById('f-aov')?.value || '';
+  const moneyLoss = calcMoneyLoss(pct, answers, selectedInd, branches, followers, customers, orders, aovInput);
   const lossRowsHtml = moneyLoss.losses.map(l=>`
     <div class="loss-row">
       <div class="loss-row-icon">${l.icon}</div>
       <div class="loss-row-body">
         <div class="loss-row-label">${l.label}</div>
-        <div class="loss-row-ctx">${l.ctx}</div>
-        <div class="loss-row-logic">→ ${l.logic}</div>
+        ${l.calc.map((step,i)=>`<div class="loss-calc-step">${i===0?'':'↳ '}${step}</div>`).join('')}
       </div>
-      <div class="loss-row-val">~${l.val}tr</div>
+      <div class="loss-row-val">~${l.val} triệu</div>
     </div>`).join('<hr class="loss-divider">');
   document.getElementById('problems-container').insertAdjacentHTML('beforebegin', `
     <div class="money-loss-wrap">
       <div class="money-loss-header">
         <div class="money-loss-icon">💸</div>
         <div>
-          <div class="money-loss-total">${moneyLoss.range} triệu/tháng</div>
-          <div class="money-loss-lbl">doanh thu đang bị bỏ phí từ kênh Zalo — phân tích từ ${moneyLoss.losses.length} điểm yếu cụ thể</div>
-          <div class="money-loss-note">Ước tính dựa trên: ngành ${IND_LABELS[selectedInd]||selectedInd} · ${branches==='1'?'1 chi nhánh':branches+' chi nhánh'}${document.getElementById('f-followers')?.value?' · '+document.getElementById('f-followers').value+' followers':''}${document.getElementById('f-customers')?.value?' · '+document.getElementById('f-customers').value+' KH cần chăm sóc':''} · điểm audit ${pct}/100</div>
+          <div class="money-loss-total">${moneyLoss.lo}–${moneyLoss.hi} triệu/tháng</div>
+          <div class="money-loss-lbl">doanh thu có thể thu hồi từ kênh Zalo — phép tính từ số liệu bạn nhập</div>
+          <div class="money-loss-note">Ngành ${IND_LABELS[selectedInd]||selectedInd} · ${branches==='1'?'1 chi nhánh':branches+' chi nhánh'}${document.getElementById('f-followers')?.value?' · '+document.getElementById('f-followers').value+' followers':''}${document.getElementById('f-customers')?.value?' · '+document.getElementById('f-customers').value+' KH':''}  · điểm ${pct}/100</div>
         </div>
       </div>
       <hr class="loss-divider">
@@ -1108,6 +1150,8 @@ function buildResult(){
     oa_name:   document.getElementById('f-oa-name')?.value.trim() || '',
     followers: document.getElementById('f-followers')?.value || '',
     customers: document.getElementById('f-customers')?.value || '',
+    orders:    document.getElementById('f-orders')?.value || '',
+    aov:       document.getElementById('f-aov')?.value || '',
   };
 
   // Save to localStorage for audit-report.html
