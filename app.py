@@ -1038,6 +1038,24 @@ def audit_submit():
             )
             lead_id = c.lastrowid
 
+        # Cross-save vào bảng leads chính (nếu chưa có SĐT này)
+        try:
+            existing_lead = conn.execute(
+                "SELECT id FROM leads WHERE phone=?" if not PG_MODE else "SELECT id FROM leads WHERE phone=%s",
+                (phone,)
+            ).fetchone()
+            if not existing_lead:
+                notes_str = f'[Audit Tool] Ngành: {industry_label or industry}'
+                if branches and branches not in ('1', ''):
+                    notes_str += f' | Chi nhánh: {branches}'
+                conn.execute(
+                    "INSERT INTO leads (phone,name,industry,source,notes) VALUES (?,?,?,?,?)" if not PG_MODE
+                    else "INSERT INTO leads (phone,name,industry,source,notes) VALUES (%s,%s,%s,%s,%s)",
+                    (phone, name, industry, 'audit_tool', notes_str)
+                )
+        except Exception:
+            pass  # Không để lỗi leads làm hỏng audit submit
+
     conn.commit()
     conn.close()
     return jsonify({'ok': True, 'id': lead_id}), 201
