@@ -292,6 +292,7 @@ def init_db():
                 branches TEXT,
                 score INTEGER,
                 answers JSONB,
+                note TEXT,
                 status TEXT DEFAULT 'new',
                 notes TEXT,
                 created_at TIMESTAMPTZ DEFAULT NOW()
@@ -358,6 +359,7 @@ def init_db():
             branches TEXT,
             score INTEGER,
             answers TEXT,
+            note TEXT,
             status TEXT DEFAULT 'new',
             notes TEXT,
             created_at TEXT DEFAULT (datetime('now','localtime'))
@@ -383,6 +385,7 @@ def init_db():
         "ALTER TABLE leads ADD COLUMN utm_source TEXT",
         "ALTER TABLE leads ADD COLUMN utm_medium TEXT",
         "ALTER TABLE leads ADD COLUMN referrer TEXT",
+        "ALTER TABLE audit_leads ADD COLUMN note TEXT",
         """CREATE TABLE IF NOT EXISTS users (
             id SERIAL PRIMARY KEY,
             username TEXT UNIQUE NOT NULL,
@@ -954,33 +957,37 @@ def update_lead(lead_id):
 @app.route('/api/audit/submit', methods=['POST'])
 def audit_submit():
     d = request.json or {}
-    name     = (d.get('name') or '').strip()
-    phone    = (d.get('phone') or '').strip()
-    email    = (d.get('email') or '').strip()
-    company  = (d.get('company') or '').strip()
-    industry = (d.get('industry') or '').strip()
+    name           = (d.get('name') or '').strip()
+    phone          = (d.get('phone') or '').strip()
+    email          = (d.get('email') or '').strip()
+    company        = (d.get('company') or '').strip()
+    industry       = (d.get('industry') or '').strip()
     industry_label = (d.get('industry_label') or '').strip()
-    branches = (d.get('branches') or '').strip()
-    score    = d.get('score', 0)
-    answers  = d.get('answers', {})
+    branches       = (d.get('branches') or '').strip()
+    score          = d.get('score', 0)
+    answers        = d.get('answers', {})
+    note           = (d.get('note') or '').strip()   # loại lead: audit_pro_3tr, audit_pro_paid_confirm, lead_early, lead_scored
 
     if not name or not phone:
         return jsonify({'error': 'Thiếu tên hoặc SĐT'}), 400
 
     answers_str = json.dumps(answers, ensure_ascii=False)
 
+    # Xác định status ban đầu theo note
+    init_status = 'pending' if note in ('audit_pro_3tr', 'audit_pro_paid_confirm') else 'new'
+
     conn = get_db()
     if PG_MODE:
         conn.execute(
-            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers)
-               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-            (name, phone, email, company, industry, industry_label, branches, score, answers_str)
+            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
         )
     else:
         conn.execute(
-            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers)
-               VALUES (?,?,?,?,?,?,?,?,?)""",
-            (name, phone, email, company, industry, industry_label, branches, score, answers_str)
+            """INSERT INTO audit_leads (name,phone,email,company,industry,industry_label,branches,score,answers,note,status)
+               VALUES (?,?,?,?,?,?,?,?,?,?,?)""",
+            (name, phone, email, company, industry, industry_label, branches, score, answers_str, note, init_status)
         )
     conn.commit()
     conn.close()
