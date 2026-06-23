@@ -784,113 +784,118 @@ const CASE_STUDIES = {
 // TÍNH TIỀN BỎ PHÍ — phân tích từ 3 nguồn thất thoát cụ thể
 // ═══════════════════════════════════════════════════════
 function calcMoneyLoss(score, ans, industry, branches, followers, customers){
-  // 1. Potential Zalo/tháng theo ngành (triệu đồng / chi nhánh)
-  const IND_POT = {
-    spa:18, fnb:22, retail:28, auto:35, fmcg:55,
-    fitness:12, healthcare:22, manufacturing:45
+  // ── Dữ liệu ngành ──
+  const IND_AOV = { // AOV trung bình (nghìn đồng/đơn)
+    spa:380, fnb:180, retail:650, auto:1800,
+    fmcg:420, fitness:750, healthcare:480, manufacturing:4500
   };
+  const IND_FREQ = { // Tần suất mua/năm trung bình
+    spa:6, fnb:18, retail:4, auto:2,
+    fmcg:10, fitness:12, healthcare:4, manufacturing:6
+  };
+  const IND_CHURN = { // % KH không quay lại sau 30 ngày (không có automation)
+    spa:0.40, fnb:0.55, retail:0.60, auto:0.65,
+    fmcg:0.35, fitness:0.45, healthcare:0.50, manufacturing:0.30
+  };
+  const IND_NOSHOWRATE = { // no-show/miss rate khi không có ZNS
+    spa:0.28, fnb:0.20, retail:0.18, auto:0.32,
+    fmcg:0.15, fitness:0.25, healthcare:0.35, manufacturing:0.18
+  };
+
+  const aov    = IND_AOV[industry] || 400;        // nghìn đồng
+  const freq   = IND_FREQ[industry] || 6;          // lần/năm
+  const churn  = IND_CHURN[industry] || 0.45;
+  const noshow = IND_NOSHOWRATE[industry] || 0.25;
+
+  // ── Số KH thực tế ──
+  const custMap = {'<200':150,'200-1000':600,'1000-5000':3000,'5000-20000':12000,'>20000':25000};
+  const follMap = {'<500':300,'500-2000':1200,'2000-10000':6000,'10000-50000':30000,'>50000':70000};
+  const custN   = custMap[customers] || null;
+  const follN   = follMap[followers] || null;
+
+  // Nếu có số KH thực → dùng bottom-up. Không thì ước từ branches.
   const branchN = {1:1,'2-3':2.5,'4-10':6,'10+':15}[branches] || 1;
-  let basePot = (IND_POT[industry] || 20) * branchN;
+  const IND_KH_PER_BRANCH = {spa:300,fnb:500,retail:400,auto:200,fmcg:800,fitness:250,healthcare:350,manufacturing:150};
+  const baseKH  = custN || (IND_KH_PER_BRANCH[industry]||300) * branchN;
 
-  // 2. Điều chỉnh theo số KH thực nếu có
-  // Nếu KH cung cấp số data KH → dùng để tính chính xác hơn
-  const custMid = {
-    '<200':100, '200-1000':600, '1000-5000':3000,
-    '5000-20000':12000, '>20000':30000
-  }[customers];
-  const IND_AOV = { // AOV trung bình (nghìn đồng)
-    spa:400, fnb:200, retail:700, auto:2000, fmcg:500,
-    fitness:800, healthcare:500, manufacturing:5000
-  };
-  if(custMid){
-    // Zalo potential = số KH × AOV × tần suất mua/năm × tỉ lệ Zalo đóng góp / 12
-    const freq = {spa:6,fnb:12,retail:4,auto:2,fmcg:8,fitness:12,healthcare:4,manufacturing:6}[industry]||4;
-    const zaloShare = 0.20; // Zalo có thể đóng góp 20% tổng doanh thu
-    const calcPot = custMid * (IND_AOV[industry]||400) * freq * zaloShare / 12 / 1000;
-    basePot = Math.max(basePot, Math.min(calcPot, basePot * 4)); // dùng cái lớn hơn, cap 4x
-  }
-
-  // Follower label để hiển thị
-  const followerLabel = followers ? `(${followers} followers)` : '';
-  const customerLabel = custMid ? `, ${custMid.toLocaleString()} KH cần chăm sóc` : '';
-
-  // 2. Ba nguồn thất thoát cụ thể — chỉ tính khi điểm câu đó ≤ 1
   const losses = [];
 
-  // Nguồn 1: ZNS chưa triển khai → no-show + bỏ lỡ nhắc mua lại
-  // Logic: 25% slot/đơn không được nhắc → bị bỏ. Giảm dần khi q3 tốt hơn.
+  // ─── Nguồn 1: ZNS chưa triển khai ───
+  // KH bị no-show/bỏ lỡ nhắc = baseKH × churn/12 × no-show-rate
+  // Thu hồi được nếu có ZNS: ~60% của số đó
   const q3 = ans.q3 ?? 0;
   if(q3 <= 1){
-    const rate = q3===0 ? 0.28 : 0.15; // no-show/miss rate khi không có ZNS
-    const v = Math.round(basePot * rate);
-    const indCtx = {
-      spa:'no-show slot + không nhắc tái liệu trình',
-      fnb:'KH quên đặt bàn + không nhắc happy hour',
-      retail:'bỏ lỡ thông báo hàng về + flash sale',
-      auto:'bỏ hẹn bảo dưỡng + không nhắc đổi dầu',
-      fmcg:'đại lý bỏ lỡ đặt hàng kịp campaign',
-      fitness:'gói hết hạn không nhắc → mất renewal',
-      healthcare:'no-show lịch khám + bỏ lỡ tái khám',
-      manufacturing:'đại lý không nhận thông báo chính sách đúng lúc'
-    }[industry]||'bỏ lỡ cơ hội nhắc KH quay lại';
+    const monthlyAtRisk = Math.round(baseKH * (freq/12) * noshow);
+    const recoverable   = Math.round(monthlyAtRisk * 0.60);
+    const revLoss       = Math.round(recoverable * aov / 1000); // triệu
+    const custLabel     = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH (ước tính)`;
     losses.push({
       icon:'📅',
-      label:'Chưa có ZNS tự động',
-      ctx: indCtx,
-      logic:`${branchN>1?branchN+' chi nhánh × ':''}<strong>${Math.round(basePot/branchN)} triệu</strong>/chi nhánh × ${Math.round(rate*100)}% bị bỏ lỡ vì không nhắc`,
-      val:v, color:'#DC2626'
+      label:'Chưa có ZNS nhắc tự động',
+      calc:[
+        `${custLabel} × ${freq} lần mua/năm ÷ 12 tháng × ${Math.round(noshow*100)}% no-show/bỏ lỡ = <strong>${monthlyAtRisk} lượt/tháng</strong> không được nhắc`,
+        `${monthlyAtRisk} lượt × 60% có thể cứu được bằng ZNS × AOV ${aov}k = <strong>${revLoss} triệu/tháng</strong>`,
+      ],
+      val: revLoss
     });
   }
 
-  // Nguồn 2: Không có loyalty/tích điểm → KH không quay lại
-  // Logic: có loyalty tăng repeat rate +15–25%. Với base pot, đây là lost revenue.
+  // ─── Nguồn 2: Không có loyalty/tích điểm ───
+  // Nghiên cứu: loyalty tăng repeat rate +15% so với không có
   const q4 = ans.q4 ?? 0;
   if(q4 <= 1){
-    const repeatLift = q4===0 ? 0.22 : 0.12; // uplift mất đi vì không có loyalty
-    const v = Math.round(basePot * repeatLift);
+    const repeatUplift  = q4===0 ? 0.18 : 0.10;
+    const extraBuyers   = Math.round(baseKH * repeatUplift);
+    const revLoss       = Math.round(extraBuyers * aov * (freq/12) / 1000);
+    const custLabel     = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH`;
     losses.push({
       icon:'⭐',
-      label:'Chưa có chương trình tích điểm',
-      ctx:'KH không có lý do quay lại — mua 1 lần rồi thôi',
-      logic:`KH có loyalty quay lại nhiều hơn <strong>+${Math.round(repeatLift*100)}%</strong> × ${Math.round(basePot)} triệu potential = ${v} triệu/tháng đang bị bỏ phí`,
-      val:v, color:'#D97706'
+      label:'Chưa có chương trình tích điểm / loyalty',
+      calc:[
+        `Có loyalty → repeat rate tăng thêm ${Math.round(repeatUplift*100)}% (benchmark ngành)`,
+        `${custLabel} × ${Math.round(repeatUplift*100)}% = <strong>${extraBuyers} KH</strong> quay lại thêm/tháng × AOV ${aov}k × ${freq} lần/năm ÷ 12 = <strong>${revLoss} triệu/tháng</strong> đang bị bỏ phí`,
+      ],
+      val: revLoss
     });
   }
 
-  // Nguồn 3: Không chăm sóc sau mua / win-back → mất KH cũ
-  // Logic: 35–40% KH "ngủ đông" có thể được kéo lại nếu có automation.
+  // ─── Nguồn 3: Không có win-back automation ───
+  // KH ngủ đông mỗi tháng = baseKH × churn/12. Win-back automation cứu được ~15%.
   const q5 = ans.q5 ?? 0;
   const q7 = ans.q7 ?? 0;
   if(q5 <= 1 || q7 <= 1){
-    const churnRate = (q5===0&&q7===0)?0.18:(q5<=1||q7<=1)?0.11:0;
-    if(churnRate>0){
-      const v = Math.round(basePot * churnRate);
+    const churnPerMonth = Math.round(baseKH * churn / 12);
+    const winbackRate   = 0.15;
+    const recovered     = Math.round(churnPerMonth * winbackRate);
+    const revLoss       = Math.round(recovered * aov / 1000);
+    if(revLoss > 0){
+      const custLabel   = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH`;
       losses.push({
         icon:'🔄',
-        label:'Không có win-back & chăm sóc sau mua',
-        ctx:'KH bỏ quên >30 ngày, không ai nhắc, không ai follow-up',
-        logic:`<strong>${Math.round(churnRate*100)}%</strong> KH ngủ đông có thể được kéo lại bằng automation × ${Math.round(basePot)} triệu potential`,
-        val:v, color:'#D97706'
+        label:'Không có chăm sóc sau mua & win-back',
+        calc:[
+          `${custLabel} × ${Math.round(churn*100)}% churn/năm ÷ 12 = <strong>${churnPerMonth} KH/tháng</strong> ngủ đông không ai nhắc`,
+          `${churnPerMonth} KH × 15% win-back rate (có automation) × AOV ${aov}k = <strong>${revLoss} triệu/tháng</strong> có thể thu hồi`,
+        ],
+        val: revLoss
       });
     }
   }
 
-  // Fallback nếu tất cả đều tốt nhưng score vẫn thấp
+  // Fallback
   if(losses.length===0 && score<70){
-    const v = Math.round(basePot * 0.08);
+    const v = Math.round(baseKH * aov * (freq/12) * 0.05 / 1000);
     losses.push({
-      icon:'📊',
-      label:'Chưa đo được ROI từ Zalo',
-      ctx:'Không có dashboard = không biết tối ưu chỗ nào',
-      logic:`<strong>8–12%</strong> doanh thu thêm nếu biết tối ưu đúng kênh và đúng nhóm KH`,
-      val:v, color:'#6B7280'
+      icon:'📊', label:'Chưa tối ưu kênh Zalo',
+      calc:[`${baseKH.toLocaleString()} KH × 5% uplift nếu tối ưu đúng × AOV ${aov}k = <strong>${v} triệu/tháng</strong>`],
+      val: Math.max(v,1)
     });
   }
 
   const total = losses.reduce((s,l)=>s+l.val, 0);
   const lo = Math.round(total * 0.85);
   const hi = Math.round(total * 1.20);
-  return { lo, hi, total, losses, range:`${lo}–${hi} triệu` };
+  return { lo, hi, total, losses };
 }
 
 // ═══════════════════════════════════════════════════════
