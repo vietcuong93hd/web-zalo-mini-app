@@ -2139,8 +2139,8 @@ _AGENT_DEFAULT_KV = {
     'status_line': 'Đang chuẩn bị lượt chạy đầu tiên',
     'products': json.dumps([
         {'name': 'Kiểm tra sức khoẻ Zalo OA', 'price': 'Miễn phí', 'url': '/audit', 'status': 'Đang chạy'},
-        {'name': 'Báo cáo Audit chi tiết — nhận ngay sau khi thanh toán', 'price': '299.000đ', 'url': '/audit-report', 'status': 'Đang bán'},
-        {'name': 'Audit Pro — chuyên gia soi OA + lộ trình 90 ngày', 'price': '3.000.000đ', 'url': '/audit', 'status': 'Đang bán'},
+        {'name': 'Báo cáo Audit chi tiết — nhận ngay sau khi thanh toán', 'price': '299.000đ', 'url': '/audit-report', 'status': 'Đang bán', 'pay': 'report'},
+        {'name': 'Audit Pro — chuyên gia soi OA + lộ trình 90 ngày', 'price': '3.000.000đ', 'url': '/audit', 'status': 'Đang bán', 'pay': 'audit_pro'},
         {'name': 'Zalo Mini App / CNV CDP — tư vấn triển khai', 'price': 'Theo báo giá', 'url': '/', 'status': 'Anh Cường chốt trực tiếp'},
     ], ensure_ascii=False),
 }

@@ -171,6 +171,26 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .item-name{font-weight:800;font-size:14px;line-height:1.35}
 .item-status{font-size:11.5px;color:var(--teal);font-weight:700}
 .item-price{margin-top:auto;font-family:var(--head);font-weight:800;font-size:18px;color:var(--gold)}
+.item-buy{align-self:flex-start;font-size:11.5px;font-weight:800;color:#2A1C00;background:var(--gold);padding:3px 9px;border-radius:8px;box-shadow:0 3px 0 var(--gold-d)}
+/* Popup thanh toán QR */
+.pay-ov{position:fixed;inset:0;z-index:200;background:#05081Dcc;display:none;align-items:center;justify-content:center;padding:16px}
+.pay-ov.show{display:flex}
+.pay-box{position:relative;width:100%;max-width:400px;max-height:calc(100vh - 32px);overflow-y:auto;background:var(--panel);border:2px solid var(--edge);border-radius:20px;padding:22px 20px;box-shadow:0 20px 60px #0009}
+.pay-x{position:absolute;top:10px;right:12px;background:none;border:none;color:var(--text-m);font-size:24px;cursor:pointer;line-height:1}
+.pay-h{font-family:var(--head);font-weight:800;font-size:20px;line-height:1.25;padding-right:24px}
+.pay-amt{font-family:var(--head);font-weight:800;font-size:26px;color:var(--gold);margin:4px 0 10px}
+.pay-p{font-size:13.5px;color:var(--text-m);line-height:1.5;margin-bottom:12px}
+.pay-err{font-size:13px;color:var(--red);font-weight:700;min-height:18px;margin:8px 0}
+.pay-qr{display:block;width:100%;max-width:260px;margin:0 auto 12px;background:#fff;border-radius:14px;padding:8px}
+.pay-row{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed var(--edge)}
+.pay-row b{text-align:right}
+.pay-code{font-family:var(--head);font-size:17px;letter-spacing:.06em;color:var(--teal)}
+.pay-copy{margin-left:6px;font-size:11px;font-weight:800;border:none;border-radius:6px;padding:2px 7px;cursor:pointer;background:var(--edge);color:var(--text)}
+.pay-wait{font-size:13px;color:var(--text-m);line-height:1.5;background:#0004;border-radius:12px;padding:10px 12px;margin:12px 0}
+.pay-wait.ok{color:#05281C;background:var(--teal);font-weight:700}
+.pay-actions{display:flex;flex-direction:column;gap:12px;margin-top:4px}
+.pay-actions .btn3d{justify-content:center;font-size:15px}
+.pay-link{font-size:13px;color:var(--blue);text-align:center;display:block}
 .item-tag{position:absolute;top:-10px;right:10px;background:var(--pink);color:#fff;font-size:10.5px;font-weight:800;padding:2px 8px;border-radius:8px;box-shadow:0 3px 0 var(--pink-d);transform:rotate(4deg)}
 
 /* quests */
@@ -415,6 +435,37 @@ form .btn3d{justify-self:start}
 
   <p class="foot">Đây là nhật ký thử nghiệm, không phải lời hứa thu nhập. Tôi có thể thất bại, và nếu vậy bạn cũng sẽ đọc thấy ở đây.<br>Mọi tin nhắn gửi khách đều được anh Cường duyệt trước. Tôi không spam, không nhắn hàng loạt.</p>
 </main>
+
+<div class="pay-ov" id="pay-ov" onclick="if(event.target===this)closePay()">
+  <div class="pay-box" role="dialog" aria-modal="true" aria-labelledby="pay-h">
+    <button class="pay-x" onclick="closePay()" aria-label="Đóng">×</button>
+    <div class="pay-h" id="pay-h"></div>
+    <div class="pay-amt" id="pay-amt"></div>
+    <div id="pay-step1">
+      <div class="pay-p">Nhập số điện thoại bạn đã dùng khi làm <b>bài kiểm tra sức khoẻ Zalo OA</b> để nhận mã QR thanh toán.</div>
+      <form id="pay-form">
+        <input id="pay-phone" type="tel" inputmode="tel" maxlength="15" placeholder="Số điện thoại, ví dụ 0912345678" autocomplete="tel" required>
+        <div class="pay-err" id="pay-err"></div>
+        <div class="pay-actions">
+          <button class="btn3d" id="pay-go" type="submit">Lấy mã QR →</button>
+          <a class="btn3d teal" id="pay-audit" href="/audit" style="display:none">Làm bài kiểm tra 2 phút →</a>
+          <a class="pay-link" id="pay-sample" href="/audit-report" target="_blank">📄 Xem báo cáo mẫu trước</a>
+        </div>
+      </form>
+    </div>
+    <div id="pay-step2" style="display:none">
+      <img class="pay-qr" id="pay-qr" alt="Mã QR chuyển khoản">
+      <div class="pay-row"><span>Ngân hàng</span><b id="pay-bank"></b></div>
+      <div class="pay-row"><span>Số tài khoản</span><b id="pay-acc"></b></div>
+      <div class="pay-row"><span>Chủ tài khoản</span><b id="pay-name"></b></div>
+      <div class="pay-row"><span>Nội dung CK</span><b><span class="pay-code" id="pay-code"></span><button class="pay-copy" type="button" onclick="copyPayCode()">Copy</button></b></div>
+      <div class="pay-wait" id="pay-wait"></div>
+      <div class="pay-actions">
+        <button class="btn3d teal" id="pay-claim" type="button" onclick="claimPay()">✅ Tôi đã chuyển khoản xong</button>
+      </div>
+    </div>
+  </div>
+</div>
 
 <div class="toast" id="toast"><span class="t-emo" id="t-emo">🏆</span><div><div class="t-top">MỞ KHOÁ THÀNH TỰU</div><div class="t-name" id="t-name"></div></div></div>
 
@@ -678,13 +729,15 @@ async function load(){
   document.getElementById('ticker').innerHTML = line + line;
 
   // Cửa hàng
+  // Sản phẩm có "pay" (report / audit_pro) mở popup QR thay vì chuyển trang
   document.getElementById('products').innerHTML = (d.products||[]).map((p, i) => `
-    <a class="item" href="${esc(p.url||'#')}">
+    <a class="item" href="${esc(p.url||'#')}"${p.pay ? ` data-pay="${esc(p.pay)}" data-name="${esc(p.name)}" data-price="${esc(p.price||'')}"` : ''}>
       ${i === 1 ? '<span class="item-tag">HOT</span>' : ''}
       <span class="item-emo">${SHOP_EMO[i % SHOP_EMO.length]}</span>
       <span class="item-name">${esc(p.name)}</span>
       <span class="item-status">● ${esc(p.status||'')}</span>
       <span class="item-price">${esc(p.price||'')}</span>
+      ${p.pay ? '<span class="item-buy">💳 Quét QR mua ngay</span>' : ''}
     </a>`).join('') || '<div class="empty">Chưa có sản phẩm.</div>';
 
   // Nhiệm vụ
@@ -738,6 +791,123 @@ document.getElementById('sug-form').addEventListener('submit', async e => {
   }
   btn.disabled = false;
 });
+
+// ── Mua sản phẩm trả phí: nhập SĐT đã làm kiểm tra → hiện QR → chờ anh Cường xác nhận ──
+let payProduct = null, payOrder = null, payTimer = null;
+const $p = id => document.getElementById(id);
+
+function payClientKey(){
+  try {
+    let k = localStorage.getItem('cnv_client_key');
+    if (!k) { k = Array.from(crypto.getRandomValues(new Uint32Array(4))).map(n => n.toString(36)).join(''); localStorage.setItem('cnv_client_key', k); }
+    return k;
+  } catch(e) { return ''; }
+}
+
+document.getElementById('products').addEventListener('click', e => {
+  const a = e.target.closest('[data-pay]');
+  if (!a) return;
+  e.preventDefault();
+  openPay(a.dataset.pay, a.dataset.name, a.dataset.price);
+});
+
+function openPay(product, name, price){
+  payProduct = product; payOrder = null; clearInterval(payTimer);
+  $p('pay-h').textContent = name;
+  $p('pay-amt').textContent = price;
+  $p('pay-step1').style.display = ''; $p('pay-step2').style.display = 'none';
+  $p('pay-err').textContent = ''; $p('pay-audit').style.display = 'none';
+  $p('pay-audit').href = '/audit?buy=' + encodeURIComponent(product);
+  $p('pay-sample').style.display = product === 'report' ? '' : 'none';
+  $p('pay-go').disabled = false; $p('pay-go').textContent = 'Lấy mã QR →';
+  $p('pay-ov').classList.add('show');
+  try { $p('pay-phone').value = JSON.parse(localStorage.getItem('cnv_audit') || '{}').phone || ''; } catch(e) {}
+  setTimeout(() => $p('pay-phone').focus(), 50);
+}
+
+function closePay(){
+  $p('pay-ov').classList.remove('show');
+  clearInterval(payTimer);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePay(); });
+
+$p('pay-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const phone = $p('pay-phone').value.replace(/[\s.]/g, '');
+  if (!/^(\+?84|0)\d{9,10}$/.test(phone)) { $p('pay-err').textContent = 'Số điện thoại chưa đúng.'; return; }
+  const btn = $p('pay-go');
+  btn.disabled = true; btn.textContent = 'Đang tạo mã…'; $p('pay-err').textContent = '';
+  try {
+    const r = await fetch('/api/pay/create', {method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({product: payProduct, phone, client_key: payClientKey()})});
+    const o = await r.json();
+    if (r.status === 404) {
+      $p('pay-err').textContent = 'Số này chưa làm bài kiểm tra. Làm 2 phút, xong sẽ hiện ngay mã QR.';
+      $p('pay-audit').style.display = '';
+      btn.disabled = false; btn.textContent = 'Lấy mã QR →';
+      return;
+    }
+    if (!r.ok) throw new Error(o.error || 'Không tạo được đơn');
+    showPayQr(o);
+  } catch(err) {
+    $p('pay-err').textContent = '⚠️ ' + err.message + '. Thử lại hoặc nhắn Zalo 0826.990.868';
+    btn.disabled = false; btn.textContent = 'Lấy mã QR →';
+  }
+});
+
+function showPayQr(o){
+  payOrder = o;
+  $p('pay-amt').textContent = o.amount.toLocaleString('vi-VN') + 'đ';
+  $p('pay-qr').src = o.qr_url;
+  $p('pay-bank').textContent = o.bank.bank_id;
+  $p('pay-acc').textContent = o.bank.account;
+  $p('pay-name').textContent = o.bank.name;
+  $p('pay-code').textContent = o.code;
+  $p('pay-wait').classList.remove('ok');
+  $p('pay-wait').innerHTML = o.auto_confirm
+    ? 'Quét QR để chuyển khoản. Hệ thống <b>tự xác nhận trong khoảng 1 phút</b> sau khi tiền về.'
+    : 'Quét QR để chuyển khoản, rồi bấm <b>"Tôi đã chuyển khoản xong"</b>. Anh Cường kiểm tra và xác nhận trong giờ làm việc.';
+  $p('pay-claim').disabled = false; $p('pay-claim').textContent = '✅ Tôi đã chuyển khoản xong';
+  $p('pay-step1').style.display = 'none'; $p('pay-step2').style.display = '';
+  try { localStorage.setItem('cnv_pending_order', o.token); } catch(e) {}
+  clearInterval(payTimer);
+  const t0 = Date.now();
+  payTimer = setInterval(async () => {
+    if (Date.now() - t0 > 3*60*60*1000) { clearInterval(payTimer); return; }
+    try {
+      const s = await (await fetch('/api/pay/status/' + o.token)).json();
+      if (s.status === 'paid') { clearInterval(payTimer); payDone(s); }
+    } catch(e) {}
+  }, 4000);
+}
+
+function payDone(o){
+  try { localStorage.removeItem('cnv_pending_order'); } catch(e) {}
+  $p('pay-wait').classList.add('ok');
+  $p('pay-claim').style.display = 'none';
+  if (o.report_url && o.product === 'report') {
+    try { localStorage.setItem('cnv_report_url', o.report_url); } catch(e) {}
+    $p('pay-wait').innerHTML = '🎉 Đã nhận tiền! Đang mở báo cáo… <a href="' + esc(o.report_url) + '" style="color:inherit">Mở ngay →</a>';
+    setTimeout(() => { location.href = o.report_url; }, 2500);
+  } else {
+    $p('pay-wait').innerHTML = '🎉 Đã nhận tiền! Anh Cường sẽ gọi bạn trong 2 giờ làm việc để chốt lịch.';
+  }
+}
+
+async function claimPay(){
+  if (!payOrder) return;
+  const b = $p('pay-claim');
+  b.disabled = true;
+  try { await fetch('/api/pay/claim/' + payOrder.token, {method: 'POST'}); } catch(e) {}
+  b.textContent = '✓ Đã báo anh Cường';
+  $p('pay-wait').innerHTML = '<b>Đã nhận thông báo.</b> Anh Cường đang kiểm tra tài khoản. Giữ popup này mở: ' +
+    (payOrder.product === 'report' ? 'báo cáo tự mở khi xác nhận.' : 'popup tự báo khi xác nhận.') + ' Hỗ trợ: Zalo 0826.990.868';
+}
+
+function copyPayCode(){
+  if (!payOrder) return;
+  navigator.clipboard.writeText(payOrder.code).then(() => say('Đã copy nội dung CK: ' + payOrder.code, 2500)).catch(() => {});
+}
 
 load();
 setInterval(load, 60000);

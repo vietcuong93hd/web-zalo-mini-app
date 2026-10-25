@@ -1227,8 +1227,12 @@ function buildResult(){
   buildRoadmap(pct, answers, selectedInd);
   document.getElementById('roadmap-section').style.display='block';
 
-  // Update lead score in backend
-  updateLeadScore(pct);
+  // Update lead score in backend; đến từ /ai-nhat-ky (?buy=report|audit_pro) thì mở luôn QR thanh toán
+  updateLeadScore(pct).then(() => {
+    const buy = new URLSearchParams(location.search).get('buy');
+    if(buy === 'report') buyReport();
+    else if(buy === 'audit_pro') registerAuditPro();
+  });
 }
 
 function countCritical(){
