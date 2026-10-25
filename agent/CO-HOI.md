@@ -4,6 +4,7 @@
 | Sản phẩm | Giá | Ai chốt | Ghi chú |
 |---|---|---|---|
 | Kiểm tra sức khoẻ Zalo OA (zalominiapp.com/audit) | Miễn phí | Tự động | Cửa vào phễu, gửi link này trong tin mở đầu |
+| Báo cáo Audit chi tiết | 299.000đ | QR, anh Cường xác nhận tay (sau này SePay) | Bước đệm rẻ, mua Audit Pro sau được trừ 299k |
 | Audit Pro — chuyên gia soi OA + lộ trình 90 ngày | 3.000.000đ | Agent hẹn, anh Cường làm | Sản phẩm gần tiền nhất |
 | Zalo Mini App / CNV CDP | Theo báo giá | Anh Cường | Agent chỉ đến bước hẹn gọi |
 

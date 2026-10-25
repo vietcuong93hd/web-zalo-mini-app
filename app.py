@@ -1005,7 +1005,7 @@ def audit_submit():
         if existing:
             lead_id = existing['id']
             # Chỉ nâng cấp status nếu note mới quan trọng hơn (payment > scored > early)
-            weight = {'audit_pro_paid_confirm': 3, 'audit_pro_3tr': 2, 'lead_scored': 1, 'lead_early': 0, '': 0}
+            weight = {'audit_pro_paid_confirm': 3, 'audit_pro_3tr': 2, 'audit_report_299k': 1.5, 'lead_scored': 1, 'lead_early': 0, '': 0}
             old_note   = existing['note'] or ''
             new_weight = weight.get(note, 0)
             old_weight = weight.get(old_note, 0)
@@ -1082,6 +1082,7 @@ def get_audit_leads():
     return jsonify([dict(r) for r in rows])
 
 @app.route('/api/audit/leads/<int:lead_id>', methods=['GET'])
+@require_editor
 def get_audit_lead(lead_id):
     conn = get_db()
     row = conn.execute("SELECT * FROM audit_leads WHERE id=?", (lead_id,)).fetchone()
@@ -2114,6 +2115,11 @@ _AGENT_TABLES = {
     'agent_suggestions': "name TEXT, content TEXT NOT NULL, status TEXT DEFAULT 'new', reply TEXT, "
                          "created_at TEXT, replied_at TEXT",
     'agent_kv': "k TEXT UNIQUE NOT NULL, v TEXT",
+    # Thanh toán tự động (SePay): đơn hàng + log mọi giao dịch webhook gửi về
+    'pay_orders': "code TEXT UNIQUE NOT NULL, token TEXT UNIQUE NOT NULL, product TEXT NOT NULL, amount INTEGER NOT NULL, "
+                  "audit_lead_id INTEGER, name TEXT, phone TEXT, company TEXT, status TEXT DEFAULT 'pending', "
+                  "paid_amount INTEGER, sepay_id TEXT, client_key TEXT, created_at TEXT, claimed_at TEXT, paid_at TEXT",
+    'pay_events': "sepay_id TEXT UNIQUE, amount INTEGER, content TEXT, order_code TEXT, result TEXT, payload TEXT, created_at TEXT",
 }
 
 # Các loại tiền trong sổ: sale = bán hàng thật, other_income = thu khác, spend = chi tiền mặt, ai_cost = chi phí AI quy đổi
@@ -2131,6 +2137,7 @@ _AGENT_DEFAULT_KV = {
     'status_line': 'Đang chuẩn bị lượt chạy đầu tiên',
     'products': json.dumps([
         {'name': 'Kiểm tra sức khoẻ Zalo OA', 'price': 'Miễn phí', 'url': '/audit', 'status': 'Đang chạy'},
+        {'name': 'Báo cáo Audit chi tiết — nhận ngay sau khi thanh toán', 'price': '299.000đ', 'url': '/audit', 'status': 'Đang bán'},
         {'name': 'Audit Pro — chuyên gia soi OA + lộ trình 90 ngày', 'price': '3.000.000đ', 'url': '/audit', 'status': 'Đang bán'},
         {'name': 'Zalo Mini App / CNV CDP — tư vấn triển khai', 'price': 'Theo báo giá', 'url': '/', 'status': 'Anh Cường chốt trực tiếp'},
     ], ensure_ascii=False),
@@ -2523,6 +2530,250 @@ def agent_delete_item(table, item_id):
     finally:
         conn.close()
     return jsonify({'ok': True})
+
+
+# ──────────────────────────────────────────
+# THANH TOÁN TỰ ĐỘNG — VietQR + webhook SePay
+# Khách quét QR có nội dung = mã đơn (CNVxxxxxx). Tiền về tài khoản → SePay gọi
+# /api/pay/sepay → đơn chuyển "paid", ghi sổ agent (đã xác nhận), mở khoá báo cáo.
+# Chưa đặt SEPAY_API_KEY → chế độ xác nhận tay: khách bấm "đã chuyển khoản",
+# anh Cường kiểm tra ngân hàng rồi bấm "Xác nhận tay" trong admin.
+# ──────────────────────────────────────────
+
+import secrets as _secrets
+
+SEPAY_API_KEY = os.environ.get('SEPAY_API_KEY', '')
+BANK_ID = os.environ.get('BANK_ID', 'TCB')
+BANK_ACCOUNT = os.environ.get('BANK_ACCOUNT', '999591888888')
+BANK_ACCOUNT_NAME = os.environ.get('BANK_ACCOUNT_NAME', 'NGUYEN VIET CUONG')
+
+PAY_PRODUCTS = {
+    'report': {'name': 'Báo cáo Audit Zalo OA chi tiết', 'amount': 299000, 'lead_note': 'audit_report_299k'},
+    'audit_pro': {'name': 'Audit Zalo OA Chuyên Nghiệp', 'amount': 3000000, 'lead_note': 'audit_pro_3tr'},
+}
+_CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # bỏ O/0/I/1 cho khỏi gõ nhầm
+_CODE_RE = re.compile(r'CNV[A-HJ-NP-Z2-9]{6}')
+
+
+def _new_order_code(conn):
+    while True:
+        code = 'CNV' + ''.join(_secrets.choice(_CODE_ALPHABET) for _ in range(6))
+        if not conn.execute("SELECT id FROM pay_orders WHERE code=?", (code,)).fetchone():
+            return code
+
+
+def _qr_url(amount, code):
+    from urllib.parse import quote
+    return (f"https://img.vietqr.io/image/{BANK_ID}-{BANK_ACCOUNT}-compact2.png"
+            f"?amount={amount}&addInfo={code}&accountName={quote(BANK_ACCOUNT_NAME)}")
+
+
+def _order_public(o):
+    o = dict(o)
+    p = PAY_PRODUCTS.get(o['product'], {})
+    out = {'code': o['code'], 'token': o['token'], 'product': o['product'], 'product_name': p.get('name', o['product']),
+           'amount': o['amount'], 'status': o['status'], 'paid_at': o['paid_at'], 'claimed_at': o.get('claimed_at'),
+           'auto_confirm': bool(SEPAY_API_KEY),
+           'qr_url': _qr_url(o['amount'], o['code']),
+           'bank': {'bank_id': BANK_ID, 'account': BANK_ACCOUNT, 'name': BANK_ACCOUNT_NAME}}
+    if o['status'] == 'paid':
+        out['report_url'] = f"/audit-report?t={o['token']}"
+    return out
+
+
+@app.route('/api/pay/create', methods=['POST'])
+def pay_create():
+    """Tạo (hoặc dùng lại) đơn chờ thanh toán cho lead audit theo SĐT."""
+    d = request.json or {}
+    product = d.get('product')
+    phone = (d.get('phone') or '').strip()
+    client_key = (d.get('client_key') or '').strip()[:64]  # chuỗi ngẫu nhiên lưu ở trình duyệt người mua
+    if product not in PAY_PRODUCTS:
+        return jsonify({'error': 'Sản phẩm không hợp lệ'}), 400
+    if not phone:
+        return jsonify({'error': 'Thiếu SĐT'}), 400
+    conn = get_db()
+    try:
+        lead = conn.execute("SELECT id, name, company FROM audit_leads WHERE phone=? ORDER BY id DESC LIMIT 1", (phone,)).fetchone()
+        if not lead:
+            return jsonify({'error': 'Chưa có kết quả audit cho SĐT này'}), 404
+        # Chỉ dùng lại đơn đang chờ khi cùng trình duyệt (client_key) — ai biết SĐT cũng gọi được API này,
+        # nên không được trả token đơn của người khác.
+        if len(client_key) >= 16:
+            existing = conn.execute(
+                "SELECT * FROM pay_orders WHERE client_key=? AND product=? AND status='pending' AND audit_lead_id=? ORDER BY id DESC LIMIT 1",
+                (client_key, product, lead['id'])).fetchone()
+            if existing:
+                return jsonify(_order_public(existing))
+        amount = PAY_PRODUCTS[product]['amount']
+        # Đã mua báo cáo 299k thì Audit Pro được trừ lại tiền báo cáo
+        if product == 'audit_pro':
+            paid_report = conn.execute("SELECT amount FROM pay_orders WHERE phone=? AND product='report' AND status='paid'",
+                                       (phone,)).fetchone()
+            if paid_report:
+                amount -= int(paid_report['amount'])
+        code, token = _new_order_code(conn), _secrets.token_urlsafe(16)
+        conn.execute("INSERT INTO pay_orders (code, token, product, amount, audit_lead_id, name, phone, company, status, client_key, created_at) "
+                     "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                     (code, token, product, amount, lead['id'], lead['name'], phone, lead['company'], 'pending', client_key, _vn_iso()))
+        conn.commit()
+        row = conn.execute("SELECT * FROM pay_orders WHERE code=?", (code,)).fetchone()
+    finally:
+        conn.close()
+    return jsonify(_order_public(row)), 201
+
+
+@app.route('/api/pay/status/<token>', methods=['GET'])
+def pay_status(token):
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM pay_orders WHERE token=?", (token,)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return jsonify({'error': 'Not found'}), 404
+    return jsonify(_order_public(row))
+
+
+@app.route('/api/pay/claim/<token>', methods=['POST'])
+def pay_claim(token):
+    """Khách bấm "Tôi đã chuyển khoản" → báo anh Cường đối soát (chế độ xác nhận tay)."""
+    conn = get_db()
+    try:
+        o = conn.execute("SELECT * FROM pay_orders WHERE token=?", (token,)).fetchone()
+        if not o:
+            return jsonify({'error': 'Not found'}), 404
+        if o['status'] == 'pending' and not o['claimed_at']:
+            now = _vn_iso()
+            p = PAY_PRODUCTS.get(o['product'], {'name': o['product']})
+            conn.execute("UPDATE pay_orders SET claimed_at=? WHERE id=?", (now, o['id']))
+            conn.execute("INSERT INTO agent_approvals (kind, channel, target_name, content, context, status, created_at) VALUES (?,?,?,?,?,?,?)",
+                         ('other', 'bank', o['name'] or o['phone'],
+                          f"ĐỐI SOÁT: khách báo đã chuyển {o['amount']:,}đ cho đơn {o['code']} ({p['name']}). ".replace(',', '.') +
+                          "Kiểm tra tài khoản Techcombank → admin → Thanh toán → Xác nhận tay.",
+                          f"{o['phone']} · {o['company'] or ''} · lead #{o['audit_lead_id']}", 'pending', now))
+            conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+def _mark_order_paid(conn, order, paid_amount, sepay_id, source):
+    """Đơn đã nhận tiền: cập nhật đơn, lead, sổ tiền agent, nhật ký, bàn giao anh Cường."""
+    o = dict(order)
+    p = PAY_PRODUCTS.get(o['product'], {'name': o['product'], 'lead_note': ''})
+    now = _vn_iso()
+    money = f"{paid_amount:,}đ".replace(',', '.')
+    conn.execute("UPDATE pay_orders SET status='paid', paid_amount=?, sepay_id=?, paid_at=? WHERE id=?",
+                 (paid_amount, sepay_id, now, o['id']))
+    if o['audit_lead_id']:
+        if o['product'] == 'audit_pro':
+            conn.execute("UPDATE audit_leads SET note=?, status='confirmed' WHERE id=?", (p['lead_note'], o['audit_lead_id']))
+        else:  # không hạ cấp lead đã mua Audit Pro
+            conn.execute("UPDATE audit_leads SET note=?, status='done' WHERE id=? AND COALESCE(note,'') NOT IN ('audit_pro_3tr','audit_pro_paid_confirm')",
+                         (p['lead_note'], o['audit_lead_id']))
+    conn.execute("INSERT INTO agent_ledger (kind, amount, note, verified, created_at) VALUES (?,?,?,?,?)",
+                 ('sale', paid_amount, f"{p['name']} — đơn {o['code']} ({source})", 1, now))
+    conn.execute("INSERT INTO agent_log (day, kind, text, public, created_at) VALUES (?,?,?,?,?)",
+                 (_vn_now().strftime('%Y-%m-%d'), 'money',
+                  f"Có 1 đơn {p['name']} {money}, tiền đã về tài khoản", 1, now))
+    if o['product'] == 'audit_pro':
+        conn.execute("INSERT INTO agent_approvals (kind, channel, target_name, content, context, status, created_at) VALUES (?,?,?,?,?,?,?)",
+                     ('other', 'phone', o['name'] or o['phone'],
+                      f"BÀN GIAO: khách đã thanh toán Audit Pro {money} — gọi {o['phone']} để chốt lịch audit.",
+                      f"Đơn {o['code']} · {o['company'] or ''} · lead #{o['audit_lead_id']}", 'pending', now))
+
+
+@app.route('/api/pay/sepay', methods=['POST'])
+def pay_sepay_webhook():
+    """Webhook SePay — cấu hình Authorization: Apikey <SEPAY_API_KEY>."""
+    if not SEPAY_API_KEY:
+        return jsonify({'success': False, 'error': 'SEPAY_API_KEY chưa cấu hình'}), 503
+    if request.headers.get('Authorization', '').strip() != f'Apikey {SEPAY_API_KEY}':
+        return jsonify({'success': False, 'error': 'Unauthorized'}), 401
+    d = request.json or {}
+    if d.get('transferType') != 'in':
+        return jsonify({'success': True})
+    sepay_id = str(d.get('id') or '')
+    try:
+        amount = int(d.get('transferAmount') or 0)
+    except (TypeError, ValueError):
+        amount = 0
+    text = f"{d.get('code') or ''} {d.get('content') or ''} {d.get('description') or ''}".upper().replace(' ', '').replace('-', '')
+    m = _CODE_RE.search(text)
+    code = m.group(0) if m else ''
+    conn = get_db()
+    try:
+        if sepay_id and conn.execute("SELECT id FROM pay_events WHERE sepay_id=?", (sepay_id,)).fetchone():
+            return jsonify({'success': True})  # SePay gửi lại — đã xử lý rồi
+        result = 'no_code'
+        if code:
+            order = conn.execute("SELECT * FROM pay_orders WHERE code=?", (code,)).fetchone()
+            if not order:
+                result = 'unknown_code'
+            elif order['status'] == 'paid':
+                result = 'already_paid'
+            elif amount < order['amount']:
+                result = 'underpaid'
+            else:
+                _mark_order_paid(conn, order, amount, sepay_id, 'SePay')
+                result = 'paid'
+        conn.execute("INSERT INTO pay_events (sepay_id, amount, content, order_code, result, payload, created_at) VALUES (?,?,?,?,?,?,?)",
+                     (sepay_id or None, amount, d.get('content') or '', code, result,
+                      json.dumps(d, ensure_ascii=False)[:4000], _vn_iso()))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'success': True})
+
+
+@app.route('/api/pay/orders', methods=['GET'])
+@require_admin
+def pay_list_orders():
+    conn = get_db()
+    try:
+        data = {
+            'orders': _rows(conn, "SELECT * FROM pay_orders ORDER BY id DESC LIMIT 200"),
+            'events': _rows(conn, "SELECT id, sepay_id, amount, content, order_code, result, created_at FROM pay_events ORDER BY id DESC LIMIT 100"),
+        }
+    finally:
+        conn.close()
+    return jsonify(data)
+
+
+@app.route('/api/pay/orders/<int:order_id>/mark-paid', methods=['POST'])
+@require_admin
+def pay_mark_paid(order_id):
+    """Khách ghi sai nội dung CK → anh Cường kiểm tra ngân hàng rồi xác nhận tay."""
+    conn = get_db()
+    try:
+        order = conn.execute("SELECT * FROM pay_orders WHERE id=?", (order_id,)).fetchone()
+        if not order:
+            return jsonify({'error': 'Not found'}), 404
+        if order['status'] == 'paid':
+            return jsonify({'ok': True})
+        _mark_order_paid(conn, order, order['amount'], 'manual', 'xác nhận tay')
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/audit/report/<token>', methods=['GET'])
+def audit_report_by_token(token):
+    """Dữ liệu báo cáo chi tiết — chỉ trả khi đơn đã thanh toán."""
+    conn = get_db()
+    try:
+        order = conn.execute("SELECT * FROM pay_orders WHERE token=?", (token,)).fetchone()
+        if not order or order['status'] != 'paid':
+            return jsonify({'error': 'Đơn chưa thanh toán'}), 402
+        row = conn.execute("SELECT name, company, industry, industry_label, branches, score, answers, created_at "
+                           "FROM audit_leads WHERE id=?", (order['audit_lead_id'],)).fetchone()
+    finally:
+        conn.close()
+    if not row:
+        return jsonify({'error': 'Not found'}), 404
+    return jsonify(dict(row))
 
 
 def _init_agent():

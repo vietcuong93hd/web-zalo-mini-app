@@ -1378,6 +1378,8 @@ function toast(msg) {
   el.classList.add('show');
   setTimeout(()=>el.classList.remove('show'), 2800);
 }
+// Tab Thanh toán gọi showToast — trước đây chưa định nghĩa nên thông báo không hiện
+const showToast = toast;
 
 // ── IMAGE UPLOAD ──
 function handleDragOver(e) {
@@ -2323,6 +2325,7 @@ const PAYMENT_STATUS = {
 const SVC_LABELS = {
   audit_pro_3tr      : {name:'Soi Khám Zalo', amount:'3.000.000đ', icon:'🔍'},
   audit_pro_paid_confirm: {name:'Soi Khám Zalo', amount:'3.000.000đ', icon:'🔍'},
+  audit_report_299k  : {name:'Báo cáo Audit chi tiết', amount:'299.000đ', icon:'📄'},
   svc_oa_setup       : {name:'Khởi Tạo Zalo OA', amount:'2.000.000đ', icon:'📣'},
   svc_miniapp        : {name:'Xây Zalo Mini App', amount:'5.000.000đ', icon:'📱'},
 };
@@ -2331,7 +2334,7 @@ async function renderPayments() {
   const el = document.getElementById('content');
   el.innerHTML = '<div style="text-align:center;padding:60px;color:var(--text-s)">Đang tải dữ liệu...</div>';
 
-  const leads = await api('/api/audit/leads');
+  const [leads, pay] = await Promise.all([api('/api/audit/leads'), api('/api/pay/orders')]);
   if (!leads) return;
 
   // Lọc chỉ lead đã thanh toán / đăng ký dịch vụ
@@ -2355,6 +2358,8 @@ async function renderPayments() {
     <div class="stat-card"><div class="stat-card-num" style="color:var(--green)">${done}</div><div class="stat-card-label">Hoàn thành</div></div>
     <div class="stat-card"><div class="stat-card-num" style="color:var(--blue)">${(totalRevenue/1000000).toFixed(1)}tr</div><div class="stat-card-label">Doanh thu ước tính</div></div>
   </div>
+
+  ${payOrdersHtml(pay)}
 
   <div class="card" style="margin-bottom:20px">
     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
@@ -2437,6 +2442,51 @@ async function renderPayments() {
         </div>`).join('')}
     </div>
   </div>`;
+}
+
+// Đơn QR tự xác nhận qua SePay
+const PAY_RESULT = {paid:'✅ Khớp đơn', underpaid:'⚠️ Chuyển thiếu', unknown_code:'❓ Mã không có', no_code:'❓ Không có mã', already_paid:'↩ Đơn đã trả'};
+function payOrdersHtml(pay) {
+  if (!pay) return '';
+  const orders = pay.orders || [], events = (pay.events || []).filter(e => e.result !== 'paid');
+  const productName = {report:'📄 Báo cáo 299k', audit_pro:'🔍 Audit Pro'};
+  return `<div class="card" style="margin-bottom:20px">
+    <div class="card-title">⚡ Đơn thanh toán QR</div>
+    <div style="font-size:12px;color:var(--text-s);margin:-8px 0 12px">Chưa bật SePay: kiểm tra tài khoản Techcombank, thấy đúng số tiền + mã đơn trong nội dung CK thì bấm <b>Xác nhận tay</b>. Báo cáo sẽ tự mở trên máy khách.</div>
+    ${orders.length === 0 ? '<div style="color:var(--text-s);font-size:13px">Chưa có đơn nào</div>' : `<div class="table-wrap"><table>
+      <thead><tr><th>Mã đơn</th><th>Khách</th><th>Sản phẩm</th><th>Số tiền</th><th>Trạng thái</th><th>Thời gian</th><th></th></tr></thead>
+      <tbody>${orders.map(o => `<tr>
+        <td style="font-family:monospace;font-weight:700">${o.code}</td>
+        <td><div style="font-weight:600">${escA(o.name||'—')}</div><div style="font-size:12px;color:var(--text-s)">${escA(o.phone||'')} ${escA(o.company||'')}</div></td>
+        <td>${productName[o.product]||escA(o.product)}</td>
+        <td style="font-weight:700">${Number(o.amount).toLocaleString('vi-VN')}đ</td>
+        <td>${o.status==='paid' ? `<span class="badge badge-published">Đã nhận tiền</span>`
+          : o.claimed_at ? `<span class="badge badge-high">Khách báo đã CK</span><div style="font-size:11px;color:var(--text-s);margin-top:3px">${vnTime(o.claimed_at)}</div>`
+          : '<span class="badge badge-medium">Chờ tiền</span>'}</td>
+        <td style="font-size:12px">${vnTime(o.paid_at||o.created_at)}</td>
+        <td>${o.status==='paid'
+          ? (o.product==='report' ? `<div style="display:flex;flex-direction:column;gap:4px"><a class="btn btn-outline btn-sm" href="/audit-report?t=${o.token}" target="_blank">Xem báo cáo</a>
+              <button class="btn btn-sm" style="background:#F0FFF4;color:#065F46;border:none" onclick="copyReportLink('${o.token}','${escA(o.name||'')}')">💬 Copy link gửi khách</button></div>` : '')
+          : `<button class="btn btn-success btn-sm" onclick="markOrderPaid(${o.id},'${o.code}')">Xác nhận tay</button>`}</td>
+      </tr>`).join('')}</tbody></table></div>`}
+    ${events.length ? `<div class="card-title" style="margin-top:20px">Tiền vào chưa khớp đơn — cần đối soát</div>
+      ${events.map(e => `<div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)">${vnTime(e.created_at)} · <b>${Number(e.amount).toLocaleString('vi-VN')}đ</b> · ${PAY_RESULT[e.result]||e.result} · <span style="color:var(--text-s)">${escA(e.content||'')}</span></div>`).join('')}` : ''}
+  </div>`;
+}
+
+function copyReportLink(token, name) {
+  const msg = `Chào ${name||'anh/chị'}, em là Cường từ ZaloMiniApp 🙏
+Em đã nhận thanh toán. Báo cáo Audit Zalo OA chi tiết của mình ở đây ạ:
+${location.origin}/audit-report?t=${token}
+Anh/chị lưu link này để xem lại bất cứ lúc nào nhé!`;
+  navigator.clipboard.writeText(msg).then(() => toast('📋 Đã copy tin nhắn kèm link báo cáo'));
+}
+
+async function markOrderPaid(id, code) {
+  if (!confirm(`Anh đã kiểm tra tài khoản ngân hàng và chắc chắn đơn ${code} đã nhận đủ tiền?`)) return;
+  await api(`/api/pay/orders/${id}/mark-paid`, 'POST', {});
+  toast('✅ Đã xác nhận đơn ' + code);
+  renderPayments();
 }
 
 async function updatePaymentStatus(id, status) {

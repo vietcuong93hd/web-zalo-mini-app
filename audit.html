@@ -188,6 +188,22 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
 .payment-qr{flex-shrink:0;text-align:center}
 .payment-qr img{width:160px;height:160px;border-radius:12px;border:1.5px solid var(--border)}
 .payment-qr-lbl{font-size:11px;color:var(--gray);margin-top:6px}
+.pay-wait{display:flex;align-items:flex-start;gap:10px;background:var(--blue-lt);color:var(--navy);border-radius:10px;padding:10px 12px;font-size:12.5px;margin-bottom:10px;line-height:1.5}
+.pay-wait.ok{background:var(--teal-lt);color:var(--teal)}
+.pay-spin{width:16px;height:16px;border:2.5px solid rgba(24,95,165,.25);border-top-color:var(--blue);border-radius:50%;animation:payspin 1s linear infinite;flex-shrink:0;margin-top:1px}
+.pay-wait.ok .pay-spin{animation:none;border-color:var(--teal);background:var(--teal)}
+@keyframes payspin{to{transform:rotate(360deg)}}
+.report-offer{background:#fff;border:2px solid var(--gold);border-radius:16px;padding:20px;margin-bottom:16px;box-shadow:0 6px 20px rgba(232,160,32,.15)}
+.report-offer-badge{display:inline-block;background:var(--amber-lt);color:var(--amber);font-size:11px;font-weight:700;border-radius:20px;padding:3px 10px;margin-bottom:10px;letter-spacing:.03em}
+.report-offer-title{font-size:17px;font-weight:800;color:var(--navy);line-height:1.35;margin-bottom:10px}
+.report-offer-list{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--text-m);margin-bottom:16px}
+.report-offer-list div{line-height:1.5}
+.report-offer-foot{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.report-offer-price{font-size:26px;font-weight:900;color:var(--amber);line-height:1}
+.report-offer-sub{font-size:11px;color:var(--gray);margin-top:3px}
+.report-offer-btn{flex:1;min-width:200px;padding:13px 20px;background:var(--navy);color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:800;cursor:pointer;font-family:inherit;transition:transform .15s}
+.report-offer-btn:hover{transform:translateY(-2px)}
+.report-offer-btn:disabled{opacity:.6}
 .bank-row{display:flex;flex-direction:column;gap:10px;margin-bottom:16px}
 .bank-field{background:var(--gray-lt);border-radius:10px;padding:12px 14px}
 .bank-field-lbl{font-size:10px;font-weight:600;color:var(--gray);margin-bottom:3px;text-transform:uppercase;letter-spacing:.04em}
@@ -459,13 +475,13 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
       <div class="payment-wrap">
         <div class="payment-header">
           <div class="payment-step">₫</div>
-          <div class="payment-title">Xác nhận thanh toán — Audit Chuyên Nghiệp</div>
+          <div class="payment-title" id="pay-title">Xác nhận thanh toán — Audit Chuyên Nghiệp</div>
         </div>
         <div class="payment-body">
           <div class="payment-info">
             <div class="bank-amount">
-              <div class="bank-amount-val">3.000.000 đ</div>
-              <div class="bank-amount-lbl">Phí Audit Zalo OA Chuyên Nghiệp · Bảo đảm hài lòng hoặc hoàn tiền</div>
+              <div class="bank-amount-val" id="pay-amount">3.000.000 đ</div>
+              <div class="bank-amount-lbl" id="pay-amount-lbl">Phí Audit Zalo OA Chuyên Nghiệp · Bảo đảm hài lòng hoặc hoàn tiền</div>
             </div>
             <div class="bank-row">
               <div class="bank-field">
@@ -485,8 +501,9 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
                 <div class="bank-field-val" id="transfer-note-display">AUDIT CNV <button class="btn-copy" id="btn-copy-note" onclick="copyTransferNote()">Copy</button></div>
               </div>
             </div>
-            <div class="payment-note">⚠️ Ghi đúng nội dung CK để chuyên gia xác nhận lịch nhanh hơn. Sau khi chuyển khoản, nhấn nút bên dưới — chuyên gia sẽ liên hệ trong <strong>2h làm việc</strong>.</div>
-            <button class="btn-paid" onclick="confirmPayment()">✅ Tôi đã chuyển khoản xong →</button>
+            <div class="pay-wait" id="pay-wait"><span class="pay-spin"></span><span>Đang chờ tiền về… Hệ thống <strong>tự xác nhận trong khoảng 1 phút</strong> sau khi bạn chuyển khoản, không cần bấm gì thêm.</span></div>
+            <div class="payment-note">⚠️ Giữ nguyên <strong>nội dung chuyển khoản</strong> (mã đơn) để hệ thống nhận ra đơn của bạn. Quét QR là có sẵn nội dung.</div>
+            <button class="btn-paid" id="pay-help-btn" onclick="payHelp()" style="background:#fff;color:var(--blue);border:1.5px solid var(--blue-mid)">Đã chuyển hơn 10 phút mà chưa thấy xác nhận?</button>
           </div>
           <div class="payment-qr">
             <img id="payment-qr-img" src="" alt="QR chuyển khoản">
@@ -506,6 +523,20 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
 
     <!-- UPSELL: GÓI AUDIT CHUYÊN NGHIỆP -->
     <div id="upsell-section" style="display:none">
+      <div class="report-offer">
+        <div class="report-offer-badge">⚡ NHẬN NGAY SAU KHI THANH TOÁN</div>
+        <div class="report-offer-title">Báo cáo Audit chi tiết cho <span id="ro-company">doanh nghiệp của bạn</span></div>
+        <div class="report-offer-list">
+          <div>✓ Hướng dẫn sửa từng điểm yếu: làm ở đâu, bấm gì, mất bao lâu</div>
+          <div>✓ Công cụ cần dùng + KPI cần đạt cho từng hạng mục</div>
+          <div>✓ Lộ trình 90 ngày theo ngành và quy mô của bạn, in/lưu PDF được</div>
+          <div>✓ Mua Audit Pro sau đó được <strong>trừ lại 299.000đ</strong></div>
+        </div>
+        <div class="report-offer-foot">
+          <div><div class="report-offer-price">299.000đ</div><div class="report-offer-sub">Thanh toán QR · mở khoá ngay khi xác nhận</div></div>
+          <button class="report-offer-btn" onclick="buyReport()">Mở khoá báo cáo →</button>
+        </div>
+      </div>
       <div style="background:linear-gradient(135deg,var(--navy) 0%,#1A3570 100%);border-radius:16px;padding:24px;margin-bottom:16px;position:relative;overflow:hidden">
         <div style="position:absolute;top:-30px;right:-30px;width:160px;height:160px;background:radial-gradient(circle,rgba(232,160,32,.2) 0%,transparent 70%);pointer-events:none"></div>
         <div style="display:inline-flex;align-items:center;gap:6px;background:rgba(232,160,32,.15);border:1px solid rgba(232,160,32,.4);border-radius:20px;padding:4px 12px;font-size:11px;font-weight:700;color:var(--gold);margin-bottom:14px;letter-spacing:.04em">💎 DỊCH VỤ TRẢ PHÍ</div>
@@ -1162,6 +1193,8 @@ function buildResult(){
 
   // Show upsell
   document.getElementById('upsell-section').style.display='block';
+  const _co = document.getElementById('f-company').value.trim();
+  if(_co) document.getElementById('ro-company').textContent = _co;
 
   // Store score for submission
   window._auditScore = pct;
@@ -1404,7 +1437,9 @@ function showSuccess(title, sub){
   const company = document.getElementById('f-company').value.trim() || window._leadName || '';
   document.getElementById('success-title').textContent = title;
   document.getElementById('success-sub').innerHTML = sub.replace('{{name}}', `<strong>${company}</strong>`);
-  document.getElementById('success-company').textContent = company;
+  // success-company nằm trong success-sub nên có thể đã bị thay ở dòng trên
+  const sc = document.getElementById('success-company');
+  if(sc) sc.textContent = company;
   document.getElementById('upsell-section').style.display='none';
   document.getElementById('success-section').style.display='block';
   document.getElementById('success-section').scrollIntoView({behavior:'smooth'});
@@ -1422,27 +1457,111 @@ async function registerAuditPro(){
     answers: answers,
     note: 'audit_pro_3tr'
   });
+  await startPayment('audit_pro');
+}
 
-  // Tạo nội dung chuyển khoản
-  const company = (document.getElementById('f-company').value.trim() || window._leadName || 'KH').toUpperCase().replace(/[^A-Z0-9 ]/gi,'').substring(0,20);
-  const transferNote = 'AUDIT ' + company;
-  window._transferNote = transferNote;
+async function buyReport(){
+  const btn = document.querySelector('.report-offer-btn');
+  if(btn){ btn.disabled = true; btn.textContent = 'Đang tạo mã thanh toán…'; }
+  await startPayment('report');
+  if(btn){ btn.disabled = false; btn.textContent = 'Mở khoá báo cáo →'; }
+}
 
-  // Cập nhật hiển thị
+// ── THANH TOÁN TỰ ĐỘNG (VietQR + SePay xác nhận) ──
+let _payOrder = null, _payTimer = null;
+
+function _clientKey(){
+  try {
+    let k = localStorage.getItem('cnv_client_key');
+    if(!k){ k = Array.from(crypto.getRandomValues(new Uint32Array(4))).map(n=>n.toString(36)).join(''); localStorage.setItem('cnv_client_key', k); }
+    return k;
+  } catch(e){ return ''; }
+}
+
+async function startPayment(product){
+  let o;
+  try {
+    const res = await fetch('/api/pay/create', {method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({product, phone: window._leadPhone||'', client_key: _clientKey()})});
+    o = await res.json();
+    if(!res.ok) throw new Error(o.error || 'Không tạo được đơn');
+  } catch(e){
+    showToast('⚠️ ' + e.message + ' — thử lại hoặc nhắn Zalo 0826.990.868');
+    return;
+  }
+  _payOrder = o;
+  const isReport = o.product === 'report';
+  document.getElementById('pay-title').textContent = 'Thanh toán — ' + o.product_name;
+  document.getElementById('pay-amount').textContent = o.amount.toLocaleString('vi-VN') + ' đ';
+  document.getElementById('pay-amount-lbl').textContent = isReport
+    ? 'Báo cáo mở khoá ngay khi tiền về · Mua Audit Pro sau được trừ lại số tiền này'
+    : (o.amount < 3000000 ? 'Đã trừ tiền báo cáo bạn mua trước đó · ' : '') + 'Bảo đảm hài lòng hoặc hoàn tiền';
+  window._transferNote = o.code;
   document.getElementById('transfer-note-display').innerHTML =
-    `<span style="font-size:13px">${transferNote}</span> <button class="btn-copy" onclick="copyTransferNote()">Copy</button>`;
-
-  // Tạo QR VietQR
-  const qrUrl = `https://img.vietqr.io/image/TCB-999591888888-compact2.png?amount=3000000&addInfo=${encodeURIComponent(transferNote)}&accountName=NGUYEN%20VIET%20CUONG`;
-  document.getElementById('payment-qr-img').src = qrUrl;
-
-  // Hiện payment section
+    `<span style="font-size:15px;letter-spacing:.06em">${o.code}</span> <button class="btn-copy" onclick="copyTransferNote()">Copy</button>`;
+  document.getElementById('payment-qr-img').src = o.qr_url;
+  const w = document.getElementById('pay-wait'), hb = document.getElementById('pay-help-btn');
+  w.classList.remove('ok');
+  if(o.auto_confirm){
+    w.innerHTML = '<span class="pay-spin"></span><span>Đang chờ tiền về… Hệ thống <strong>tự xác nhận trong khoảng 1 phút</strong> sau khi bạn chuyển khoản, không cần bấm gì thêm.</span>';
+    hb.textContent = 'Đã chuyển hơn 10 phút mà chưa thấy xác nhận?';
+    hb.style.cssText = 'background:#fff;color:var(--blue);border:1.5px solid var(--blue-mid)';
+  } else {
+    w.innerHTML = '<span class="pay-spin"></span><span>Quét QR để chuyển khoản, rồi bấm <strong>"Tôi đã chuyển khoản xong"</strong>. Chuyên gia kiểm tra và xác nhận trong giờ làm việc.</span>';
+    hb.textContent = '✅ Tôi đã chuyển khoản xong →';
+    hb.style.cssText = '';
+  }
+  hb.disabled = false;
+  try { localStorage.setItem('cnv_pending_order', o.token); } catch(e){}
   document.getElementById('upsell-section').style.display='none';
   document.getElementById('payment-section').style.display='block';
   document.getElementById('payment-section').scrollIntoView({behavior:'smooth'});
+  pollPayment();
 }
 
-async function confirmPayment(){
+function pollPayment(){
+  clearInterval(_payTimer);
+  const t0 = Date.now();
+  _payTimer = setInterval(async () => {
+    if(Date.now() - t0 > 3*60*60*1000){ clearInterval(_payTimer); return; }
+    try {
+      const r = await fetch('/api/pay/status/' + _payOrder.token);
+      const o = await r.json();
+      if(o.status === 'paid'){ clearInterval(_payTimer); onPaid(o); }
+    } catch(e){}
+  }, 4000);
+}
+
+function onPaid(o){
+  const w = document.getElementById('pay-wait');
+  w.classList.add('ok');
+  w.innerHTML = '<span class="pay-spin"></span><span><strong>Đã nhận tiền!</strong> Cảm ơn bạn 🙏</span>';
+  try { localStorage.removeItem('cnv_pending_order'); } catch(e){}
+  if(o.product === 'report'){
+    try { localStorage.setItem('cnv_report_url', o.report_url); } catch(e){}
+    document.getElementById('payment-section').style.display='none';
+    showSuccess('Thanh toán thành công — báo cáo đã mở khoá!',
+      'Báo cáo chi tiết của <strong>{{name}}</strong> đã sẵn sàng. Lưu lại đường link để xem lại bất cứ lúc nào.');
+    document.getElementById('success-detail-block').innerHTML =
+      `<a href="${o.report_url}" target="_blank" style="display:block;text-align:center;padding:14px;background:var(--navy);color:#fff;border-radius:10px;font-weight:800;text-decoration:none;font-size:15px">📄 Mở báo cáo chi tiết →</a>
+       <div style="font-size:12px;color:var(--gray);margin-top:10px;text-align:center">Muốn chuyên gia soi trực tiếp OA? Audit Pro được trừ lại 299.000đ bạn vừa trả.</div>`;
+    setTimeout(() => { window.location.href = o.report_url; }, 4000);
+  } else {
+    document.getElementById('payment-section').style.display='none';
+    showSuccess('Thanh toán thành công! Chuyên gia sẽ liên hệ ngay.',
+      'CNV đã nhận thanh toán. Chuyên gia sẽ gọi cho <strong>{{name}}</strong> trong <strong>2h làm việc</strong> để chốt lịch audit.');
+  }
+}
+
+async function payHelp(){
+  // Khách bấm đã chuyển / chưa thấy xác nhận → báo anh Cường đối soát tay
+  if(_payOrder){ try { await fetch('/api/pay/claim/' + _payOrder.token, {method:'POST'}); } catch(e){} }
+  if(_payOrder && !_payOrder.auto_confirm){
+    const hb = document.getElementById('pay-help-btn');
+    hb.disabled = true; hb.textContent = '✓ Đã báo chuyên gia';
+    document.getElementById('pay-wait').innerHTML = '<span class="pay-spin"></span><span><strong>Đã nhận thông báo của bạn.</strong> Chuyên gia đang kiểm tra tài khoản. Giữ trang này mở: ' +
+      (_payOrder.product === 'report' ? 'báo cáo sẽ tự mở ngay khi xác nhận.' : 'trang sẽ tự báo khi xác nhận.') + ' Hỗ trợ nhanh: Zalo 0826.990.868</span>';
+  }
   await _submitAudit({
     name: window._leadName||'',
     phone: window._leadPhone||'',
@@ -1452,12 +1571,26 @@ async function confirmPayment(){
     branches: document.getElementById('f-branches').value,
     score: window._auditScore,
     answers: answers,
-    note: 'audit_pro_paid_confirm'
+    note: _payOrder && _payOrder.product === 'audit_pro' ? 'audit_pro_paid_confirm' : 'lead_scored'
   });
-  document.getElementById('payment-section').style.display='none';
-  showSuccess('Xác nhận thành công! Chuyên gia sẽ liên hệ ngay.',
-    'CNV đã nhận thông tin. Chuyên gia sẽ gọi cho <strong>{{name}}</strong> trong <strong>2h làm việc</strong> để xác nhận lịch audit và hướng dẫn chuẩn bị.');
+  if(_payOrder && _payOrder.auto_confirm) showToast('Đã báo chuyên gia đối soát đơn ' + _payOrder.code + '. Hỗ trợ nhanh: Zalo 0826.990.868');
 }
+
+// Quay lại trang sau khi đã trả tiền: đơn được xác nhận thì đưa link báo cáo
+(async function checkPendingOrder(){
+  let t; try { t = localStorage.getItem('cnv_pending_order'); } catch(e){ return; }
+  if(!t) return;
+  try {
+    const o = await (await fetch('/api/pay/status/' + t)).json();
+    if(o.status !== 'paid') return;
+    localStorage.removeItem('cnv_pending_order');
+    if(o.report_url){ localStorage.setItem('cnv_report_url', o.report_url); }
+    const b = document.createElement('div');
+    b.style.cssText = 'position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:300;background:var(--teal);color:#fff;padding:12px 18px;border-radius:12px;font-weight:700;font-size:14px;box-shadow:0 8px 24px rgba(0,0,0,.2);max-width:calc(100vw - 32px)';
+    b.innerHTML = o.report_url ? `✅ Đơn ${o.code} đã xác nhận! <a href="${o.report_url}" style="color:#fff;text-decoration:underline;margin-left:6px">Mở báo cáo →</a>` : `✅ Đơn ${o.code} đã xác nhận! Chuyên gia sẽ gọi bạn để chốt lịch.`;
+    document.body.appendChild(b);
+  } catch(e){}
+})();
 
 function copyText(text){
   navigator.clipboard.writeText(text).then(()=>showToast('Đã copy: ' + text));

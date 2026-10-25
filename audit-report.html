@@ -993,9 +993,41 @@ const FLOWS = {
 // ═══════════════════════════════════════════════════════
 // RENDER FUNCTIONS
 // ═══════════════════════════════════════════════════════
+function _rowToData(row){
+  let answers = {};
+  try{ answers = typeof row.answers==='string'?JSON.parse(row.answers):(row.answers||{}); }catch(e){}
+  return {
+    company: row.company||row.name||'Doanh nghiệp',
+    name: row.name||'',
+    phone: row.phone||'',
+    industry: row.industry||'fnb',
+    industryLabel: row.industry_label||IND_LABELS[row.industry]||row.industry,
+    branches: row.branches||'1',
+    score: parseInt(row.score)||0,
+    answers,
+    date: row.created_at||new Date().toISOString()
+  };
+}
+
+// Báo cáo trả phí: ?t=<token đơn đã thanh toán>. Admin: ?id=<lead id>. Không có gì → báo cáo mẫu.
+function showSampleBanner(text){
+  const b = document.createElement('div');
+  b.style.cssText = 'position:sticky;top:0;z-index:999;background:#0D2153;color:#fff;padding:10px 16px;text-align:center;font:600 13px Be Vietnam Pro,sans-serif';
+  b.innerHTML = text + ' <a href="/audit" style="color:#E8A020;font-weight:800;margin-left:6px">Kiểm tra OA của bạn →</a>';
+  document.body.prepend(b);
+}
+
 async function loadData(){
   const params = new URLSearchParams(location.search);
   const leadId = params.get('id');
+  const token = params.get('t');
+  if(token){
+    try{
+      const res = await fetch(`/api/audit/report/${encodeURIComponent(token)}`);
+      if(res.ok) return _rowToData(await res.json());
+      showSampleBanner(res.status===402 ? '⏳ Đơn của bạn chưa được xác nhận thanh toán. Đây là báo cáo MẪU.' : '⚠️ Link báo cáo không đúng. Đây là báo cáo MẪU.');
+    }catch(e){}
+  }
   if(leadId){
     try{
       const res = await fetch(`/api/audit/leads/${leadId}`);
@@ -1017,9 +1049,7 @@ async function loadData(){
       }
     }catch(e){}
   }
-  // Fallback: localStorage (from public audit flow)
-  const raw = localStorage.getItem('cnv_audit');
-  if(raw) return JSON.parse(raw);
+  if(!token) showSampleBanner('📄 Đây là báo cáo MẪU. Báo cáo của bạn được tạo từ kết quả kiểm tra OA.');
   // Demo
   return {
     company:'Doanh nghiệp mẫu',
