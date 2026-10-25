@@ -2103,7 +2103,8 @@ def seed_case_studies():
 # Admin đăng nhập cũng gọi được các API này.
 # ──────────────────────────────────────────
 
-AGENT_TOKEN = os.environ.get('AGENT_TOKEN', '')
+# Bỏ dấu cách/dấu nháy thừa khi dán giá trị vào Railway Variables
+AGENT_TOKEN = os.environ.get('AGENT_TOKEN', '').strip().strip('"\'').strip()
 
 _AGENT_TABLES = {
     'agent_tasks': "title TEXT NOT NULL, detail TEXT, status TEXT DEFAULT 'todo', priority INTEGER DEFAULT 50, "
@@ -2175,7 +2176,7 @@ def require_agent(f):
     """Agent (X-Agent-Token) hoặc admin đã đăng nhập."""
     @functools.wraps(f)
     def decorated(*args, **kwargs):
-        token = request.headers.get('X-Agent-Token', '')
+        token = request.headers.get('X-Agent-Token', '').strip()
         if AGENT_TOKEN and token and token == AGENT_TOKEN:
             return f(*args, **kwargs)
         if session.get('admin_logged_in') and session.get('user_role') in ('admin', None):
