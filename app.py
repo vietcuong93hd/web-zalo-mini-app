@@ -1628,12 +1628,14 @@ def sitemap():
         ('https://www.zalominiapp.com/', '1.0', 'weekly', today),
         ('https://www.zalominiapp.com/blog', '0.9', 'daily', today),
         ('https://www.zalominiapp.com/audit', '0.8', 'monthly', today),
+        ('https://www.zalominiapp.com/casestudy', '0.7', 'monthly', today),
     ]
     urls = []
     for loc, pri, freq, mod in static_pages:
         urls.append(f'<url><loc>{loc}</loc><lastmod>{mod}</lastmod><changefreq>{freq}</changefreq><priority>{pri}</priority></url>')
     for p in posts:
-        mod = (p['updated_at'] or p['published_at'] or today)[:10]
+        # PostgreSQL trả TIMESTAMPTZ dạng datetime, SQLite trả chuỗi
+        mod = str(p['updated_at'] or p['published_at'] or today)[:10]
         urls.append(f'<url><loc>https://www.zalominiapp.com/blog/{p["slug"]}</loc><lastmod>{mod}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>')
     xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(urls) + '</urlset>'
     return Response(xml, mimetype='application/xml')
