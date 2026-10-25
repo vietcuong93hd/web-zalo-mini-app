@@ -252,6 +252,7 @@ textarea{resize:vertical;min-height:120px}
     <div class="nav-item" onclick="showPage('media')"><span class="nav-icon">🖼️</span> Thư viện ảnh</div>
     <div class="nav-item" onclick="showPage('audit')"><span class="nav-icon">📋</span> Audit Zalo</div>
     <div class="nav-item" onclick="showPage('payments')"><span class="nav-icon">💳</span> Thanh toán</div>
+    <div class="nav-item admin-only" onclick="showPage('agent')"><span class="nav-icon">🤖</span> AI Agent <span class="badge badge-new" id="agent-pending-badge" style="margin-left:auto;display:none"></span></div>
     <div class="nav-item admin-only" onclick="showPage('users')" id="nav-users"><span class="nav-icon">👥</span> Nhân sự</div>
   </nav>
   <div class="sidebar-bottom">ZaloMiniApp.vn Admin v1.0<br>by CNV CDP</div>
@@ -511,9 +512,9 @@ function showPage(page) {
   currentPage = page;
   document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
   event.currentTarget.classList.add('active');
-  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh',audit:'Audit Zalo',payments:'💳 Quản lý Thanh toán',users:'Quản lý Nhân sự'};
+  const titles = {dashboard:'Dashboard',posts:'Quản lý bài viết',keywords:'SEO Keywords',leads:'Leads',traffic:'Traffic',media:'Thư viện ảnh',audit:'Audit Zalo',payments:'💳 Quản lý Thanh toán',agent:'🤖 AI Sales Agent',users:'Quản lý Nhân sự'};
   document.getElementById('page-title').textContent = titles[page];
-  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:'',payments:'',users:'+ Thêm nhân sự'};
+  const actions = {dashboard:'+ Tạo bài viết',posts:'+ Tạo bài viết',keywords:'+ Thêm keyword',leads:'',traffic:'',media:'📤 Upload ảnh',audit:'',payments:'',agent:'',users:'+ Thêm nhân sự'};
   document.getElementById('topbar-action-btn').textContent = actions[page] || '';
   document.getElementById('topbar-action-btn').style.display = actions[page] ? '' : 'none';
   // Đóng sidebar khi chọn menu trên mobile
@@ -539,6 +540,7 @@ async function loadPage(page) {
   else if (page === 'media') await renderMedia();
   else if (page === 'audit') await renderAudit();
   else if (page === 'payments') await renderPayments();
+  else if (page === 'agent') await renderAgent();
   else if (page === 'users') await renderUsers();
 }
 
@@ -2464,6 +2466,207 @@ function callCustomer(phone) {
 function copyZaloMsg(data) {
   const msg = `Xin chào ${data.name||'anh/chị'}, em là Cường từ CNV CDP 🙏\n\nEm đã nhận được đăng ký dịch vụ ${data.svc} của ${data.name||'mình'}${data.score?` (điểm Zalo OA: ${data.score}/100)`:''} ạ.\n\nEm sẽ liên hệ lại ngay để xác nhận lịch và hướng dẫn chuẩn bị. Anh/chị có thể nhắn tin Zalo về số 0826.990.868 nếu cần hỗ trợ nhanh ạ!`;
   navigator.clipboard.writeText(msg).then(() => showToast('📋 Đã copy tin nhắn Zalo'));
+}
+
+// ── AI SALES AGENT ──
+let agentTab = 'approvals';
+const AGENT_KIND = {message:'💬 Tin nhắn', comment:'🗨️ Bình luận', post:'📣 Bài đăng', deploy:'🚀 Deploy', other:'📌 Khác'};
+const APPROVAL_ST = {pending:['Chờ duyệt','badge-medium'], approved:['Đã duyệt — chờ gửi','badge-new'], rejected:['Đã bỏ','badge-high'],
+                     sent:['Đã gửi','badge-published'], failed:['Gửi lỗi','badge-high']};
+const LEDGER_KIND = {sale:'💰 Bán hàng', other_income:'➕ Thu khác', spend:'💸 Chi tiền mặt', ai_cost:'🧠 Chi phí AI'};
+const SUG_ST = {new:'Mới', doing:'Đang làm', considering:'Đang xét', done:'Đã làm', rejected:'Không làm'};
+
+function escA(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function vnTime(iso){ if(!iso) return '—'; const d = new Date(iso); return isNaN(d) ? iso : d.toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}); }
+
+async function renderAgent(tab) {
+  if (tab) agentTab = tab;
+  const el = document.getElementById('content');
+  const [state, ledger, approvals] = await Promise.all([
+    api('/api/agent/state'), api('/api/agent/ledger'), api('/api/agent/approvals')
+  ]);
+  if (!state) { el.innerHTML = '<div class="card">Không tải được dữ liệu agent.</div>'; return; }
+  const m = state.money;
+  const pending = (approvals||[]).filter(a => a.status === 'pending');
+  updateAgentBadge(pending.length);
+
+  const tabs = [['approvals',`✅ Chờ duyệt (${pending.length})`],['tasks','📋 Bảng việc & nhật ký'],['ledger','💰 Sổ tiền'],['suggestions',`💡 Gợi ý (${state.suggestions_new.length})`],['settings','⚙️ Cài đặt']];
+  let body = '';
+  if (agentTab === 'approvals') body = agentApprovalsHtml(approvals||[]);
+  else if (agentTab === 'tasks') body = agentTasksHtml(state);
+  else if (agentTab === 'ledger') body = agentLedgerHtml(ledger||[]);
+  else if (agentTab === 'suggestions') body = agentSuggestionsHtml(state.suggestions_new);
+  else body = agentSettingsHtml(state.kv);
+
+  el.innerHTML = `
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-card-num" style="color:var(--orange)">${pending.length}</div><div class="stat-card-label">Việc chờ anh duyệt</div></div>
+    <div class="stat-card"><div class="stat-card-num" style="color:var(--green)">${((m.sale||0)+(m.other_income||0)).toLocaleString('vi-VN')}đ</div><div class="stat-card-label">Tiền thật (đã xác nhận)</div>
+      ${m.unverified_income ? `<div class="stat-card-trend" style="color:var(--orange)">+${m.unverified_income.toLocaleString('vi-VN')}đ chờ xác nhận</div>` : ''}</div>
+    <div class="stat-card"><div class="stat-card-num" style="color:var(--red)">${(m.ai_cost||0).toLocaleString('vi-VN')}đ</div><div class="stat-card-label">Chi phí AI quy đổi</div></div>
+    <div class="stat-card"><div class="stat-card-num">${state.tasks.length}</div><div class="stat-card-label">Việc đang mở</div></div>
+  </div>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div class="tabs">${tabs.map(([k,l]) => `<button class="tab ${agentTab===k?'active':''}" onclick="renderAgent('${k}')">${l}</button>`).join('')}</div>
+    <a href="/ai-nhat-ky" target="_blank" class="btn btn-outline btn-sm" style="margin-bottom:20px">🌐 Xem trang nhật ký</a>
+  </div>
+  ${body}`;
+}
+
+function updateAgentBadge(n) {
+  const b = document.getElementById('agent-pending-badge');
+  if (!b) return;
+  b.textContent = n; b.style.display = n ? '' : 'none';
+}
+
+function agentApprovalsHtml(list) {
+  const open = list.filter(a => ['pending','approved','failed'].includes(a.status));
+  const closed = list.filter(a => !['pending','approved','failed'].includes(a.status)).slice(0, 30);
+  const item = a => {
+    const st = APPROVAL_ST[a.status] || [a.status,''];
+    const editable = a.status === 'pending';
+    return `<div class="card" style="margin-bottom:12px">
+      <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:10px">
+        <div>
+          <div style="font-weight:700">${AGENT_KIND[a.kind]||escA(a.kind)} · ${escA(a.channel||'')} → ${escA(a.target_name||'—')}</div>
+          ${a.target_url ? `<a href="${escA(a.target_url)}" target="_blank" rel="noopener" style="font-size:12px;color:var(--blue)">${escA(a.target_url)}</a>` : ''}
+        </div>
+        <div style="text-align:right"><span class="badge ${st[1]}">${st[0]}</span><div style="font-size:11px;color:var(--text-s);margin-top:4px">${vnTime(a.created_at)}</div></div>
+      </div>
+      ${a.context ? `<details style="margin-bottom:10px"><summary style="cursor:pointer;font-size:13px;font-weight:600;color:var(--text-s)">🔎 Research & kế hoạch của agent</summary>
+        <div style="white-space:pre-wrap;font-size:13px;background:var(--bg);padding:12px;border-radius:8px;margin-top:8px">${escA(a.context)}</div></details>` : ''}
+      <div style="font-size:12px;font-weight:700;color:var(--text-s);margin-bottom:4px">Nội dung sẽ gửi${editable ? ' (sửa được trước khi duyệt)' : ''}:</div>
+      ${editable
+        ? `<textarea id="appr-content-${a.id}" rows="5" style="width:100%;padding:10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13.5px">${escA(a.content)}</textarea>
+           <input id="appr-note-${a.id}" placeholder="Ghi chú cho agent (không bắt buộc)" style="width:100%;margin-top:8px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px">
+           <div style="display:flex;gap:8px;margin-top:10px">
+             <button class="btn btn-success btn-sm" onclick="decideApproval(${a.id},'approved')">✅ Duyệt</button>
+             <button class="btn btn-danger btn-sm" onclick="decideApproval(${a.id},'rejected')">✕ Bỏ</button>
+           </div>`
+        : `<div style="white-space:pre-wrap;font-size:13.5px;background:var(--bg);padding:12px;border-radius:8px">${escA(a.content)}</div>
+           ${a.admin_note ? `<div style="font-size:12px;color:var(--text-s);margin-top:6px">Ghi chú: ${escA(a.admin_note)}</div>` : ''}
+           ${a.status === 'approved' ? `<div style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="decideApproval(${a.id},'pending')">↩ Thu hồi duyệt</button></div>` : ''}`}
+    </div>`;
+  };
+  return (open.length ? open.map(item).join('') : '<div class="card" style="text-align:center;color:var(--text-s);padding:40px">🎉 Không có việc nào chờ duyệt</div>')
+    + (closed.length ? `<div class="card-title" style="margin-top:24px">Lịch sử gần đây</div>${closed.map(item).join('')}` : '');
+}
+
+async function decideApproval(id, status) {
+  const body = {status};
+  const c = document.getElementById('appr-content-'+id), n = document.getElementById('appr-note-'+id);
+  if (c) body.content = c.value;
+  if (n && n.value) body.admin_note = n.value;
+  const r = await api(`/api/agent/approvals/${id}`, 'PUT', body);
+  if (r) toast(status === 'approved' ? '✅ Đã duyệt — agent sẽ gửi ở lượt chạy tới' : status === 'rejected' ? '✕ Đã bỏ' : '↩ Đã thu hồi');
+  renderAgent();
+}
+
+function agentTasksHtml(state) {
+  const rows = state.tasks.concat(state.tasks_recent_done);
+  return `<div class="card" style="margin-bottom:16px">
+    <div class="card-title">Giao việc cho agent</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <input id="new-task" placeholder="Ví dụ: Tìm 10 chuỗi spa ở Hà Nội có OA chưa tích xanh" style="flex:1;min-width:220px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">
+      <button class="btn btn-primary btn-sm" onclick="addAgentTask()">+ Thêm việc (ưu tiên cao)</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:16px"><div class="card-title">Bảng việc</div><div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Việc</th><th>Trạng thái</th><th>Ưu tiên</th><th>Kết quả</th><th></th></tr></thead>
+    <tbody>${rows.map(t => `<tr>
+      <td>${t.id}</td><td>${escA(t.title)}${t.detail ? `<div style="font-size:12px;color:var(--text-s)">${escA(t.detail)}</div>` : ''}</td>
+      <td><span class="badge ${t.status==='done'?'badge-published':t.status==='doing'?'badge-medium':'badge-new'}">${escA(t.status)}</span></td>
+      <td>${t.priority}</td><td style="font-size:12px;max-width:260px">${escA(t.result||'')}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteAgentItem('tasks',${t.id})">Xoá</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-s)">Chưa có việc</td></tr>'}
+    </tbody></table></div></div>
+  <div class="card"><div class="card-title">Nhật ký gần đây (kể cả dòng riêng tư)</div>
+    ${state.log_recent.map(l => `<div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--border);display:flex;gap:10px">
+      <span style="color:var(--text-s);white-space:nowrap">${vnTime(l.created_at)}</span>
+      <span style="flex:1">${l.public ? '' : '🔒 '}${escA(l.text)}</span>
+      <a href="#" onclick="deleteAgentItem('log',${l.id});return false" style="color:var(--red);font-size:12px">xoá</a></div>`).join('') || '<div style="color:var(--text-s)">Chưa có nhật ký</div>'}
+  </div>`;
+}
+
+async function addAgentTask() {
+  const v = document.getElementById('new-task').value.trim();
+  if (!v) return;
+  await api('/api/agent/tasks', 'POST', {title: v, detail: 'Anh Cường giao', priority: 90});
+  toast('📋 Đã thêm việc');
+  renderAgent();
+}
+
+async function deleteAgentItem(table, id) {
+  if (!confirm('Xoá dòng này?')) return;
+  await api(`/api/agent/${table}/${id}`, 'DELETE');
+  renderAgent();
+}
+
+function agentLedgerHtml(rows) {
+  return `<div class="card" style="margin-bottom:16px">
+    <div class="card-title">Ghi tiền vào sổ</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <select id="lg-kind" style="padding:8px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">
+        ${Object.entries(LEDGER_KIND).map(([k,v]) => `<option value="${k}">${v}</option>`).join('')}
+      </select>
+      <input id="lg-amount" type="number" placeholder="Số tiền (VNĐ)" style="width:160px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px">
+      <input id="lg-note" placeholder="Ghi chú (vd: Audit Pro — Spa ABC)" style="flex:1;min-width:200px;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit">
+      <button class="btn btn-primary btn-sm" onclick="addLedger()">+ Ghi sổ (đã xác nhận)</button>
+    </div>
+    <div style="font-size:12px;color:var(--text-s);margin-top:8px">Tiền thu chỉ hiện trên trang công khai khi đã xác nhận. Dòng agent tự ghi sẽ chờ anh bấm "Xác nhận".</div>
+  </div>
+  <div class="card"><div class="table-wrap"><table>
+    <thead><tr><th>Thời gian</th><th>Loại</th><th>Số tiền</th><th>Ghi chú</th><th>Xác nhận</th><th></th></tr></thead>
+    <tbody>${rows.map(r => `<tr>
+      <td style="font-size:12px">${vnTime(r.created_at)}</td><td>${LEDGER_KIND[r.kind]||escA(r.kind)}</td>
+      <td style="font-weight:700">${Number(r.amount).toLocaleString('vi-VN')}đ</td><td style="font-size:12px">${escA(r.note||'')}</td>
+      <td>${['sale','other_income'].includes(r.kind)
+        ? (r.verified ? '<span class="badge badge-published">Đã xác nhận</span>' : `<button class="btn btn-success btn-sm" onclick="verifyLedger(${r.id})">Xác nhận</button>`)
+        : '—'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="deleteAgentItem('ledger',${r.id})">Xoá</button></td></tr>`).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-s)">Sổ trống</td></tr>'}
+    </tbody></table></div></div>`;
+}
+
+async function addLedger() {
+  const amount = parseInt(document.getElementById('lg-amount').value, 10);
+  if (!amount) { toast('Nhập số tiền'); return; }
+  await api('/api/agent/ledger', 'POST', {kind: document.getElementById('lg-kind').value, amount,
+    note: document.getElementById('lg-note').value, verified: true});
+  toast('💰 Đã ghi sổ');
+  renderAgent();
+}
+
+async function verifyLedger(id) {
+  await api(`/api/agent/ledger/${id}`, 'PUT', {verified: true});
+  renderAgent();
+}
+
+function agentSuggestionsHtml(list) {
+  return `<div class="card"><div class="card-title">Gợi ý mới từ người xem (agent sẽ trả lời ở lượt chạy tới)</div>
+    ${list.map(s => `<div style="padding:10px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:flex-start">
+      <div style="flex:1;font-size:13.5px"><b>${escA(s.name||'Ẩn danh')}:</b> ${escA(s.content)}
+        <div style="font-size:11px;color:var(--text-s)">${vnTime(s.created_at)}</div></div>
+      <button class="btn btn-danger btn-sm" onclick="deleteAgentItem('suggestions',${s.id})">Xoá spam</button></div>`).join('')
+      || '<div style="color:var(--text-s)">Không có gợi ý mới</div>'}
+  </div>`;
+}
+
+function agentSettingsHtml(kv) {
+  const keys = [['agent_name','Tên agent'],['status_line','Dòng trạng thái'],['run_every_hours','Chạy mỗi (giờ)'],['next_run','Lượt chạy tiếp theo'],['ai_monthly_cost_vnd','Phí gói AI mỗi tháng (VNĐ)'],['start_date','Ngày bắt đầu (YYYY-MM-DD)']];
+  return `<div class="card">
+    ${keys.map(([k,l]) => `<div class="form-group"><label style="font-size:13px;font-weight:600">${l}</label>
+      <input id="kv-${k}" value="${escA(kv[k]||'')}" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit"></div>`).join('')}
+    <div class="form-group"><label style="font-size:13px;font-weight:600">Sản phẩm đang bán (JSON)</label>
+      <textarea id="kv-products" rows="8" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:monospace;font-size:12px">${escA(kv.products||'[]')}</textarea></div>
+    <button class="btn btn-primary" onclick="saveAgentKv()">💾 Lưu cài đặt</button>
+  </div>`;
+}
+
+async function saveAgentKv() {
+  const body = {};
+  ['agent_name','status_line','run_every_hours','next_run','ai_monthly_cost_vnd','start_date','products'].forEach(k => body[k] = document.getElementById('kv-'+k).value);
+  try { JSON.parse(body.products); } catch(e) { toast('JSON sản phẩm không hợp lệ'); return; }
+  await api('/api/agent/kv', 'PUT', body);
+  toast('💾 Đã lưu');
 }
 
 async function renderUsers() {

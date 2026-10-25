@@ -670,8 +670,14 @@ def blog_post(slug):
 def case_study_page(slug):
     return send_from_directory('.', 'casestudy.html')
 
+_PRIVATE_EXT = ('.py', '.pyc', '.db', '.sqlite', '.md', '.env', '.log')
+
 @app.route('/<path:filename>')
 def static_files(filename):
+    # Không public mã nguồn, database, ghi chú nội bộ của agent
+    lower = filename.lower()
+    if lower.endswith(_PRIVATE_EXT) or lower.startswith(('agent/', '.')) or '/.' in lower or lower == 'procfile':
+        return jsonify({'error': 'Not found'}), 404
     return send_from_directory('.', filename)
 
 
@@ -2089,8 +2095,447 @@ def seed_case_studies():
     </body></html>"""
 
 
+# ──────────────────────────────────────────
+# AI SALES AGENT — nhật ký công khai + hàng chờ duyệt
+# Agent chạy trên máy local, gọi API bằng header X-Agent-Token (env AGENT_TOKEN).
+# Admin đăng nhập cũng gọi được các API này.
+# ──────────────────────────────────────────
+
+AGENT_TOKEN = os.environ.get('AGENT_TOKEN', '')
+
+_AGENT_TABLES = {
+    'agent_tasks': "title TEXT NOT NULL, detail TEXT, status TEXT DEFAULT 'todo', priority INTEGER DEFAULT 50, "
+                   "result TEXT, created_at TEXT, started_at TEXT, done_at TEXT",
+    'agent_log': "day TEXT, kind TEXT DEFAULT 'work', text TEXT NOT NULL, public INTEGER DEFAULT 1, created_at TEXT",
+    'agent_ledger': "kind TEXT NOT NULL, amount INTEGER NOT NULL, note TEXT, verified INTEGER DEFAULT 0, created_at TEXT",
+    'agent_approvals': "kind TEXT DEFAULT 'message', channel TEXT, target_name TEXT, target_url TEXT, "
+                       "content TEXT NOT NULL, context TEXT, status TEXT DEFAULT 'pending', admin_note TEXT, "
+                       "created_at TEXT, decided_at TEXT, sent_at TEXT",
+    'agent_suggestions': "name TEXT, content TEXT NOT NULL, status TEXT DEFAULT 'new', reply TEXT, "
+                         "created_at TEXT, replied_at TEXT",
+    'agent_kv': "k TEXT UNIQUE NOT NULL, v TEXT",
+}
+
+# Các loại tiền trong sổ: sale = bán hàng thật, other_income = thu khác, spend = chi tiền mặt, ai_cost = chi phí AI quy đổi
+_LEDGER_KINDS = ('sale', 'other_income', 'spend', 'ai_cost')
+_TASK_STATUS = ('todo', 'doing', 'done', 'dropped')
+_APPROVAL_STATUS = ('pending', 'approved', 'rejected', 'sent', 'failed')
+_SUGGESTION_STATUS = ('new', 'doing', 'considering', 'done', 'rejected')
+
+_AGENT_DEFAULT_KV = {
+    'start_date': None,  # gán ngày khởi tạo đầu tiên
+    'agent_name': 'Trợ lý AI của Cường',
+    'run_every_hours': '4',
+    'ai_monthly_cost_vnd': '',  # phí gói Claude/tháng (VNĐ) — agent chia 30 để ghi chi phí AI mỗi ngày
+    'next_run': '',
+    'status_line': 'Đang chuẩn bị lượt chạy đầu tiên',
+    'products': json.dumps([
+        {'name': 'Kiểm tra sức khoẻ Zalo OA', 'price': 'Miễn phí', 'url': '/audit', 'status': 'Đang chạy'},
+        {'name': 'Audit Pro — chuyên gia soi OA + lộ trình 90 ngày', 'price': '3.000.000đ', 'url': '/audit', 'status': 'Đang bán'},
+        {'name': 'Zalo Mini App / CNV CDP — tư vấn triển khai', 'price': 'Theo báo giá', 'url': '/', 'status': 'Anh Cường chốt trực tiếp'},
+    ], ensure_ascii=False),
+}
+
+
+def _vn_now():
+    return datetime.utcnow() + timedelta(hours=7)
+
+def _vn_iso():
+    return _vn_now().strftime('%Y-%m-%dT%H:%M:%S+07:00')
+
+
+def _init_agent_tables(conn):
+    id_col = 'id SERIAL PRIMARY KEY' if PG_MODE else 'id INTEGER PRIMARY KEY AUTOINCREMENT'
+    for name, cols in _AGENT_TABLES.items():
+        try:
+            conn.execute(f"CREATE TABLE IF NOT EXISTS {name} ({id_col}, {cols})")
+            conn.commit()
+        except Exception:
+            conn.rollback()
+    for k, v in _AGENT_DEFAULT_KV.items():
+        try:
+            if not conn.execute("SELECT id FROM agent_kv WHERE k=?", (k,)).fetchone():
+                if k == 'start_date':
+                    v = _vn_now().strftime('%Y-%m-%d')
+                conn.execute("INSERT INTO agent_kv (k, v) VALUES (?,?)", (k, v))
+                conn.commit()
+        except Exception:
+            conn.rollback()
+
+
+def require_agent(f):
+    """Agent (X-Agent-Token) hoặc admin đã đăng nhập."""
+    @functools.wraps(f)
+    def decorated(*args, **kwargs):
+        token = request.headers.get('X-Agent-Token', '')
+        if AGENT_TOKEN and token and token == AGENT_TOKEN:
+            return f(*args, **kwargs)
+        if session.get('admin_logged_in') and session.get('user_role') in ('admin', None):
+            return f(*args, **kwargs)
+        return jsonify({'error': 'Unauthorized'}), 401
+    return decorated
+
+
+def _rows(conn, sql, params=()):
+    return [dict(r) for r in conn.execute(sql, params).fetchall()]
+
+def _kv_all(conn):
+    return {r['k']: r['v'] for r in _rows(conn, "SELECT k, v FROM agent_kv")}
+
+def _ledger_totals(conn):
+    """Tiền thu chỉ tính dòng đã xác minh (tiền về tài khoản thật); chi phí tính hết."""
+    totals = {k: 0 for k in _LEDGER_KINDS}
+    totals['unverified_income'] = 0
+    for r in _rows(conn, "SELECT kind, verified, SUM(amount) AS total FROM agent_ledger GROUP BY kind, verified"):
+        amount = int(r['total'] or 0)
+        if r['kind'] in ('sale', 'other_income') and not r['verified']:
+            totals['unverified_income'] += amount
+        elif r['kind'] in totals:
+            totals[r['kind']] += amount
+    return totals
+
+
+@app.route('/ai-nhat-ky')
+def agent_diary_page():
+    return send_from_directory('.', 'ai-nhat-ky.html')
+
+
+@app.route('/api/agent/public', methods=['GET'])
+def agent_public():
+    """Dữ liệu cho trang nhật ký công khai — không trả hàng chờ duyệt, không trả log riêng tư."""
+    conn = get_db()
+    try:
+        kv = _kv_all(conn)
+        try:
+            start = datetime.strptime(kv.get('start_date') or '', '%Y-%m-%d')
+            day_no = (_vn_now().date() - start.date()).days + 1
+        except ValueError:
+            day_no = 1
+        try:
+            products = json.loads(kv.get('products') or '[]')
+        except ValueError:
+            products = []
+        data = {
+            'agent_name': kv.get('agent_name'),
+            'start_date': kv.get('start_date'),
+            'day_no': day_no,
+            'run_every_hours': kv.get('run_every_hours'),
+            'next_run': kv.get('next_run'),
+            'status_line': kv.get('status_line'),
+            'products': products,
+            'money': _ledger_totals(conn),
+            'tasks_doing': _rows(conn, "SELECT id, title, started_at FROM agent_tasks WHERE status='doing' ORDER BY priority DESC, id"),
+            'tasks_todo': _rows(conn, "SELECT id, title FROM agent_tasks WHERE status='todo' ORDER BY priority DESC, id LIMIT 20"),
+            'tasks_done': _rows(conn, "SELECT id, title, result, done_at FROM agent_tasks WHERE status='done' ORDER BY done_at DESC LIMIT 10"),
+            'log': _rows(conn, "SELECT id, day, kind, text, created_at FROM agent_log WHERE public=1 ORDER BY id DESC LIMIT 300"),
+            'suggestions': _rows(conn, "SELECT id, name, content, status, reply, replied_at FROM agent_suggestions "
+                                       "WHERE status <> 'new' ORDER BY replied_at DESC LIMIT 100"),
+            'suggestions_waiting': conn.execute("SELECT COUNT(*) FROM agent_suggestions WHERE status='new'").fetchone()[0],
+        }
+    finally:
+        conn.close()
+    return jsonify(data)
+
+
+@app.route('/api/agent/suggestions', methods=['POST'])
+def agent_suggest():
+    """Người xem gửi gợi ý (công khai)."""
+    d = request.json or {}
+    content = (d.get('content') or '').strip()[:1000]
+    name = (d.get('name') or '').strip()[:60]
+    if len(content) < 5:
+        return jsonify({'error': 'Gợi ý quá ngắn'}), 400
+    conn = get_db()
+    try:
+        conn.execute("INSERT INTO agent_suggestions (name, content, status, created_at) VALUES (?,?,?,?)",
+                     (name, content, 'new', _vn_iso()))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True}), 201
+
+
+@app.route('/api/agent/state', methods=['GET'])
+@require_agent
+def agent_state():
+    """Toàn bộ trạng thái cho agent đọc đầu mỗi lượt (kể cả phễu lead của web)."""
+    conn = get_db()
+    try:
+        since = (_vn_now() - timedelta(days=7)).strftime('%Y-%m-%d')
+        data = {
+            'now': _vn_iso(),
+            'kv': _kv_all(conn),
+            'money': _ledger_totals(conn),
+            'tasks': _rows(conn, "SELECT * FROM agent_tasks WHERE status IN ('todo','doing') ORDER BY priority DESC, id"),
+            'tasks_recent_done': _rows(conn, "SELECT * FROM agent_tasks WHERE status IN ('done','dropped') ORDER BY id DESC LIMIT 15"),
+            'approvals': _rows(conn, "SELECT * FROM agent_approvals WHERE status IN ('pending','approved','failed') ORDER BY id"),
+            'suggestions_new': _rows(conn, "SELECT * FROM agent_suggestions WHERE status='new' ORDER BY id"),
+            'log_recent': _rows(conn, "SELECT * FROM agent_log ORDER BY id DESC LIMIT 40"),
+            'funnel_7d': {
+                'audit_leads': conn.execute("SELECT COUNT(*) FROM audit_leads WHERE CAST(created_at AS TEXT) >= ?", (since,)).fetchone()[0],
+                'audit_pro': conn.execute("SELECT COUNT(*) FROM audit_leads WHERE CAST(created_at AS TEXT) >= ? AND note IN ('audit_pro_3tr','audit_pro_paid_confirm')", (since,)).fetchone()[0],
+                'leads': conn.execute("SELECT COUNT(*) FROM leads WHERE CAST(created_at AS TEXT) >= ?", (since,)).fetchone()[0],
+            },
+        }
+    finally:
+        conn.close()
+    return jsonify(data)
+
+
+@app.route('/api/agent/leads', methods=['GET'])
+@require_agent
+def agent_leads():
+    """Lead mới từ web để agent soạn tin chăm sóc (chỉ đọc)."""
+    conn = get_db()
+    try:
+        data = {
+            'audit_leads': _rows(conn, "SELECT id, name, phone, company, industry_label, branches, score, note, status, notes, created_at "
+                                       "FROM audit_leads ORDER BY id DESC LIMIT 50"),
+            'leads': _rows(conn, "SELECT id, name, phone, industry, source, status, notes, created_at FROM leads ORDER BY id DESC LIMIT 50"),
+        }
+    finally:
+        conn.close()
+    return jsonify(data)
+
+
+@app.route('/api/agent/log', methods=['POST'])
+@require_agent
+def agent_add_log():
+    d = request.json or {}
+    text = (d.get('text') or '').strip()
+    if not text:
+        return jsonify({'error': 'Thiếu text'}), 400
+    conn = get_db()
+    try:
+        cur = conn.execute("INSERT INTO agent_log (day, kind, text, public, created_at) VALUES (?,?,?,?,?)",
+                           (_vn_now().strftime('%Y-%m-%d'), d.get('kind') or 'work', text,
+                            0 if d.get('public') is False else 1, _vn_iso()))
+        conn.commit()
+        new_id = cur.lastrowid
+    finally:
+        conn.close()
+    return jsonify({'ok': True, 'id': new_id}), 201
+
+
+@app.route('/api/agent/tasks', methods=['POST'])
+@require_agent
+def agent_add_task():
+    d = request.json or {}
+    title = (d.get('title') or '').strip()
+    if not title:
+        return jsonify({'error': 'Thiếu title'}), 400
+    conn = get_db()
+    try:
+        cur = conn.execute("INSERT INTO agent_tasks (title, detail, status, priority, created_at) VALUES (?,?,?,?,?)",
+                           (title, d.get('detail') or '', 'todo', int(d.get('priority') or 50), _vn_iso()))
+        conn.commit()
+        new_id = cur.lastrowid
+    finally:
+        conn.close()
+    return jsonify({'ok': True, 'id': new_id}), 201
+
+
+@app.route('/api/agent/tasks/<int:task_id>', methods=['PUT'])
+@require_agent
+def agent_update_task(task_id):
+    d = request.json or {}
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM agent_tasks WHERE id=?", (task_id,)).fetchone()
+        if not row:
+            return jsonify({'error': 'Not found'}), 404
+        t = dict(row)
+        status = d.get('status', t['status'])
+        if status not in _TASK_STATUS:
+            return jsonify({'error': 'status không hợp lệ'}), 400
+        started_at = t['started_at'] or (_vn_iso() if status == 'doing' else None)
+        done_at = _vn_iso() if status in ('done', 'dropped') and t['status'] not in ('done', 'dropped') else t['done_at']
+        conn.execute("UPDATE agent_tasks SET title=?, detail=?, status=?, priority=?, result=?, started_at=?, done_at=? WHERE id=?",
+                     (d.get('title', t['title']), d.get('detail', t['detail']), status,
+                      int(d.get('priority', t['priority']) or 50), d.get('result', t['result']),
+                      started_at, done_at, task_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/agent/ledger', methods=['GET'])
+@require_agent
+def agent_get_ledger():
+    conn = get_db()
+    try:
+        rows = _rows(conn, "SELECT * FROM agent_ledger ORDER BY id DESC LIMIT 200")
+    finally:
+        conn.close()
+    return jsonify(rows)
+
+
+@app.route('/api/agent/ledger', methods=['POST'])
+@require_agent
+def agent_add_ledger():
+    d = request.json or {}
+    kind = d.get('kind')
+    try:
+        amount = int(d.get('amount'))
+    except (TypeError, ValueError):
+        return jsonify({'error': 'amount phải là số nguyên (VNĐ)'}), 400
+    if kind not in _LEDGER_KINDS:
+        return jsonify({'error': f'kind phải là một trong {_LEDGER_KINDS}'}), 400
+    # Chỉ admin mới được ghi tiền bán hàng đã xác minh; agent ghi thì verified=0 chờ anh Cường xác nhận
+    verified = 1 if (session.get('admin_logged_in') and d.get('verified')) else 0
+    conn = get_db()
+    try:
+        cur = conn.execute("INSERT INTO agent_ledger (kind, amount, note, verified, created_at) VALUES (?,?,?,?,?)",
+                           (kind, amount, d.get('note') or '', verified, _vn_iso()))
+        conn.commit()
+        new_id = cur.lastrowid
+    finally:
+        conn.close()
+    return jsonify({'ok': True, 'id': new_id}), 201
+
+
+@app.route('/api/agent/ledger/<int:entry_id>', methods=['PUT'])
+@require_admin
+def agent_verify_ledger(entry_id):
+    d = request.json or {}
+    conn = get_db()
+    try:
+        conn.execute("UPDATE agent_ledger SET verified=? WHERE id=?", (1 if d.get('verified') else 0, entry_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/agent/approvals', methods=['GET'])
+@require_agent
+def agent_list_approvals():
+    status = request.args.get('status')
+    conn = get_db()
+    try:
+        if status:
+            rows = _rows(conn, "SELECT * FROM agent_approvals WHERE status=? ORDER BY id DESC LIMIT 200", (status,))
+        else:
+            rows = _rows(conn, "SELECT * FROM agent_approvals ORDER BY id DESC LIMIT 200")
+    finally:
+        conn.close()
+    return jsonify(rows)
+
+
+@app.route('/api/agent/approvals', methods=['POST'])
+@require_agent
+def agent_add_approval():
+    d = request.json or {}
+    content = (d.get('content') or '').strip()
+    if not content:
+        return jsonify({'error': 'Thiếu content'}), 400
+    conn = get_db()
+    try:
+        cur = conn.execute(
+            "INSERT INTO agent_approvals (kind, channel, target_name, target_url, content, context, status, created_at) "
+            "VALUES (?,?,?,?,?,?,?,?)",
+            (d.get('kind') or 'message', d.get('channel') or '', d.get('target_name') or '',
+             d.get('target_url') or '', content, d.get('context') or '', 'pending', _vn_iso()))
+        conn.commit()
+        new_id = cur.lastrowid
+    finally:
+        conn.close()
+    return jsonify({'ok': True, 'id': new_id}), 201
+
+
+@app.route('/api/agent/approvals/<int:item_id>', methods=['PUT'])
+@require_agent
+def agent_update_approval(item_id):
+    """Admin: pending → approved/rejected (được sửa content). Agent: approved → sent/failed."""
+    d = request.json or {}
+    status = d.get('status')
+    if status not in _APPROVAL_STATUS:
+        return jsonify({'error': 'status không hợp lệ'}), 400
+    is_admin = bool(session.get('admin_logged_in'))
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM agent_approvals WHERE id=?", (item_id,)).fetchone()
+        if not row:
+            return jsonify({'error': 'Not found'}), 404
+        a = dict(row)
+        if status in ('approved', 'rejected', 'pending') and not is_admin:
+            return jsonify({'error': 'Chỉ anh Cường mới duyệt được'}), 403
+        if status in ('sent', 'failed') and a['status'] not in ('approved', 'failed'):
+            return jsonify({'error': 'Chỉ gửi được việc đã duyệt'}), 409
+        content = d.get('content', a['content']) if is_admin else a['content']
+        decided_at = _vn_iso() if status in ('approved', 'rejected') else a['decided_at']
+        sent_at = _vn_iso() if status == 'sent' else a['sent_at']
+        conn.execute("UPDATE agent_approvals SET status=?, content=?, admin_note=?, decided_at=?, sent_at=? WHERE id=?",
+                     (status, content, d.get('admin_note', a['admin_note']), decided_at, sent_at, item_id))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/agent/suggestions/<int:sid>', methods=['PUT'])
+@require_agent
+def agent_reply_suggestion(sid):
+    d = request.json or {}
+    status = d.get('status')
+    if status not in _SUGGESTION_STATUS:
+        return jsonify({'error': 'status không hợp lệ'}), 400
+    conn = get_db()
+    try:
+        conn.execute("UPDATE agent_suggestions SET status=?, reply=?, replied_at=? WHERE id=?",
+                     (status, d.get('reply') or '', _vn_iso(), sid))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/agent/kv', methods=['PUT'])
+@require_agent
+def agent_set_kv():
+    d = request.json or {}
+    conn = get_db()
+    try:
+        for k, v in d.items():
+            v = v if isinstance(v, str) else json.dumps(v, ensure_ascii=False)
+            if conn.execute("SELECT id FROM agent_kv WHERE k=?", (k,)).fetchone():
+                conn.execute("UPDATE agent_kv SET v=? WHERE k=?", (v, k))
+            else:
+                conn.execute("INSERT INTO agent_kv (k, v) VALUES (?,?)", (k, v))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+@app.route('/api/agent/<table>/<int:item_id>', methods=['DELETE'])
+@require_admin
+def agent_delete_item(table, item_id):
+    allowed = {'tasks': 'agent_tasks', 'log': 'agent_log', 'ledger': 'agent_ledger',
+               'approvals': 'agent_approvals', 'suggestions': 'agent_suggestions'}
+    if table not in allowed:
+        return jsonify({'error': 'Not found'}), 404
+    conn = get_db()
+    try:
+        conn.execute(f"DELETE FROM {allowed[table]} WHERE id=?", (item_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
+def _init_agent():
+    conn = get_db()
+    try:
+        _init_agent_tables(conn)
+    finally:
+        conn.close()
+
+
 # Khoi tao DB khi module load (cho gunicorn/Railway)
 init_db()
+_init_agent()
 
 if __name__ == '__main__':
     print("Public site: http://localhost:5000")
