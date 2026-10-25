@@ -1628,7 +1628,6 @@ def sitemap():
         ('https://www.zalominiapp.com/', '1.0', 'weekly', today),
         ('https://www.zalominiapp.com/blog', '0.9', 'daily', today),
         ('https://www.zalominiapp.com/audit', '0.8', 'monthly', today),
-        ('https://www.zalominiapp.com/casestudy', '0.7', 'monthly', today),
     ]
     urls = []
     for loc, pri, freq, mod in static_pages:
