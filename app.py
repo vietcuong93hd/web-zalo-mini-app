@@ -3,7 +3,8 @@ ZaloMiniApp.vn — Backend (Flask)
 Quản lý: bài viết, leads, SEO keywords, AI phân tích nội dung
 """
 
-from flask import Flask, request, jsonify, send_from_directory, render_template_string, session, redirect
+from flask import Flask, request, jsonify, send_from_directory, render_template, render_template_string, session, redirect
+from seo import SITE_URL, page_context, post_context, post_path, iso_date
 import json, os, re, functools
 from datetime import datetime, timedelta
 import random  # dùng cho mock data SEO (trước khi tích hợp GSC thật)
@@ -30,7 +31,7 @@ GA4_REFRESH_TOKEN = os.environ.get('GA4_REFRESH_TOKEN', '')
 GA4_REDIRECT_URI  = os.environ.get('GA4_REDIRECT_URI', 'https://www.zalominiapp.com/admin/ga4/callback')
 GA4_SCOPE         = 'https://www.googleapis.com/auth/analytics.readonly'
 
-app = Flask(__name__, static_folder='.')
+app = Flask(__name__, static_folder='.', template_folder='.')
 app.secret_key = os.environ.get('SECRET_KEY', 'zma-dev-key-change-in-prod-2025')
 
 @app.before_request
@@ -590,7 +591,9 @@ def analyze_content_ai(title, content, focus_kw, word_count):
 
 @app.route('/')
 def public_site():
-    return send_from_directory('.', 'index.html')
+    return render_template('index.html', posts=_public_posts(limit=3), seo=page_context(
+        'Tư vấn Zalo Mini App, Zalo OA & Loyalty | Nguyễn Viết Cường',
+        'Tư vấn Zalo OA, Zalo Mini App và loyalty cho doanh nghiệp. Kiểm tra hiệu quả hiện tại, xây kế hoạch triển khai và đo lường khách hàng quay lại.', '/'))
 
 @app.route('/admin/login', methods=['GET', 'POST'])
 def admin_login():
@@ -654,26 +657,70 @@ def serve_upload(filename):
 def audit_page():
     return send_from_directory('.', 'audit.html')
 
+@app.route('/audit.html')
+def audit_legacy_url():
+    return redirect('/audit' + ('?' + request.query_string.decode('utf-8', errors='replace') if request.query_string else ''), code=301)
+
 @app.route('/audit-report')
 def audit_report_page():
     return send_from_directory('.', 'audit-report.html')
 
 @app.route('/blog')
 def blog_listing():
-    return send_from_directory('.', 'blog.html')
+    return render_template('blog.html', posts=_public_posts(), seo=page_context(
+        'Blog Zalo OA, Mini App & Loyalty | Nguyễn Viết Cường',
+        'Hướng dẫn và phân tích về Zalo OA, Zalo Mini App, loyalty và chăm sóc khách hàng tự động cho doanh nghiệp.', '/blog'))
+
+
+def _public_posts(limit=None):
+    conn = get_db()
+    try:
+        sql = "SELECT * FROM posts WHERE status=? ORDER BY updated_at DESC, id DESC"
+        params = ['published']
+        if limit is not None:
+            sql += ' LIMIT ?'
+            params.append(limit)
+        return [post_context(row)[0] for row in conn.execute(sql, params).fetchall()]
+    finally:
+        conn.close()
+
+
+def _public_post_page(slug, case_study=False):
+    conn = get_db()
+    try:
+        row = conn.execute("SELECT * FROM posts WHERE slug=? AND status=?", (slug, 'published')).fetchone()
+        if not row:
+            return render_template('not-found.html'), 404
+        post, seo = post_context(row)
+        if (post.get('post_type') == 'case_study') != case_study:
+            return redirect(post['public_path'], code=301)
+        # Giữ số lượt xem khi chuyển từ tải bằng API sang render máy chủ.
+        if request.method == 'GET':
+            conn.execute("UPDATE posts SET views=COALESCE(views,0)+1 WHERE id=?", (post['id'],))
+            conn.commit()
+    finally:
+        conn.close()
+    related = [item for item in _public_posts(limit=6) if item['id'] != post['id']][:5]
+    return render_template('casestudy.html' if case_study else 'blog-post.html', post=post, seo=seo, related=related)
 
 @app.route('/blog/<slug>')
 def blog_post(slug):
-    return send_from_directory('.', 'blog-post.html')
+    return _public_post_page(slug)
 
 @app.route('/case-study/<slug>')
 def case_study_page(slug):
-    return send_from_directory('.', 'casestudy.html')
+    return _public_post_page(slug, case_study=True)
 
 _PRIVATE_EXT = ('.py', '.pyc', '.db', '.sqlite', '.md', '.env', '.log')
 
 @app.route('/<path:filename>')
 def static_files(filename):
+    # Các template chỉ phục vụ qua route đã render; tránh tạo bản HTML trùng lặp.
+    aliases = {'index.html': '/', 'blog.html': '/blog', 'blog-post.html': '/blog', 'casestudy.html': '/blog'}
+    if filename in aliases:
+        return redirect(aliases[filename], code=301)
+    if filename in ('seo-head.html', 'post-cards.html', 'not-found.html'):
+        return jsonify({'error': 'Not found'}), 404
     # Không public mã nguồn, database, ghi chú nội bộ của agent
     lower = filename.lower()
     if lower.endswith(_PRIVATE_EXT) or lower.startswith(('agent/', '.')) or '/.' in lower or lower == 'procfile':
@@ -1620,24 +1667,25 @@ def dashboard_detail():
 @app.route('/sitemap.xml')
 def sitemap():
     from flask import Response
+    from xml.etree import ElementTree as ET
     conn = get_db()
-    posts = conn.execute("SELECT slug, updated_at, published_at FROM posts WHERE status=?", ('published',)).fetchall()
-    conn.close()
-    today = datetime.now().strftime('%Y-%m-%d')
-    static_pages = [
-        ('https://www.zalominiapp.com/', '1.0', 'weekly', today),
-        ('https://www.zalominiapp.com/blog', '0.9', 'daily', today),
-        ('https://www.zalominiapp.com/audit', '0.8', 'monthly', today),
-    ]
-    urls = []
-    for loc, pri, freq, mod in static_pages:
-        urls.append(f'<url><loc>{loc}</loc><lastmod>{mod}</lastmod><changefreq>{freq}</changefreq><priority>{pri}</priority></url>')
-    for p in posts:
-        # PostgreSQL trả TIMESTAMPTZ dạng datetime, SQLite trả chuỗi
-        mod = str(p['updated_at'] or p['published_at'] or today)[:10]
-        urls.append(f'<url><loc>https://www.zalominiapp.com/blog/{p["slug"]}</loc><lastmod>{mod}</lastmod><changefreq>monthly</changefreq><priority>0.8</priority></url>')
-    xml = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + ''.join(urls) + '</urlset>'
-    return Response(xml, mimetype='application/xml')
+    try:
+        posts = conn.execute("SELECT slug, post_type, updated_at, published_at FROM posts WHERE status=? ORDER BY id", ('published',)).fetchall()
+    finally:
+        conn.close()
+    root = ET.Element('urlset', xmlns='http://www.sitemaps.org/schemas/sitemap/0.9')
+    for path in ('/', '/blog', '/audit'):
+        entry = ET.SubElement(root, 'url')
+        ET.SubElement(entry, 'loc').text = SITE_URL + path
+        # Không thay lastmod của trang tĩnh bằng ngày mỗi lần crawler gọi.
+    for row in posts:
+        post = dict(row)
+        entry = ET.SubElement(root, 'url')
+        ET.SubElement(entry, 'loc').text = SITE_URL + post_path(post)
+        mod = iso_date(post['updated_at'] or post['published_at'])
+        if mod:
+            ET.SubElement(entry, 'lastmod').text = mod[:10]
+    return Response(ET.tostring(root, encoding='utf-8', xml_declaration=True), mimetype='application/xml')
 
 
 @app.route('/robots.txt')
@@ -2835,3 +2883,4 @@ if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('FLASK_ENV') != 'production'
     app.run(debug=debug, host='0.0.0.0', port=port)
+
