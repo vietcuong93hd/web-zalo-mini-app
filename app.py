@@ -2555,6 +2555,7 @@ PAY_PRODUCTS = {
     'audit_pro': {'name': 'Audit Zalo OA Chuyên Nghiệp', 'amount': 3000000, 'lead_note': 'audit_pro_3tr'},
     # Dịch vụ không cần làm bài kiểm tra trước: khách tự điền tên + SĐT + công ty
     'oa_setup': {'name': 'Khởi tạo Zalo OA', 'amount': 2000000, 'lead_note': '', 'needs_audit': False},
+    'miniapp_plan': {'name': 'Tư vấn kế hoạch triển khai Mini App', 'amount': 5000000, 'lead_note': '', 'needs_audit': False},
 }
 _CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # bỏ O/0/I/1 cho khỏi gõ nhầm
 _CODE_RE = re.compile(r'CNV[A-HJ-NP-Z2-9]{6}')
@@ -2653,7 +2654,8 @@ def _pay_create_service(product, phone, client_key, d):
                      "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                      (code, token, product, p['amount'], None, name, phone, company, 'pending', client_key, _vn_iso()))
         conn.execute("INSERT INTO leads (phone, name, source, notes, landing_page) VALUES (?,?,?,?,?)",
-                     (phone, name, 'website', f"[Brand: {company}] Đặt {p['name']} · đơn {code}", '/ai-nhat-ky'))
+                     (phone, name, 'website', f"[Brand: {company}] Đặt {p['name']} · đơn {code}",
+                      (d.get('landing_page') or '/ai-nhat-ky')[:100]))
         conn.commit()
         row = conn.execute("SELECT * FROM pay_orders WHERE code=?", (code,)).fetchone()
     finally:

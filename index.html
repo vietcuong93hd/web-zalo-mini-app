@@ -628,8 +628,8 @@ ul{list-style:none}
       <div class="svc-card">
         <span class="svc-num">03</span>
         <span class="svc-icon">📱</span>
-        <h3>Xây <em>Zalo Mini App</em></h3>
-        <div class="svc-tagline">Tư vấn PMC · Theo dự án</div>
+        <h3>Tư Vấn Kế Hoạch Triển Khai <em>Mini App</em> Hiệu Quả Trước Khi Đầu Tư</h3>
+        <div class="svc-tagline">Lên kế hoạch trước khi ký vendor · Theo dự án</div>
 
         <div class="svc-proof">
           <div class="svc-proof-item"><div class="svc-proof-val">20+</div><div class="svc-proof-lbl">Dự án Mini App</div></div>
@@ -658,7 +658,7 @@ ul{list-style:none}
           <span class="svc-price-label">Chi phí</span>
           <span class="svc-price-val">5.000.000đ / plan</span>
         </div>
-        <button class="svc-btn" onclick="openPayModal('svc_miniapp','Xây Zalo Mini App','5000000')">💳 Đặt dịch vụ & Thanh toán →</button>
+        <button class="svc-btn" onclick="openPayModal('svc_miniapp','Tư Vấn Kế Hoạch Triển Khai Mini App','5000000')">💳 Đặt dịch vụ & Thanh toán →</button>
       </div>
 
     </div>
@@ -1968,8 +1968,8 @@ function toggleFaq(i, btn) {
     <!-- Success -->
     <div id="pay-modal-success" style="display:none;padding:32px 24px;text-align:center">
       <div style="font-size:48px;margin-bottom:12px">✅</div>
-      <div style="font-size:18px;font-weight:700;color:#0D2153;margin-bottom:8px">Xác nhận thành công!</div>
-      <div style="font-size:13px;color:#6B7280;line-height:1.7;margin-bottom:20px">Chuyên gia CNV sẽ liên hệ với bạn trong <strong>2h làm việc</strong> để xác nhận lịch và hướng dẫn chuẩn bị.</div>
+      <div id="pm-success-title" style="font-size:18px;font-weight:700;color:#0D2153;margin-bottom:8px">Xác nhận thành công!</div>
+      <div id="pm-success-text" style="font-size:13px;color:#6B7280;line-height:1.7;margin-bottom:20px">Chuyên gia CNV sẽ liên hệ với bạn trong <strong>2h làm việc</strong> để xác nhận lịch và hướng dẫn chuẩn bị.</div>
       <button onclick="closePayModal()" style="padding:11px 28px;background:#0068FF;color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer">Đóng</button>
     </div>
   </div>
@@ -1997,47 +1997,80 @@ function openPayModal(svcType, svcName, amount) {
 }
 
 function closePayModal() {
+  clearInterval(_pmTimer);
   document.getElementById('pay-modal-overlay').style.display = 'none';
   document.body.style.overflow = '';
 }
 
-function showPayQR() {
+// Nút dịch vụ → mã sản phẩm trong hệ thống đơn (/api/pay): có mã đơn CNV, thẻ đối soát, sổ tiền
+const PM_PRODUCTS = {svc_oa_setup: 'oa_setup', svc_miniapp: 'miniapp_plan'};
+let _pmOrder = null, _pmTimer = null;
+
+function _pmClientKey() {
+  try {
+    let k = localStorage.getItem('cnv_client_key');
+    if (!k) { k = Array.from(crypto.getRandomValues(new Uint32Array(4))).map(n => n.toString(36)).join(''); localStorage.setItem('cnv_client_key', k); }
+    return k;
+  } catch(e) { return ''; }
+}
+
+async function showPayQR() {
   const name    = document.getElementById('pm-name').value.trim();
-  const phone   = document.getElementById('pm-phone').value.trim();
+  const phone   = document.getElementById('pm-phone').value.trim().replace(/[\s.]/g, '');
   const company = document.getElementById('pm-company').value.trim();
   if (!name || !phone || !company) { showIndexToast('Vui lòng điền đủ thông tin'); return; }
+  if (!/^(\+?84|0)\d{9,10}$/.test(phone)) { showIndexToast('Số điện thoại chưa đúng'); return; }
 
-  const noteBase = (company||name).toUpperCase().replace(/[^A-Z0-9 ]/gi,'').substring(0,20);
-  _pmSvcNote = 'TT ' + noteBase;
-
-  document.getElementById('pm-note-display').textContent = _pmSvcNote;
-  const qrUrl = `https://img.vietqr.io/image/TCB-999591888888-compact2.png?amount=${window._pmAmount}&addInfo=${encodeURIComponent(_pmSvcNote)}&accountName=NGUYEN%20VIET%20CUONG`;
-  document.getElementById('pm-qr-img').src = qrUrl;
-
-  // Lưu lead
-  fetch('/api/leads', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({name, phone, industry:'', source:'website', notes:`Đăng ký ${window._pmSvcName} · ${(parseInt(window._pmAmount)||0).toLocaleString('vi-VN')}đ`, landing_page:'/services'})
-  }).catch(()=>{});
-
+  let o;
+  try {
+    const r = await fetch('/api/pay/create', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({product: PM_PRODUCTS[_pmSvcType], name, phone, company, client_key: _pmClientKey(), landing_page: '/#services'})
+    });
+    o = await r.json();
+    if (!r.ok) throw new Error(o.error || 'Không tạo được đơn');
+  } catch(e) {
+    showIndexToast('⚠️ ' + e.message + ' — nhắn Zalo 0826.990.868');
+    return;
+  }
+  _pmOrder = o;
+  _pmSvcNote = o.code;
+  document.getElementById('pay-modal-amount').textContent = o.amount.toLocaleString('vi-VN') + 'đ';
+  document.getElementById('pm-note-display').textContent = o.code;
+  document.getElementById('pm-qr-img').src = o.qr_url;
   document.getElementById('pay-modal-form').style.display = 'none';
   document.getElementById('pay-modal-qr').style.display = 'block';
+
+  // Chờ anh Cường xác nhận tay (hoặc SePay sau này) → báo khách ngay trên popup
+  clearInterval(_pmTimer);
+  const t0 = Date.now();
+  _pmTimer = setInterval(async () => {
+    if (Date.now() - t0 > 3*60*60*1000) { clearInterval(_pmTimer); return; }
+    try {
+      const s = await (await fetch('/api/pay/status/' + o.token)).json();
+      if (s.status === 'paid') { clearInterval(_pmTimer); _pmPaid(); }
+    } catch(e) {}
+  }, 4000);
+}
+
+function _pmPaid() {
+  document.getElementById('pay-modal-qr').style.display = 'none';
+  document.getElementById('pay-modal-success').style.display = 'block';
+  document.getElementById('pm-success-title').textContent = 'Đã nhận thanh toán!';
+  document.getElementById('pm-success-text').innerHTML = 'Cảm ơn bạn 🙏 Chuyên gia CNV sẽ gọi cho bạn trong <strong>2h làm việc</strong> để bắt đầu dự án.';
 }
 
 function copyPmNote() {
   navigator.clipboard.writeText(_pmSvcNote).then(() => showIndexToast('Đã copy nội dung CK'));
 }
 
-function confirmIndexPayment() {
-  const name    = document.getElementById('pm-name').value.trim();
-  const phone   = document.getElementById('pm-phone').value.trim();
-  const company = document.getElementById('pm-company').value.trim();
-  fetch('/api/leads', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({name, phone, industry:'', source:'website', notes:`ĐÃ CK ${window._pmSvcName} · ${(parseInt(window._pmAmount)||0).toLocaleString('vi-VN')}đ`, landing_page:'/services'})
-  }).catch(()=>{});
+async function confirmIndexPayment() {
+  if (_pmOrder) { try { await fetch('/api/pay/claim/' + _pmOrder.token, {method:'POST'}); } catch(e) {} }
   document.getElementById('pay-modal-qr').style.display = 'none';
   document.getElementById('pay-modal-success').style.display = 'block';
+  document.getElementById('pm-success-title').textContent = 'Đã nhận thông báo của bạn!';
+  document.getElementById('pm-success-text').innerHTML = 'Chuyên gia đang kiểm tra tài khoản cho đơn <strong>' + (_pmOrder ? _pmOrder.code : '') +
+    '</strong>. Giữ cửa sổ này mở: trang sẽ tự báo khi xác nhận. Hỗ trợ nhanh: Zalo 0826.990.868';
 }
 
 function showIndexToast(msg) {
