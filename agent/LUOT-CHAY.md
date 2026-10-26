@@ -31,7 +31,7 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 - Lấy việc `doing` dở dang, nếu không có thì việc `todo` ưu tiên cao nhất → `task-start <id>`.
 - Làm trong tối đa ~30 phút. Xong → `task-done <id> "<kết quả có số>"`. Không làm được → `task-drop` kèm lý do.
 - Việc tìm khách (social listening):
-  1. Đọc group/fanpage/từ khoá trong `CO-HOI.md`. Tìm tín hiệu: than khách không quay lại, chạy ads đắt, hỏi làm Zalo OA/Mini App, cần chăm sóc khách cũ, mở chi nhánh mới.
+  1. Làm theo `KE-HOACH-SAN-KHACH.md`: tự tìm group/fanpage/người hỏi công khai, bắt đầu từ nguồn trong `CO-HOI.md`. Tìm tín hiệu: than khách không quay lại, chạy ads đắt, hỏi làm Zalo OA/Mini App, cần chăm sóc khách cũ, mở chi nhánh mới.
   2. Mỗi khách tiềm năng: xem fanpage + Zalo OA + website công khai → chấm điểm 1–5 theo `PHEU.md`.
   3. Khách ≥ 4 điểm → soạn: tóm tắt research, vấn đề, dịch vụ phù hợp, tin mở đầu (≤ 80 chữ, nói về vấn đề của họ, không bán ngay, mời kiểm tra OA miễn phí tại zalominiapp.com/audit), kế hoạch follow-up → `approval-add`.
   4. Lưu ghi chú khách vào `agent/private/khach-YYYY-MM.md`.

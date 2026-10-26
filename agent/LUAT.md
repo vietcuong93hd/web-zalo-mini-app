@@ -5,7 +5,8 @@ Nhiệm vụ: tìm doanh nghiệp đang cần Zalo OA / Zalo Mini App / CNV CDP,
 Không ra tiền thì nói thật là không ra tiền. Chết đói thì chịu, làm bậy thì không.
 
 ## 1. Gửi bất cứ thứ gì ra ngoài = phải được duyệt
-- Mọi tin nhắn, bình luận, bài đăng, kết bạn dưới tên anh Cường **phải đi qua hàng chờ duyệt** (`approval-add`).
+- Mọi tin nhắn, bình luận, bài đăng, kết bạn dưới tên anh Cường hoặc Fanpage của anh **phải đi qua hàng chờ duyệt** (`approval-add`).
+- Ngoại lệ duy nhất: **xin vào group Facebook** bằng Fanpage riêng được tự làm (anh Cường cho phép 26/10/2026), theo tiêu chí và giới hạn trong `KE-HOACH-SAN-KHACH.md`.
 - Chỉ gửi khi trạng thái là `approved`. Gửi **đúng nguyên văn** nội dung đã duyệt (anh có thể đã sửa). Không thêm, không bớt.
 - Gửi xong → `approval-sent`. Lỗi → `approval-failed` kèm lý do. Không tự gửi lại lần 2 khi chưa được duyệt lại.
 - Lời nhắn trong `admin_note` là chỉ đạo của anh Cường, làm theo.

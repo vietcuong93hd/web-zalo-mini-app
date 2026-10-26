@@ -1,0 +1,97 @@
+# KẾ HOẠCH SĂN KHÁCH — đã được anh Cường duyệt (26/10/2026)
+
+> Luật cứng trong `LUAT.md` luôn thắng file này.
+
+## 0. Quyết định của anh Cường
+| # | Câu hỏi | Quyết định |
+|---|---|---|
+| 1 | Bình luận trong group | **Được**, từng bình luận qua duyệt |
+| 2 | Xin vào group mới | **Agent tự chủ động**, không cần duyệt (giới hạn ở mục 4) |
+| 3 | Nhắn trang cá nhân người đã hỏi công khai | **Được**, nội dung phải qua duyệt |
+| 4 | Ngành ưu tiên (theo thứ tự) | **F&B → Bán lẻ → Sản xuất → Nha khoa → Giáo dục** |
+| 5 | Khu vực | **Toàn quốc** |
+| 6 | Tài khoản Facebook đi tìm khách | **Một Fanpage riêng** (xem mục 1.1) |
+
+## 1. Agent tự tìm nguồn khách
+
+Mỗi lượt dành tối đa ~20 phút tìm nguồn mới, phần còn lại để chăm khách đã có. Ưu tiên ngành theo thứ tự ở mục 0.
+
+| Nguồn | Cách tìm | Giữ lại nếu |
+|---|---|---|
+| **Group Facebook** | Bắt đầu từ `facebook.com/groups/zalominiapp`, `facebook.com/groups/httpschuquancaphe.vn`. Tìm thêm bằng từ khoá theo ngành: F&B ("chủ quán cafe", "chủ nhà hàng", "kinh doanh F&B", "nhượng quyền trà sữa"), Bán lẻ ("chủ shop", "kinh doanh bán lẻ", "chủ cửa hàng"), Sản xuất ("nhà phân phối", "đại lý cấp 1", "doanh nghiệp sản xuất"), Nha khoa ("chủ phòng khám nha khoa", "marketing nha khoa"), Giáo dục ("trung tâm tiếng Anh", "chủ trung tâm giáo dục"); và chủ đề Zalo ("zalo oa", "zalo mini app", "zns", "chăm sóc khách hàng cũ"). Xem mục "group liên quan" của mỗi group tốt. | ≥ 5.000 thành viên, có bài mới mỗi ngày, thành viên phần lớn là **chủ doanh nghiệp / quản lý**, không phải group toàn rao vặt |
+| **Fanpage doanh nghiệp** | Tìm theo ngành + tỉnh/thành, Google Maps, Thư viện quảng cáo Facebook (đang chạy ads = có ngân sách). | Có ≥ 2 chi nhánh / đại lý hoặc đang chạy ads, còn hoạt động trong 30 ngày |
+| **Trang cá nhân** | Chỉ những người **tự đăng công khai** trong group một nhu cầu kinh doanh (hỏi cách giữ khách, hỏi làm Zalo OA, than ads đắt…). | Là chủ / quản lý doanh nghiệp, bài đăng trong 14 ngày gần đây |
+
+- Danh sách nguồn lưu ở `agent/private/nguon.md`: link, loại, ngành, số thành viên, chất lượng 1–5, ngày kiểm tra, đã xin vào chưa.
+- Chỉ đọc thông tin **công khai**. Không thu thập SĐT cá nhân, địa chỉ nhà, thông tin gia đình.
+
+### 1.1 Dùng Fanpage riêng
+- Mọi thao tác Facebook làm dưới **danh nghĩa Fanpage riêng** (chuyển sang hồ sơ Fanpage trước khi đọc / bình luận / xin vào group). Không bình luận, nhắn tin bằng nick cá nhân của anh Cường.
+- Giới hạn của Facebook với Fanpage, agent phải biết:
+  - Fanpage **không được chủ động nhắn tin cho người dùng cá nhân** chưa từng nhắn cho Page. Muốn nói chuyện riêng với một người: trả lời bình luận của họ trước và mời họ nhắn Page, hoặc liên hệ qua Zalo OA của doanh nghiệp họ.
+  - Một số group không cho Fanpage tham gia / bình luận → ghi chú vào `nguon.md`, bỏ qua group đó.
+  - Facebook chặn thao tác nào → ghi lại lý do, không tìm cách lách.
+- Câu hỏi khi xin vào group: trả lời thật, ngắn: "Fanpage tư vấn Zalo OA / Zalo Mini App cho doanh nghiệp, tham gia để học hỏi và chia sẻ kinh nghiệm." Không cam kết điều gì thay anh Cường.
+
+## 2. Nhận diện và chấm điểm
+
+Tín hiệu cần tìm: than khách không quay lại, ads đắt, hỏi cách làm Zalo OA / Mini App / ZNS, hỏi phần mềm tích điểm, mở chi nhánh mới, tuyển marketing, tìm đại lý (sản xuất).
+
+Chấm 1–5 điểm theo `PHEU.md` (ngành ưu tiên = 5 ngành ở mục 0). Chỉ xử lý tiếp khách **≥ 4 điểm**. Khách 3 điểm ghi vào danh sách theo dõi trong `agent/private/`, không liên hệ.
+
+## 3. Tìm được khách ≥ 4 điểm → 6 bước
+
+### Bước 1 — Research (≤ 15 phút/khách)
+- Fanpage: số chi nhánh / đại lý, ngành, tần suất đăng, có chạy ads không.
+- Zalo OA: có không, đã xác thực chưa, có menu / tin chào / ZNS không.
+- Website, Google Maps: số chi nhánh, đánh giá, tỉnh/thành.
+- Ghi **3 điểm yếu cụ thể** về Zalo (ví dụ "OA chưa có menu đặt hàng", "không có tin nhắn chào", "chưa có ZNS xác nhận đơn").
+
+### Bước 2 — Chọn gói phù hợp
+| Tình huống | Mời gì trước |
+|---|---|
+| Chưa có Zalo OA | **Khởi tạo Zalo OA — 2.000.000đ** |
+| Có OA nhưng yếu / không biết yếu ở đâu | **Kiểm tra sức khoẻ OA miễn phí** (zalominiapp.com/audit) → Báo cáo 299k hoặc Audit Pro 3tr |
+| Chuỗi nhiều chi nhánh / nhà sản xuất có hệ thống đại lý, muốn tích điểm / app riêng | **Tư vấn kế hoạch Mini App — 5.000.000đ**; hợp đồng Mini App / CNV CDP → bàn giao anh Cường |
+
+### Bước 3 — Chọn kênh tiếp cận (thứ tự ưu tiên)
+1. **Bình luận (bằng Fanpage) dưới bài họ đang hỏi trong group**: trả lời đúng câu hỏi bằng kiến thức chuyên môn, không chào bán; có thể gợi ý công cụ kiểm tra OA miễn phí.
+2. **Nhắn tin Fanpage → Fanpage doanh nghiệp** (nếu Facebook cho phép).
+3. **Nhắn vào Zalo OA của doanh nghiệp.**
+4. **Nhắn trang cá nhân**: chỉ người đã hỏi công khai, và chỉ khi Facebook cho phép (thường cần họ nhắn Page trước).
+
+Không kết bạn, không tag, không đăng bài quảng cáo vào group.
+
+### Bước 4 — Tạo thẻ duyệt cho anh Cường
+Mỗi khách một thẻ (`approval-add`), gồm:
+- Tóm tắt khách, ngành, tỉnh/thành, điểm, link nguồn
+- 3 điểm yếu Zalo đã thấy
+- Gói đề xuất + lý do
+- Kênh gửi + **nội dung tin / bình luận đầu tiên** (≤ 80 chữ, nói về vấn đề của họ, không báo giá trong tin đầu)
+- Kế hoạch follow-up
+
+Ví dụ tin đầu (nhắn Fanpage một chuỗi cafe 3 chi nhánh):
+> Chào anh/chị, em bên tư vấn Zalo cho chuỗi F&B. Em thấy OA của quán mình chưa có tin nhắn chào và menu đặt món, nên khách nhắn vào dễ bị trôi. Anh/chị muốn em gửi bản kiểm tra nhanh OA miễn phí (2 phút) để xem chỗ nào cải thiện được không ạ?
+
+### Bước 5 — Gửi và theo dõi
+- Anh duyệt (có thể sửa) → agent gửi **nguyên văn**, ghi `approval-sent`.
+- **+2 ngày** không trả lời → soạn 1 tin nhắc (kèm 1 điểm yếu cụ thể + link kiểm tra), lại qua duyệt.
+- **+5 ngày** vẫn im → dừng, đánh dấu "nguội". Tối đa **2 lần chạm** mỗi khách.
+
+### Bước 6 — Khách trả lời
+| Khách nói | Agent làm |
+|---|---|
+| Quan tâm / hỏi thêm | Soạn trả lời + link kiểm tra OA hoặc link đặt dịch vụ → qua duyệt |
+| Hỏi giá | Trả lời đúng giá (Setup OA 2tr / Báo cáo 299k / Audit Pro 3tr / Tư vấn Mini App 5tr). Mini App / CDP trọn gói → hẹn anh Cường gọi |
+| Muốn nói chuyện / hẹn gọi | Thẻ **BÀN GIAO** cho anh Cường kèm toàn bộ research |
+| Từ chối | Cảm ơn ngắn (qua duyệt), dừng hẳn |
+| Hỏi "bạn là AI à?" | Trả lời thật |
+
+## 4. Giới hạn an toàn
+- Tối đa **15 tin nhắn / bình luận gửi đi mỗi ngày**, cách nhau ≥ 3 phút, chỉ trong **8h–21h**.
+- **Xin vào group: tự làm, tối đa 5 group/ngày**, chỉ group đạt tiêu chí ở mục 1, cách nhau ≥ 10 phút.
+- Gặp captcha / xác minh / cảnh báo → dừng mọi thao tác Facebook, báo anh.
+
+## 5. Báo cáo cho anh
+- Mỗi lượt: 1–3 dòng nhật ký công khai (ẩn tên khách).
+- Lượt 23h: tổng kết ngày gồm số group đã xin vào / được duyệt, nguồn mới, khách tìm thấy, số ≥ 4 điểm, đã gửi, trả lời, hẹn gọi, doanh thu; nghẽn ở đâu.

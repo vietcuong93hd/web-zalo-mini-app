@@ -9,15 +9,19 @@
 | Khởi tạo Zalo OA — setup chiến lược (menu theo customer journey, 3–5 kịch bản ZNS, auto-reply + tag, SOP vận hành), bàn giao tối đa 10 ngày, sửa miễn phí 30 ngày | 2.000.000đ / dự án (giá anh Cường đặt) | QR trên /ai-nhat-ky hoặc trang chủ, anh Cường làm | Hợp với doanh nghiệp **chưa có OA** hoặc OA chỉ dùng đăng bài. Không cần làm bài kiểm tra trước |
 | Zalo Mini App / CNV CDP | Theo báo giá | Anh Cường | Agent chỉ đến bước hẹn gọi |
 
-## Ngành ưu tiên (anh Cường điền/chỉnh)
-- [ ] F&B chuỗi
-- [ ] Spa / thẩm mỹ / nha khoa
-- [ ] Bán lẻ thời trang
-- [ ] Giáo dục / trung tâm
+## Ngành ưu tiên (theo thứ tự anh Cường chốt 26/10/2026) — khu vực: toàn quốc
+1. F&B
+2. Bán lẻ
+3. Sản xuất
+4. Nha khoa
+5. Giáo dục
 
-## Nơi social listening (anh Cường điền link group)
-- Group Facebook: _(chưa có)_
+## Nơi social listening
+Agent **tự tìm thêm** group / fanpage / người hỏi công khai theo `KE-HOACH-SAN-KHACH.md`, lưu ở `agent/private/nguon.md`. Group anh Cường đưa để bắt đầu:
+- https://www.facebook.com/groups/zalominiapp
+- https://www.facebook.com/groups/httpschuquancaphe.vn
 - Từ khoá: "zalo oa", "zalo mini app", "chăm sóc khách cũ", "khách không quay lại", "chạy ads đắt", "tích xanh zalo", "zns"
+- Tài khoản dùng: **Fanpage riêng** của agent (trên Chrome profile "Agent").
 
 ## Ý tưởng đang xét
 | Ngày | Ý | Bằng chứng nhu cầu | Quyết định |
