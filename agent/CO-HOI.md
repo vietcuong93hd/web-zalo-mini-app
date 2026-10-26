@@ -21,7 +21,7 @@ Agent **tự tìm thêm** group / fanpage / người hỏi công khai theo `KE-H
 - https://www.facebook.com/groups/zalominiapp
 - https://www.facebook.com/groups/httpschuquancaphe.vn
 - Từ khoá: "zalo oa", "zalo mini app", "chăm sóc khách cũ", "khách không quay lại", "chạy ads đắt", "tích xanh zalo", "zns"
-- Tài khoản dùng: **Fanpage riêng** của agent (trên Chrome profile "Agent").
+- Tài khoản dùng: **Fanpage "Nguyễn Viết Cường - Giải pháp Zalo Mini App"** https://www.facebook.com/profile.php?id=100040303340685 (trên Chrome profile "Agent", luôn chuyển sang hồ sơ Page trước khi thao tác).
 
 ## Ý tưởng đang xét
 | Ngày | Ý | Bằng chứng nhu cầu | Quyết định |
