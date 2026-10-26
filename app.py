@@ -2875,6 +2875,8 @@ def _init_agent():
 
 # Khoi tao DB khi module load (cho gunicorn/Railway)
 init_db()
+from repository_posts import sync_repository_posts
+_repository_post_sync = sync_repository_posts(get_db, app.root_path, pg_mode=PG_MODE)
 _init_agent()
 
 if __name__ == '__main__':
@@ -2883,4 +2885,5 @@ if __name__ == '__main__':
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('FLASK_ENV') != 'production'
     app.run(debug=debug, host='0.0.0.0', port=port)
+
 
