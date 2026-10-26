@@ -31,6 +31,7 @@ Mỗi lượt dành tối đa ~20 phút tìm nguồn mới, phần còn lại đ
   - Fanpage **không được chủ động nhắn tin cho người dùng cá nhân** chưa từng nhắn cho Page. Muốn nói chuyện riêng với một người: trả lời bình luận của họ trước và mời họ nhắn Page, hoặc liên hệ qua Zalo OA của doanh nghiệp họ.
   - Một số group không cho Fanpage tham gia / bình luận → ghi chú vào `nguon.md`, bỏ qua group đó.
   - Facebook chặn thao tác nào → ghi lại lý do, không tìm cách lách.
+- Group bắt **tick "đồng ý nội quy"** khi xin vào: agent không được tự đồng ý điều khoản thay anh Cường (hệ thống chặn). Agent điền sẵn câu trả lời, **không bấm Gửi**, rồi gom tất cả group đang chờ vào **một** thẻ duyệt mỗi lượt: "XIN VÀO GROUP: [tên] — [link]". Anh mở Chrome profile Agent, tick đồng ý và bấm Gửi, rồi đóng thẻ.
 - Câu hỏi khi xin vào group: trả lời thật, ngắn: "Fanpage tư vấn Zalo OA / Zalo Mini App cho doanh nghiệp, tham gia để học hỏi và chia sẻ kinh nghiệm." Không cam kết điều gì thay anh Cường.
 
 ## 2. Nhận diện và chấm điểm
