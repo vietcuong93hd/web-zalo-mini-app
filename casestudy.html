@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Case Study — Nguyễn Viết Cường</title>
+{% include 'seo-head.html' %}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +128,7 @@ body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--navy);backgro
     <div>📞 <a href="tel:0826990868">0826.990.868</a> &nbsp;✉️ <a href="mailto:cuongnv@cnv.vn">cuongnv@cnv.vn</a></div>
     <div class="topbar-right">
       <span>💎 Đối tác Kim Cương Zalo</span>
-      <a href="/#booking">Đặt lịch tư vấn →</a>
+      <a href="/#form-lead">Đặt lịch tư vấn →</a>
     </div>
   </div>
 </div>
@@ -137,7 +137,7 @@ body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--navy);backgro
 <nav class="navbar">
   <div class="nav-inner">
     <a href="/" class="nav-brand">
-      <img src="/uploads/avatar.png" onerror="this.style.display='none'" alt="Cường">
+      <img src="/images/img_1.webp" onerror="this.style.display='none'" alt="Cường">
       <div class="nav-brand-text">
         <div class="name">Nguyễn Viết Cường</div>
         <div class="role">Chuyên gia Tư vấn Zalo Marketing</div>
@@ -147,149 +147,46 @@ body{font-family:'Be Vietnam Pro',system-ui,sans-serif;color:var(--navy);backgro
       <a href="/" class="nav-back">← Trang chủ</a>
       <a href="/#services">Dịch vụ</a>
       <a href="/#about">Về tôi</a>
-      <a href="/#booking" class="nav-cta">Đặt lịch tư vấn</a>
+      <a href="/#form-lead" class="nav-cta">Đặt lịch tư vấn</a>
     </div>
   </div>
 </nav>
 
 <!-- HERO — populated by JS -->
-<div id="cs-loading">
-  <div style="max-width:860px;margin:0 auto;padding:60px 24px">
-    <div class="skeleton sk-title"></div>
-    <div class="skeleton sk-line w80"></div>
-    <div class="skeleton sk-line w60"></div>
-  </div>
-</div>
-
-<div id="cs-main" style="display:none">
+<div id="cs-main">
   <!-- Hero cover section -->
   <section class="cs-hero" id="cs-hero">
-    <img class="cs-hero-img" id="cs-hero-img" src="" alt="">
+    {% if post.safe_image %}<img class="cs-hero-img" id="cs-hero-img" src="{{ post.safe_image }}" alt="{{ post.title }}">{% endif %}
     <div class="cs-hero-overlay"></div>
     <div class="cs-hero-content">
-      <div class="cs-industry-tag" id="cs-industry-tag">📋 Case Study</div>
-      <h1 class="cs-hero-title" id="cs-hero-title">Đang tải...</h1>
-      <p class="cs-hero-excerpt" id="cs-hero-excerpt"></p>
-      <div class="cs-hero-meta" id="cs-hero-meta"></div>
+      <div class="cs-industry-tag" id="cs-industry-tag">{{ post.industry or 'Case Study' }}</div>
+      <h1 class="cs-hero-title" id="cs-hero-title">{{ post.title }}</h1>
+      <p class="cs-hero-excerpt" id="cs-hero-excerpt">{{ post.summary }}</p>
+      <div class="cs-hero-meta" id="cs-hero-meta"><span>{{ post.published_display }}</span> · <span>{{ post.read_minutes }} phút đọc</span></div>
     </div>
   </section>
 
   <!-- KPI Bar -->
-  <div class="kpi-bar" id="cs-kpi-bar" style="display:none">
-    <div class="kpi-inner" id="cs-kpi-inner"></div>
-  </div>
+  {% if post.kpis %}<div class="kpi-bar" id="cs-kpi-bar">
+    <div class="kpi-inner" id="cs-kpi-inner">{% for kpi in post.kpis %}<div class="kpi-item">
+      <div class="kpi-val {{ kpi.color if kpi.color in ['green','blue','gold'] else '' }}">{{ kpi.value }}</div>
+      {% if kpi.dir in ['up','down'] %}<div class="kpi-dir {{ kpi.dir }}">{{ '↑ Tăng' if kpi.dir == 'up' else '↓ Giảm' }}</div>{% endif %}
+      <div class="kpi-lbl">{{ kpi.label }}</div>
+    </div>{% endfor %}</div>
+  </div>{% endif %}
 
   <!-- Body content -->
   <div class="cs-body">
-    <div class="cs-content" id="cs-content-area"></div>
+    <div class="cs-content" id="cs-content-area">{{ post.body_html }}</div>
     <!-- CTA -->
     <div class="cs-cta">
       <h3>Doanh nghiệp của bạn muốn kết quả tương tự?</h3>
       <p>Đặt lịch tư vấn miễn phí 30 phút — tôi sẽ audit Zalo và đề xuất lộ trình cụ thể.</p>
-      <a href="/#booking" class="cta-btn">🗓 Đặt lịch tư vấn ngay</a>
+      <a href="/#form-lead" class="cta-btn">🗓 Đặt lịch tư vấn ngay</a>
     </div>
   </div>
 </div>
 
-<div id="cs-error">
-  <div style="max-width:480px;margin:0 auto">
-    <div style="font-size:48px;margin-bottom:16px">😕</div>
-    <h2 style="font-size:22px;margin-bottom:12px">Không tìm thấy case study</h2>
-    <p style="color:var(--text-s);margin-bottom:24px">Bài viết có thể đã bị xóa hoặc đường link sai.</p>
-    <a href="/" style="background:var(--blue);color:#fff;padding:12px 24px;border-radius:10px;text-decoration:none;font-weight:700">← Về trang chủ</a>
-  </div>
-</div>
 
-<script>
-(function(){
-  // Extract slug from URL path: /case-study/<slug>
-  const pathParts = window.location.pathname.split('/');
-  const slug = pathParts[pathParts.length - 1] || pathParts[pathParts.length - 2];
-
-  if(!slug){ showError(); return; }
-
-  fetch('/api/posts/slug/' + encodeURIComponent(slug))
-    .then(r => r.ok ? r.json() : Promise.reject(r.status))
-    .then(renderPost)
-    .catch(() => showError());
-
-  function renderPost(post){
-    document.title = (post.seo_title || post.title) + ' — Nguyễn Viết Cường';
-
-    // Hero
-    if(post.image_url){
-      document.getElementById('cs-hero-img').src = post.image_url;
-      document.getElementById('cs-hero-img').alt = post.title;
-    } else {
-      // No image — simpler background
-      document.getElementById('cs-hero').style.background = 'linear-gradient(135deg,#1F2937,#1e3a5f)';
-    }
-
-    // Industry tag with emoji map
-    const emojiMap = {
-      'Retail':'👗','F&B':'🍜','FMCG':'🛒','Beauty':'💆','Spa':'💆','Healthcare':'🏥',
-      'Automotive':'🚗','Education':'📚','Enterprise':'🏢','B2B':'🤝','Bán lẻ':'👗'
-    };
-    const ind = post.industry || 'Case Study';
-    const emoji = Object.keys(emojiMap).find(k => ind.includes(k));
-    document.getElementById('cs-industry-tag').textContent = (emoji ? emojiMap[emoji]+' ' : '📋 ') + ind;
-
-    document.getElementById('cs-hero-title').textContent = post.title;
-    if(post.excerpt) document.getElementById('cs-hero-excerpt').textContent = post.excerpt;
-
-    // Meta
-    const meta = document.getElementById('cs-hero-meta');
-    const date = post.published_at ? new Date(post.published_at).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}) : '';
-    meta.innerHTML = (date ? `<span class="cs-meta-item">📅 <strong>${date}</strong></span>` : '') +
-      (post.word_count > 0 ? `<span class="cs-meta-item">📖 <strong>${Math.ceil(post.word_count/200)} phút đọc</strong></span>` : '') +
-      (post.tags ? post.tags.split(',').slice(0,3).map(t=>`<span class="cs-meta-item"># ${t.trim()}</span>`).join('') : '');
-
-    // KPI Bar
-    let kpis = [];
-    try{ kpis = JSON.parse(post.kpi_data || '[]'); }catch(e){}
-    if(kpis.length > 0){
-      const bar = document.getElementById('cs-kpi-bar');
-      const inner = document.getElementById('cs-kpi-inner');
-      bar.style.display = 'block';
-      inner.innerHTML = kpis.map(k => `
-        <div class="kpi-item">
-          <div class="kpi-val ${k.color||''}">${k.value}</div>
-          ${k.dir ? `<div class="kpi-dir ${k.dir}">${k.dir==='up'?'↑ Tăng':'↓ Giảm'}</div>` : ''}
-          <div class="kpi-lbl">${k.label}</div>
-        </div>`).join('');
-    }
-
-    // Content
-    const contentEl = document.getElementById('cs-content-area');
-    if(post.content){
-      // Detect if content is HTML or plain text
-      const isHTML = /<[a-z][\s\S]*>/i.test(post.content);
-      if(isHTML){
-        contentEl.innerHTML = post.content;
-      } else {
-        // Convert simple markdown-like text to HTML
-        contentEl.innerHTML = post.content
-          .replace(/^## (.+)$/gm, '<h2>$1</h2>')
-          .replace(/^### (.+)$/gm, '<h3>$1</h3>')
-          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-          .replace(/^> (.+)$/gm, '<blockquote>$1</blockquote>')
-          .replace(/\n\n/g, '</p><p>')
-          .replace(/^/, '<p>').replace(/$/, '</p>');
-      }
-    } else {
-      contentEl.innerHTML = '<p style="color:var(--text-s);font-style:italic">Nội dung đang được cập nhật...</p>';
-    }
-
-    // Show page
-    document.getElementById('cs-loading').style.display = 'none';
-    document.getElementById('cs-main').style.display = 'block';
-  }
-
-  function showError(){
-    document.getElementById('cs-loading').style.display = 'none';
-    document.getElementById('cs-error').style.display = 'block';
-  }
-})();
-</script>
 </body>
 </html>

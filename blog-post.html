@@ -3,49 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title id="page-title">Bài viết — ZaloMiniApp.com</title>
-<meta name="description" id="page-desc" content="">
-<link rel="canonical" id="page-canonical" href="https://www.zalominiapp.com/blog">
-<!-- OG tags populated by JS -->
-<meta property="og:type" content="article">
-<meta property="og:site_name" content="ZaloMiniApp.com">
-<meta property="og:image" content="https://www.zalominiapp.com/og-image.png">
-<!-- Schema.org structured data — populated by JS -->
-<script type="application/ld+json" id="schema-person">
-{
-  "@context": "https://schema.org",
-  "@type": "Person",
-  "name": "Nguyễn Việt Cường",
-  "alternateName": "Cuong CNV",
-  "jobTitle": "Zalo Marketing Consultant",
-  "description": "Chuyên gia tư vấn Zalo Marketing với 5+ năm kinh nghiệm triển khai Zalo Mini App, ZNS và CDP Marketing Automation cho 200+ doanh nghiệp SME tại Việt Nam.",
-  "url": "https://www.zalominiapp.com",
-  "image": "https://www.zalominiapp.com/uploads/avt.png",
-  "email": "cuong93hd3@gmail.com",
-  "sameAs": [
-    "https://zalo.me/0833681368",
-    "https://www.facebook.com/cuongcnv",
-    "https://www.zalominiapp.com/about"
-  ],
-  "knowsAbout": [
-    "Zalo Marketing",
-    "Zalo Mini App",
-    "Zalo OA",
-    "ZNS Zalo Notification Service",
-    "CDP Marketing Automation",
-    "CRM cho doanh nghiệp vừa và nhỏ",
-    "Loyalty Program",
-    "Digital Marketing Việt Nam"
-  ],
-  "worksFor": {
-    "@type": "Organization",
-    "name": "ZaloMiniApp.com",
-    "url": "https://www.zalominiapp.com"
-  }
-}
-</script>
-<script type="application/ld+json" id="schema-article"></script>
-<script type="application/ld+json" id="schema-faq"></script>
+{% include 'seo-head.html' %}
 <!-- Google Analytics GA4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-10513P8FER"></script>
 <script>
@@ -193,7 +151,7 @@ footer a{color:rgba(255,255,255,.8)}
 <div class="topbar">
   <div class="inner">
     <div class="topbar-left">
-      <span>📞 <a href="tel:+840826990868">0826.990.868</a></span>
+      <span>📞 <a href="tel:+84826990868">0826.990.868</a></span>
       <span>✉️ <a href="mailto:cuongnv@cnv.vn">cuongnv@cnv.vn</a></span>
     </div>
     <div class="topbar-right">
@@ -207,7 +165,7 @@ footer a{color:rgba(255,255,255,.8)}
 <nav class="navbar">
   <div class="inner">
     <a href="/" class="nav-logo">
-      <img class="nav-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'nav-avatar\'>C</div>'">
+      <img class="nav-avatar" src="/images/img_1.webp" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'nav-avatar\'>C</div>'">
       <div>
         <div class="nav-name">Nguyễn Viết Cường</div>
         <div class="nav-title">Chuyên gia Zalo Marketing</div>
@@ -216,41 +174,45 @@ footer a{color:rgba(255,255,255,.8)}
     <div class="nav-menu">
       <a href="/" class="nav-link">Trang chủ</a>
       <a href="/blog" class="nav-link">Blog</a>
-      <a href="/audit.html" class="nav-link">Zalo Audit</a>
+      <a href="/audit" class="nav-link">Kiểm tra Zalo OA</a>
     </div>
     <button class="nav-cta" onclick="openConsult()">Đặt lịch tư vấn</button>
   </div>
 </nav>
 
 <!-- CONTENT -->
-<div id="post-loading" class="post-loading">Đang tải bài viết...</div>
 
-<div id="post-body" style="display:none">
+
+<div id="post-body">
   <div class="post-wrap">
     <article class="post">
       <div class="breadcrumb">
-        <a href="/">Trang chủ</a> › <a href="/blog">Blog</a> › <span id="bc-title">...</span>
+        <a href="/">Trang chủ</a> › <a href="/blog">Blog</a> › <span id="bc-title">{{ post.title }}</span>
       </div>
       <header class="post-header">
         <div class="post-tags">
-          <span class="post-tag" id="post-industry"></span>
-          <span class="post-tag gold" id="post-kw"></span>
+          <span class="post-tag" id="post-industry">{{ post.industry or 'Zalo' }}</span>
+          {% if post.focus_keyword %}<span class="post-tag gold" id="post-kw">{{ post.focus_keyword }}</span>{% endif %}
         </div>
-        <h1 class="post-title" id="post-title"></h1>
+        <h1 class="post-title" id="post-title">{{ post.title }}</h1>
         <div class="post-meta">
           <div class="post-author">
-            <img class="post-author-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'post-author-avatar\'>C</div>'">
+            <img class="post-author-avatar" src="/images/img_1.webp" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'post-author-avatar\'>C</div>'">
             <div class="post-author-info">
               <strong>Nguyễn Viết Cường</strong>
               <span>Giám đốc KD Miền Bắc · CNV CDP</span>
             </div>
           </div>
-          <span class="post-stat">📅 <span id="post-date"></span></span>
-          <span class="post-stat">⏱ <span id="post-read"></span></span>
-          <span class="post-stat">👁 <span id="post-views"></span> lượt xem</span>
+          <span class="post-stat">📅 <span id="post-date">{{ post.published_display }}</span></span>
+          <span class="post-stat">⏱ <span id="post-read">{{ post.read_minutes }} phút</span></span>
+          <span class="post-stat">👁 <span id="post-views">{{ post.views or 0 }}</span> lượt xem</span>
         </div>
       </header>
-      <div class="post-content" id="post-content"></div>
+      <div class="post-content" id="post-content">{{ post.body_html }}
+        {% if post.faqs %}<div class="faq-block"><h2>Câu hỏi thường gặp</h2>
+          {% for faq in post.faqs %}<details class="faq-item"><summary>{{ faq.q }}</summary><div class="faq-ans">{{ faq.a }}</div></details>{% endfor %}
+        </div>{% endif %}
+      </div>
       <div class="post-share">
         <span>Chia sẻ:</span>
         <button class="share-btn zalo" onclick="shareZalo()">💙 Zalo</button>
@@ -258,7 +220,7 @@ footer a{color:rgba(255,255,255,.8)}
         <button class="share-btn" onclick="copyLink()">🔗 Copy link</button>
       </div>
       <div class="author-box">
-        <img class="author-box-avatar" src="/uploads/avt.png" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'author-box-avatar\'>C</div>'">
+        <img class="author-box-avatar" src="/images/img_1.webp" alt="Nguyễn Viết Cường" onerror="this.outerHTML='<div class=\'author-box-avatar\'>C</div>'">
         <div>
           <div class="author-box-name">Nguyễn Viết Cường</div>
           <div class="author-box-title">Giám đốc Kinh doanh Miền Bắc · CNV CDP</div>
@@ -277,7 +239,9 @@ footer a{color:rgba(255,255,255,.8)}
       <div class="sidebar-card">
         <h3>Bài viết liên quan</h3>
         <div class="related-list" id="related-list">
-          <div style="color:#9CA3AF;font-size:13px">Đang tải...</div>
+          {% for item in related %}<div class="related-item"><span class="related-icon" aria-hidden="true">📝</span><div>
+            <a href="{{ item.public_path }}">{{ item.title }}</a><div class="ri-date">{{ item.published_display }}</div>
+          </div></div>{% else %}<p>Chưa có bài liên quan.</p>{% endfor %}
         </div>
       </div>
       <div class="sidebar-card">
@@ -287,7 +251,7 @@ footer a{color:rgba(255,255,255,.8)}
           <a href="/" style="font-size:13.5px;color:#1F2937;display:flex;gap:8px;align-items:center"><span>📢</span> Zalo OA & Broadcast</a>
           <a href="/" style="font-size:13.5px;color:#1F2937;display:flex;gap:8px;align-items:center"><span>🔔</span> ZNS Automation</a>
           <a href="/" style="font-size:13.5px;color:#1F2937;display:flex;gap:8px;align-items:center"><span>📊</span> CDP Marketing</a>
-          <a href="/audit.html" style="font-size:13.5px;color:#1A56DB;font-weight:700;display:flex;gap:8px;align-items:center"><span>🎯</span> Audit Zalo miễn phí</a>
+          <a href="/audit" style="font-size:13.5px;color:#1A56DB;font-weight:700;display:flex;gap:8px;align-items:center"><span>🎯</span> Audit Zalo miễn phí</a>
         </div>
       </div>
     </aside>
@@ -330,113 +294,6 @@ footer a{color:rgba(255,255,255,.8)}
 </div>
 
 <script>
-// Lấy slug từ URL
-const slug = location.pathname.replace('/blog/','').replace(/\/$/,'');
-
-function formatDate(str){
-  if(!str) return '';
-  try { return new Date(str).toLocaleDateString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric'}); }
-  catch(e){ return ''; }
-}
-
-function renderContent(raw){
-  if(!raw) return '';
-  // Nếu đã có thẻ HTML thì render thẳng
-  if(/<[a-z][\s\S]*>/i.test(raw)) return raw;
-  // Plain text: tách đoạn theo dòng trống hoặc dấu ----
-  return raw
-    .replace(/\r\n/g,'\n')
-    .split(/\n{2,}|-{4,}/)
-    .map(p => p.trim())
-    .filter(p => p.length > 0)
-    .map(p => `<p>${p.replace(/\n/g,'<br>')}</p>`)
-    .join('');
-}
-
-async function loadPost(){
-  try {
-    const r = await fetch(`/api/posts/slug/${slug}`);
-    if(!r.ok){ document.getElementById('post-loading').innerHTML='<h2>Bài viết không tồn tại</h2><p><a href="/blog">← Về danh sách</a></p>'; return; }
-    const p = await r.json();
-
-    // SEO
-    document.getElementById('page-title').textContent = (p.seo_title || p.title) + ' — ZaloMiniApp.com';
-    document.getElementById('page-desc').setAttribute('content', p.seo_description || p.excerpt || '');
-    document.getElementById('page-canonical').setAttribute('href', `https://www.zalominiapp.com/blog/${p.slug}`);
-
-    // Schema Article (cập nhật thẻ đã có sẵn trong <head>)
-    const author = {"@type":"Person","name":"Cuong CNV","url":"https://www.zalominiapp.com","image":"https://www.zalominiapp.com/uploads/avt.png"};
-    const articleSchema = {
-      "@context":"https://schema.org","@type":"Article",
-      "headline": p.seo_title || p.title,
-      "description": p.seo_description || p.excerpt || '',
-      "author": author,
-      "publisher":{"@type":"Organization","name":"ZaloMiniApp.com","url":"https://www.zalominiapp.com","logo":{"@type":"ImageObject","url":"https://www.zalominiapp.com/uploads/avt.png"}},
-      "datePublished": (p.published_at || p.created_at || '').slice(0,10),
-      "dateModified": (p.updated_at || p.created_at || '').slice(0,10),
-      "image": p.image_url || "https://www.zalominiapp.com/og-image.png",
-      "mainEntityOfPage": {"@type":"WebPage","@id":`https://www.zalominiapp.com/blog/${p.slug}`},
-      "keywords": p.tags || p.focus_keyword || '',
-      "wordCount": p.word_count || 0
-    };
-    document.getElementById('schema-article').textContent = JSON.stringify(articleSchema);
-
-    // FAQ Schema — parse trước, render SAU khi set content
-    let faqItems = [];
-    try { faqItems = p.faq_data ? (typeof p.faq_data === 'string' ? JSON.parse(p.faq_data) : p.faq_data) : []; } catch(e){}
-    if(faqItems && faqItems.length > 0){
-      const faqSchema = {
-        "@context":"https://schema.org","@type":"FAQPage",
-        "mainEntity": faqItems.map(q=>({
-          "@type":"Question","name":q.q,
-          "acceptedAnswer":{"@type":"Answer","text":q.a}
-        }))
-      };
-      document.getElementById('schema-faq').textContent = JSON.stringify(faqSchema);
-    }
-
-    // Render
-    const displayTitle = p.title.toUpperCase() === p.title ? p.title.charAt(0).toUpperCase() + p.title.slice(1).toLowerCase() : p.title;
-    document.getElementById('bc-title').textContent = displayTitle;
-    document.getElementById('post-industry').textContent = p.industry || 'Zalo';
-    document.getElementById('post-kw').textContent = p.focus_keyword || '';
-    if (!p.focus_keyword) document.getElementById('post-kw').style.display='none';
-    document.getElementById('post-title').textContent = displayTitle;
-    document.getElementById('post-date').textContent = formatDate(p.published_at || p.created_at);
-    document.getElementById('post-read').textContent = Math.max(1,Math.round((p.word_count||500)/200)) + ' phút';
-    document.getElementById('post-views').textContent = (p.views||0).toLocaleString('vi-VN');
-    document.getElementById('post-content').innerHTML = renderContent(p.content || '');
-    // Append FAQ block sau khi content đã set
-    if(faqItems && faqItems.length > 0){
-      const faqHtml = `<div class="faq-block"><h2>Câu hỏi thường gặp</h2>${faqItems.map(q=>`<details class="faq-item"><summary>${q.q}</summary><div class="faq-ans">${q.a}</div></details>`).join('')}</div>`;
-      document.getElementById('post-content').insertAdjacentHTML('beforeend', faqHtml);
-    }
-
-    document.getElementById('post-loading').style.display='none';
-    document.getElementById('post-body').style.display='block';
-
-    loadRelated(p.industry, p.id);
-  } catch(e) {
-    document.getElementById('post-loading').textContent = 'Không thể tải bài viết.';
-  }
-}
-
-async function loadRelated(industry, currentId){
-  try {
-    const r = await fetch(`/api/posts?status=published&limit=10`);
-    const posts = await r.json();
-    const related = (Array.isArray(posts) ? posts : posts.posts || [])
-      .filter(p => p.id !== currentId)
-      .slice(0, 5);
-    document.getElementById('related-list').innerHTML = related.length
-      ? related.map(p=>`<div class="related-item"><span class="related-icon">📝</span><div>
-          <a href="/blog/${p.slug}">${p.title}</a>
-          <div class="ri-date">${formatDate(p.published_at||p.created_at)}</div>
-        </div></div>`).join('')
-      : '<div style="color:#9CA3AF;font-size:13px">Chưa có bài liên quan.</div>';
-  } catch(e){}
-}
-
 // Share
 function shareZalo(){ window.open(`https://zalo.me/share?url=${encodeURIComponent(location.href)}`,'_blank'); }
 function shareFb(){ window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}`,'_blank'); }
@@ -460,7 +317,8 @@ async function submitConsult(){
   document.getElementById('consult-success-inner').style.display='block';
 }
 
-loadPost();
+
 </script>
 </body>
 </html>
+
