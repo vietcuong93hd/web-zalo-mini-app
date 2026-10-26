@@ -2141,7 +2141,8 @@ _AGENT_DEFAULT_KV = {
         {'name': 'Kiểm tra sức khoẻ Zalo OA', 'price': 'Miễn phí', 'url': '/audit', 'status': 'Đang chạy'},
         {'name': 'Báo cáo Audit chi tiết — nhận ngay sau khi thanh toán', 'price': '299.000đ', 'url': '/audit-report', 'status': 'Đang bán', 'pay': 'report'},
         {'name': 'Audit Pro — chuyên gia soi OA + lộ trình 90 ngày', 'price': '3.000.000đ', 'url': '/audit', 'status': 'Đang bán', 'pay': 'audit_pro'},
-        {'name': 'Zalo Mini App / CNV CDP — tư vấn triển khai', 'price': 'Theo báo giá', 'url': '/', 'status': 'Anh Cường chốt trực tiếp'},
+        {'name': 'Khởi tạo Zalo OA — setup chiến lược, bàn giao trong 10 ngày', 'price': '2.000.000đ', 'url': '/#services', 'status': 'Đang bán', 'pay': 'oa_setup', 'emo': '📣'},
+        {'name': 'Zalo Mini App / CNV CDP — tư vấn triển khai', 'price': 'Theo báo giá', 'url': '/', 'status': 'Anh Cường chốt trực tiếp', 'emo': '📱'},
     ], ensure_ascii=False),
 }
 
@@ -2552,6 +2553,8 @@ BANK_ACCOUNT_NAME = os.environ.get('BANK_ACCOUNT_NAME', 'NGUYEN VIET CUONG')
 PAY_PRODUCTS = {
     'report': {'name': 'Báo cáo Audit Zalo OA chi tiết', 'amount': 299000, 'lead_note': 'audit_report_299k'},
     'audit_pro': {'name': 'Audit Zalo OA Chuyên Nghiệp', 'amount': 3000000, 'lead_note': 'audit_pro_3tr'},
+    # Dịch vụ không cần làm bài kiểm tra trước: khách tự điền tên + SĐT + công ty
+    'oa_setup': {'name': 'Khởi tạo Zalo OA', 'amount': 2000000, 'lead_note': '', 'needs_audit': False},
 }
 _CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # bỏ O/0/I/1 cho khỏi gõ nhầm
 _CODE_RE = re.compile(r'CNV[A-HJ-NP-Z2-9]{6}')
@@ -2578,7 +2581,7 @@ def _order_public(o):
            'auto_confirm': bool(SEPAY_API_KEY),
            'qr_url': _qr_url(o['amount'], o['code']),
            'bank': {'bank_id': BANK_ID, 'account': BANK_ACCOUNT, 'name': BANK_ACCOUNT_NAME}}
-    if o['status'] == 'paid':
+    if o['status'] == 'paid' and o['audit_lead_id']:  # đơn dịch vụ không có báo cáo audit
         out['report_url'] = f"/audit-report?t={o['token']}"
     return out
 
@@ -2594,6 +2597,8 @@ def pay_create():
         return jsonify({'error': 'Sản phẩm không hợp lệ'}), 400
     if not phone:
         return jsonify({'error': 'Thiếu SĐT'}), 400
+    if not PAY_PRODUCTS[product].get('needs_audit', True):
+        return _pay_create_service(product, phone, client_key, d)
     conn = get_db()
     try:
         lead = conn.execute("SELECT id, name, company FROM audit_leads WHERE phone=? ORDER BY id DESC LIMIT 1", (phone,)).fetchone()
@@ -2618,6 +2623,37 @@ def pay_create():
         conn.execute("INSERT INTO pay_orders (code, token, product, amount, audit_lead_id, name, phone, company, status, client_key, created_at) "
                      "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
                      (code, token, product, amount, lead['id'], lead['name'], phone, lead['company'], 'pending', client_key, _vn_iso()))
+        conn.commit()
+        row = conn.execute("SELECT * FROM pay_orders WHERE code=?", (code,)).fetchone()
+    finally:
+        conn.close()
+    return jsonify(_order_public(row)), 201
+
+
+def _pay_create_service(product, phone, client_key, d):
+    """Đơn dịch vụ (vd Khởi tạo Zalo OA): không gắn lead audit, lưu thêm vào bảng leads để anh Cường gọi."""
+    name = (d.get('name') or '').strip()[:80]
+    company = (d.get('company') or '').strip()[:120]
+    if not name or not company:
+        return jsonify({'error': 'Thiếu tên hoặc tên doanh nghiệp'}), 400
+    phone = phone.replace(' ', '').replace('.', '')
+    if not re.fullmatch(r'(\+?84|0)\d{9,10}', phone):
+        return jsonify({'error': 'Số điện thoại chưa đúng'}), 400
+    p = PAY_PRODUCTS[product]
+    conn = get_db()
+    try:
+        if len(client_key) >= 16:
+            existing = conn.execute(
+                "SELECT * FROM pay_orders WHERE client_key=? AND product=? AND phone=? AND status='pending' ORDER BY id DESC LIMIT 1",
+                (client_key, product, phone)).fetchone()
+            if existing:
+                return jsonify(_order_public(existing))
+        code, token = _new_order_code(conn), _secrets.token_urlsafe(16)
+        conn.execute("INSERT INTO pay_orders (code, token, product, amount, audit_lead_id, name, phone, company, status, client_key, created_at) "
+                     "VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                     (code, token, product, p['amount'], None, name, phone, company, 'pending', client_key, _vn_iso()))
+        conn.execute("INSERT INTO leads (phone, name, source, notes, landing_page) VALUES (?,?,?,?,?)",
+                     (phone, name, 'website', f"[Brand: {company}] Đặt {p['name']} · đơn {code}", '/ai-nhat-ky'))
         conn.commit()
         row = conn.execute("SELECT * FROM pay_orders WHERE code=?", (code,)).fetchone()
     finally:
@@ -2653,7 +2689,7 @@ def pay_claim(token):
                          ('other', 'bank', o['name'] or o['phone'],
                           f"ĐỐI SOÁT: khách báo đã chuyển {o['amount']:,}đ cho đơn {o['code']} ({p['name']}). ".replace(',', '.') +
                           "Kiểm tra tài khoản Techcombank → admin → Thanh toán → Xác nhận tay.",
-                          f"{o['phone']} · {o['company'] or ''} · lead #{o['audit_lead_id']}", 'pending', now))
+                          f"{o['phone']} · {o['company'] or ''}" + (f" · lead #{o['audit_lead_id']}" if o['audit_lead_id'] else ''), 'pending', now))
             conn.commit()
     finally:
         conn.close()
@@ -2679,11 +2715,12 @@ def _mark_order_paid(conn, order, paid_amount, sepay_id, source):
     conn.execute("INSERT INTO agent_log (day, kind, text, public, created_at) VALUES (?,?,?,?,?)",
                  (_vn_now().strftime('%Y-%m-%d'), 'money',
                   f"Có 1 đơn {p['name']} {money}, tiền đã về tài khoản", 1, now))
-    if o['product'] == 'audit_pro':
+    if o['product'] != 'report':  # dịch vụ làm tay → bàn giao anh Cường gọi khách
+        todo = 'chốt lịch audit' if o['product'] == 'audit_pro' else 'bắt đầu dự án'
         conn.execute("INSERT INTO agent_approvals (kind, channel, target_name, content, context, status, created_at) VALUES (?,?,?,?,?,?,?)",
                      ('other', 'phone', o['name'] or o['phone'],
-                      f"BÀN GIAO: khách đã thanh toán Audit Pro {money} — gọi {o['phone']} để chốt lịch audit.",
-                      f"Đơn {o['code']} · {o['company'] or ''} · lead #{o['audit_lead_id']}", 'pending', now))
+                      f"BÀN GIAO: khách đã thanh toán {p['name']} {money} — gọi {o['phone']} để {todo}.",
+                      f"Đơn {o['code']} · {o['company'] or ''}" + (f" · lead #{o['audit_lead_id']}" if o['audit_lead_id'] else ''), 'pending', now))
 
 
 @app.route('/api/pay/sepay', methods=['POST'])

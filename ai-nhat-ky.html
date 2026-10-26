@@ -442,8 +442,12 @@ form .btn3d{justify-self:start}
     <div class="pay-h" id="pay-h"></div>
     <div class="pay-amt" id="pay-amt"></div>
     <div id="pay-step1">
-      <div class="pay-p">Nhập số điện thoại bạn đã dùng khi làm <b>bài kiểm tra sức khoẻ Zalo OA</b> để nhận mã QR thanh toán.</div>
+      <div class="pay-p" id="pay-intro"></div>
       <form id="pay-form">
+        <div id="pay-svc-fields" style="display:none;flex-direction:column;gap:10px;margin-bottom:10px">
+          <input id="pay-name" maxlength="80" placeholder="Họ tên" autocomplete="name">
+          <input id="pay-company" maxlength="120" placeholder="Tên doanh nghiệp / thương hiệu" autocomplete="organization">
+        </div>
         <input id="pay-phone" type="tel" inputmode="tel" maxlength="15" placeholder="Số điện thoại, ví dụ 0912345678" autocomplete="tel" required>
         <div class="pay-err" id="pay-err"></div>
         <div class="pay-actions">
@@ -733,7 +737,7 @@ async function load(){
   document.getElementById('products').innerHTML = (d.products||[]).map((p, i) => `
     <a class="item" href="${esc(p.url||'#')}"${p.pay ? ` data-pay="${esc(p.pay)}" data-name="${esc(p.name)}" data-price="${esc(p.price||'')}"` : ''}>
       ${i === 1 ? '<span class="item-tag">HOT</span>' : ''}
-      <span class="item-emo">${SHOP_EMO[i % SHOP_EMO.length]}</span>
+      <span class="item-emo">${esc(p.emo || SHOP_EMO[i % SHOP_EMO.length])}</span>
       <span class="item-name">${esc(p.name)}</span>
       <span class="item-status">● ${esc(p.status||'')}</span>
       <span class="item-price">${esc(p.price||'')}</span>
@@ -794,6 +798,7 @@ document.getElementById('sug-form').addEventListener('submit', async e => {
 
 // ── Mua sản phẩm trả phí: nhập SĐT đã làm kiểm tra → hiện QR → chờ anh Cường xác nhận ──
 let payProduct = null, payOrder = null, payTimer = null;
+const PAY_NEEDS_AUDIT = ['report', 'audit_pro'];
 const $p = id => document.getElementById(id);
 
 function payClientKey(){
@@ -819,6 +824,12 @@ function openPay(product, name, price){
   $p('pay-err').textContent = ''; $p('pay-audit').style.display = 'none';
   $p('pay-audit').href = '/audit?buy=' + encodeURIComponent(product);
   $p('pay-sample').style.display = product === 'report' ? '' : 'none';
+  // Gói audit cần SĐT đã làm kiểm tra; gói dịch vụ (oa_setup) chỉ cần tên + công ty + SĐT
+  const svc = !PAY_NEEDS_AUDIT.includes(product);
+  $p('pay-svc-fields').style.display = svc ? 'flex' : 'none';
+  $p('pay-intro').innerHTML = svc
+    ? 'Để lại thông tin để nhận mã QR thanh toán. Anh Cường gọi lại trong 2 giờ làm việc sau khi nhận tiền để bắt đầu dự án.'
+    : 'Nhập số điện thoại bạn đã dùng khi làm <b>bài kiểm tra sức khoẻ Zalo OA</b> để nhận mã QR thanh toán.';
   $p('pay-go').disabled = false; $p('pay-go').textContent = 'Lấy mã QR →';
   $p('pay-ov').classList.add('show');
   try { $p('pay-phone').value = JSON.parse(localStorage.getItem('cnv_audit') || '{}').phone || ''; } catch(e) {}
@@ -834,12 +845,14 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') closePay(); 
 $p('pay-form').addEventListener('submit', async e => {
   e.preventDefault();
   const phone = $p('pay-phone').value.replace(/[\s.]/g, '');
+  const name = $p('pay-name').value.trim(), company = $p('pay-company').value.trim();
+  if (!PAY_NEEDS_AUDIT.includes(payProduct) && (!name || !company)) { $p('pay-err').textContent = 'Vui lòng điền họ tên và tên doanh nghiệp.'; return; }
   if (!/^(\+?84|0)\d{9,10}$/.test(phone)) { $p('pay-err').textContent = 'Số điện thoại chưa đúng.'; return; }
   const btn = $p('pay-go');
   btn.disabled = true; btn.textContent = 'Đang tạo mã…'; $p('pay-err').textContent = '';
   try {
     const r = await fetch('/api/pay/create', {method: 'POST', headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({product: payProduct, phone, client_key: payClientKey()})});
+      body: JSON.stringify({product: payProduct, phone, name, company, client_key: payClientKey()})});
     const o = await r.json();
     if (r.status === 404) {
       $p('pay-err').textContent = 'Số này chưa làm bài kiểm tra. Làm 2 phút, xong sẽ hiện ngay mã QR.';
