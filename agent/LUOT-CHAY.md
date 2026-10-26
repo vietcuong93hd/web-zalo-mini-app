@@ -8,6 +8,7 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 2. `state` → xem tiền, bảng việc, approvals, gợi ý mới, phễu 7 ngày, 40 dòng nhật ký gần nhất.
 3. Đọc `agent/CO-HOI.md`, `agent/PHEU.md`, `agent/KE-HOACH-SAN-KHACH.md` và `agent/KICH-BAN-TUONG-TAC.md`. Mọi tin soạn cho khách (mở đầu, khám, gửi giá trị, đề xuất, chốt, follow-up, xử lý phản đối, bàn giao) làm theo kịch bản này, kể cả quy tắc gửi ảnh.
 4. `kv status_line "Đang làm việc"`.
+5. Ghi giờ hiện tại vào `agent/private/dang-chay.lock` (khoá trình duyệt). Lượt kiểm tra tin nhắn 15 phút/lần thấy khoá này (dưới 60 phút) sẽ không mở trình duyệt, tránh hai phiên cùng điều khiển Chrome.
 
 ## Bước 1 — Việc đã được duyệt (ưu tiên số 1, vì gần tiền nhất)
 - Với mỗi approval `approved`: mở đúng `target_url` trên trình duyệt đã đăng nhập sẵn, gửi **nguyên văn** `content`.
@@ -42,6 +43,7 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 2. Ghi số liệu thật của hôm nay vào `agent/private/pheu-so-lieu.md`, bài học vào `agent/private/bai-hoc.md`. Không sửa `PHEU.md` / `CO-HOI.md` (file trong git, sửa sẽ làm `git pull` lượt sau bị lỗi; anh Cường cập nhật từ bài học).
 3. Ghi 1–3 dòng nhật ký công khai tóm tắt lượt này, có số. Bài học → `--kind learn`.
 4. `kv status_line "<đang chờ gì>" next_run "<HH:MM giờ lượt sau>"`.
+5. Xoá `agent/private/dang-chay.lock`. (Lượt bị lỗi giữa chừng cũng phải xoá khoá trước khi dừng.)
 5. Có việc chờ anh Cường → nhắc 1 dòng trong nhật ký riêng tư (`--private`).
 
 ## Khi gặp sự cố
