@@ -16,6 +16,13 @@
 
 Mỗi lượt dành tối đa ~20 phút tìm nguồn mới, phần còn lại để chăm khách đã có. Ưu tiên ngành theo thứ tự ở mục 0.
 
+### Thứ tự tìm (tìm bài trước, vào group sau)
+1. **Tìm từ khoá trên toàn Facebook** (ô tìm kiếm → tab **Bài viết**, bật lọc **Bài viết gần đây / năm nay**): không cần vào group vẫn thấy bài công khai trong group công khai, fanpage và trang cá nhân. Từ khoá dạng câu người ta hay hỏi: "làm zalo oa", "zalo mini app giá", "phần mềm tích điểm", "khách không quay lại", "chạy ads đắt quá", "giữ chân khách quán cafe", "mở thêm chi nhánh", "tìm đại lý", ghép với ngành ưu tiên.
+2. **Tìm qua Google** khi Facebook trả ít kết quả: `site:facebook.com "zalo oa" quán`, `site:facebook.com "tích điểm" spa`… chỉ lấy bài trong 30 ngày.
+3. **Đọc feed "Bài viết mới"** của các group đã tham gia (không tìm theo từ khoá trong group lớn, vì ra toàn bài cũ).
+
+Chỉ xin vào group khi: bài có khách tiềm năng nằm trong group đó (cần là thành viên mới bình luận được), hoặc group liên tục xuất hiện trong kết quả tìm kiếm với nhiều bài đúng ngành. Không xin vào group chỉ vì group đông.
+
 | Nguồn | Cách tìm | Giữ lại nếu |
 |---|---|---|
 | **Group Facebook** | Bắt đầu từ `facebook.com/groups/zalominiapp`, `facebook.com/groups/httpschuquancaphe.vn`. Tìm thêm bằng từ khoá theo ngành: F&B ("chủ quán cafe", "chủ nhà hàng", "kinh doanh F&B", "nhượng quyền trà sữa"), Bán lẻ ("chủ shop", "kinh doanh bán lẻ", "chủ cửa hàng"), Sản xuất ("nhà phân phối", "đại lý cấp 1", "doanh nghiệp sản xuất"), Nha khoa ("chủ phòng khám nha khoa", "marketing nha khoa"), Giáo dục ("trung tâm tiếng Anh", "chủ trung tâm giáo dục"); và chủ đề Zalo ("zalo oa", "zalo mini app", "zns", "chăm sóc khách hàng cũ"). Xem mục "group liên quan" của mỗi group tốt. | ≥ 5.000 thành viên, có bài mới mỗi ngày, thành viên phần lớn là **chủ doanh nghiệp / quản lý**, không phải group toàn rao vặt |
