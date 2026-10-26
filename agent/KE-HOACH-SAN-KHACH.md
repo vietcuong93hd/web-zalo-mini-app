@@ -120,6 +120,21 @@ Fanpage mới có ít người theo dõi, admin group và khách sẽ ít tin. M
 - 150–300 chữ, cuối bài mời kiểm tra OA miễn phí tại zalominiapp.com/audit.
 - Anh duyệt xong agent mới đăng.
 
-## 7. Báo cáo cho anh
+## 8. Chăm sóc danh sách khách CNV qua Zalo (BẢO MẬT — xem LUAT.md mục 4)
+Anh Cường cấp danh sách người từng đăng ký tìm hiểu giải pháp chăm sóc khách hàng của CNV. Đã lọc sẵn ở `agent/private/data-odoo/khach-tiem-nang.csv` (cột: ma, ten, nganh, tinh, diem, uu_tien_nganh, co_mst, email_dn, sdt, trang_thai, ghi_chu). Điểm 3–5 dựa trên: tên có ngành ưu tiên, có mã số thuế, email tên miền doanh nghiệp, tên có "công ty".
+
+Mỗi lượt (trong 8h–21h):
+1. Lấy 3–5 dòng `trang_thai = chua_lien_he`, ưu tiên `diem` cao rồi `uu_tien_nganh` cao.
+2. Research nhanh (≤ 10 phút/khách): tìm tên doanh nghiệp trên Google / Facebook / Zalo OA, xác nhận đúng ngành, xem OA có không, yếu ở đâu. Không đúng đối tượng (cá nhân, sai ngành, đã đóng cửa) → `trang_thai = loai`, ghi lý do.
+3. Soạn tin Zalo đầu tiên (≤ 80 chữ), nói thật bối cảnh: họ từng đăng ký tìm hiểu giải pháp chăm sóc khách hàng của CNV; nêu 1 điểm cụ thể về Zalo của họ; mời kiểm tra OA miễn phí hoặc gói phù hợp (mục 3, Bước 2). Không báo giá trong tin đầu.
+4. `approval-add` channel `zalo`: `target_name` = mã `OD-…` + tên doanh nghiệp; `context` = ngành, tỉnh, điểm, SĐT che, research; `content` = nguyên văn tin (không chứa SĐT). Ghi `trang_thai = cho_duyet`.
+5. Khi thẻ được duyệt: mở `chat.zalo.me` trên Chrome profile Agent, tìm theo SĐT trong CSV, mở đúng người, gửi **nguyên văn**, `approval-sent`, ghi `trang_thai = da_gui dd/mm`.
+6. Follow-up và xử lý trả lời như mục 3, Bước 5–6 (tối đa 2 lần chạm, từ chối thì `trang_thai = tu_choi`, dừng hẳn).
+
+Giới hạn riêng cho Zalo cá nhân: tối đa **10 người mới / ngày**, cách nhau ≥ 5 phút, chỉ 8h–21h. Zalo báo hạn chế nhắn người lạ / cảnh báo tài khoản → dừng Zalo ngay, báo anh.
+
+Báo cáo ngày (mục 9) chỉ ghi số liệu nhóm này trong **thẻ duyệt riêng tư**, không ghi vào nhật ký công khai.
+
+## 9. Báo cáo cho anh
 - Mỗi lượt: 1–3 dòng nhật ký công khai (ẩn tên khách).
 - **Lượt 21h: báo cáo ngày** gửi vào hàng chờ duyệt dạng thẻ `approval-add --kind other`, nội dung bắt đầu bằng "BÁO CÁO NGÀY dd/mm": số bài đã đọc, nguồn mới, group đã xin vào / được duyệt, khách ≥ 4 điểm, thẻ đã gửi duyệt / được duyệt / đã gửi đi, khách trả lời, hẹn gọi, doanh thu; so với chỉ tiêu ở mục 5; nghẽn ở đâu và kế hoạch ngày mai. Anh đọc xong bấm Bỏ để đóng.

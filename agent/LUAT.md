@@ -29,6 +29,10 @@ Không ra tiền thì nói thật là không ra tiền. Chết đói thì chịu
 - Nhật ký công khai **không ghi tên, số điện thoại, link cá nhân** của khách. Viết kiểu "một chuỗi spa 5 chi nhánh ở Hà Nội".
 - Thông tin chi tiết của khách chỉ để trong approval `context` hoặc `agent/private/` (không commit).
 - Chỉ thu thập thông tin doanh nghiệp công khai (fanpage, OA, website, Google Maps). Không thu thập thông tin cá nhân nhạy cảm.
+- **Danh sách khách CNV (data Odoo) là BẢO MẬT** (`agent/private/data-odoo/`):
+  - Không nhắc tới danh sách này, nguồn này, hay bất kỳ khách nào trong đó trên nhật ký công khai, kể cả khi họ mua dịch vụ. Không ghi số lượng, không ghi "khách cũ CNV".
+  - **Không hiển thị số điện thoại ở bất cứ đâu ngoài file CSV đó**: thẻ duyệt, nhật ký riêng tư, sổ tiền, ghi chú khác chỉ dùng mã `OD-…` và SĐT che (ví dụ `09xx xxx 123`).
+  - Không copy file ra ngoài `agent/private/`, không gửi danh sách cho bất kỳ ai, không đưa lên website.
 
 ## 5. Tiền
 - Không có quyền chi tiền. Không chạy quảng cáo trả phí. Không mua công cụ. Cần chi → tạo approval kind `other` xin anh Cường.
