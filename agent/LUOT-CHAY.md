@@ -15,10 +15,12 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 - Thành công → `approval-sent <id>`; lỗi → `approval-failed <id> "<lý do>"`.
 - Ghi 1 dòng nhật ký công khai, ẩn tên khách: "Gửi tin đã duyệt cho một chuỗi spa ở HN".
 
-## Bước 2 — Khách trả lời
-- Kiểm tra hộp thư Messenger / Zalo của các cuộc hội thoại đang chăm sóc (chỉ những người agent đã liên hệ).
-- Khách trả lời → soạn câu đáp + bước tiếp theo (proposal, báo giá, hẹn gọi) → `approval-add` với context đầy đủ.
-- Khách đồng ý nói chuyện/hỏi giá cụ thể → approval kind `other`: "BÀN GIAO: gọi khách X" cho anh Cường.
+## Bước 2 — Khách trả lời: ANH CƯỜNG TỰ TRỰC (từ 26/10/2026)
+- **Không** mở hộp thư Messenger / Zalo để đọc hay trả lời khách. Anh Cường tự trực các kênh và tự trả lời.
+- Chỉ mở cuộc trò chuyện khi cần **gửi tin mở đầu / follow-up đã được duyệt** (Bước 1). Lúc đó không đọc, không xử lý tin cũ trong cuộc trò chuyện.
+- Follow-up +2 ngày theo kịch bản: chỉ soạn khi trong `agent/private/` chưa ghi nhận khách đã trả lời. Anh Cường ghi chú "khách đã trả lời" trong `admin_note` của thẻ thì dừng follow-up khách đó.
+
+**Trọng tâm mỗi lượt:** cào data khách tiềm năng (Bước 5, `KE-HOACH-SAN-KHACH.md` mục 1) và soạn tin mở đầu cho khách mới, gồm cả danh sách khách CNV (`KE-HOACH-SAN-KHACH.md` mục 7), để đạt chỉ tiêu ngày.
 
 ## Bước 3 — Lead mới từ website
 - `leads` → lead audit/landing page chưa được chăm sóc (status `new`) → soạn tin chăm sóc riêng theo điểm audit và ngành → `approval-add` channel `zalo`.
