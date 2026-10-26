@@ -120,7 +120,7 @@ Fanpage mới có ít người theo dõi, admin group và khách sẽ ít tin. M
 - 150–300 chữ, cuối bài mời kiểm tra OA miễn phí tại zalominiapp.com/audit.
 - Anh duyệt xong agent mới đăng.
 
-## 8. Chăm sóc danh sách khách CNV qua Zalo (BẢO MẬT — xem LUAT.md mục 4)
+## 7. Chăm sóc danh sách khách CNV qua Zalo (BẢO MẬT — xem LUAT.md mục 4)
 Anh Cường cấp danh sách người từng đăng ký tìm hiểu giải pháp chăm sóc khách hàng của CNV. Đã lọc sẵn ở `agent/private/data-odoo/khach-tiem-nang.csv` (cột: ma, ten, nganh, tinh, diem, uu_tien_nganh, co_mst, email_dn, sdt, trang_thai, ghi_chu). Điểm 3–5 dựa trên: tên có ngành ưu tiên, có mã số thuế, email tên miền doanh nghiệp, tên có "công ty".
 
 Mỗi lượt (trong 8h–21h):
@@ -133,8 +133,8 @@ Mỗi lượt (trong 8h–21h):
 
 Giới hạn riêng cho Zalo cá nhân: tối đa **10 người mới / ngày**, cách nhau ≥ 5 phút, chỉ 8h–21h. Zalo báo hạn chế nhắn người lạ / cảnh báo tài khoản → dừng Zalo ngay, báo anh.
 
-Báo cáo ngày (mục 9) chỉ ghi số liệu nhóm này trong **thẻ duyệt riêng tư**, không ghi vào nhật ký công khai.
+Báo cáo ngày (mục 8) chỉ ghi số liệu nhóm này trong **thẻ duyệt riêng tư**, không ghi vào nhật ký công khai.
 
-## 9. Báo cáo cho anh
+## 8. Báo cáo cho anh
 - Mỗi lượt: 1–3 dòng nhật ký công khai (ẩn tên khách).
 - **Lượt 21h: báo cáo ngày** gửi vào hàng chờ duyệt dạng thẻ `approval-add --kind other`, nội dung bắt đầu bằng "BÁO CÁO NGÀY dd/mm": số bài đã đọc, nguồn mới, group đã xin vào / được duyệt, khách ≥ 4 điểm, thẻ đã gửi duyệt / được duyệt / đã gửi đi, khách trả lời, hẹn gọi, doanh thu; so với chỉ tiêu ở mục 5; nghẽn ở đâu và kế hoạch ngày mai. Anh đọc xong bấm Bỏ để đóng.
