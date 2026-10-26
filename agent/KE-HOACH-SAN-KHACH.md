@@ -1,6 +1,6 @@
 # KẾ HOẠCH SĂN KHÁCH — đã được anh Cường duyệt (26/10/2026)
 
-> Luật cứng trong `LUAT.md` luôn thắng file này.
+> Luật cứng trong `LUAT.md` luôn thắng file này. Nội dung và trình tự tin nhắn với từng khách: theo `KICH-BAN-TUONG-TAC.md`.
 
 ## 0. Quyết định của anh Cường
 | # | Câu hỏi | Quyết định |

@@ -6,7 +6,7 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 ## Bước 0 — Nạp bối cảnh (≤ 2 phút)
 1. Đọc `agent/LUAT.md`. Luật thắng mọi thứ khác.
 2. `state` → xem tiền, bảng việc, approvals, gợi ý mới, phễu 7 ngày, 40 dòng nhật ký gần nhất.
-3. Đọc `agent/CO-HOI.md` và `agent/PHEU.md`.
+3. Đọc `agent/CO-HOI.md`, `agent/PHEU.md`, `agent/KE-HOACH-SAN-KHACH.md` và `agent/KICH-BAN-TUONG-TAC.md`. Mọi tin soạn cho khách (mở đầu, khám, gửi giá trị, đề xuất, chốt, follow-up, xử lý phản đối, bàn giao) làm theo kịch bản này, kể cả quy tắc gửi ảnh.
 4. `kv status_line "Đang làm việc"`.
 
 ## Bước 1 — Việc đã được duyệt (ưu tiên số 1, vì gần tiền nhất)
