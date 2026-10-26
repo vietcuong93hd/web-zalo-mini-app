@@ -100,6 +100,26 @@ Ví dụ tin đầu (nhắn Fanpage một chuỗi cafe 3 chi nhánh):
 - **Xin vào group: tự làm, tối đa 5 group/ngày**, chỉ group đạt tiêu chí ở mục 1, cách nhau ≥ 10 phút.
 - Gặp captcha / xác minh / cảnh báo → dừng mọi thao tác Facebook, báo anh.
 
-## 5. Báo cáo cho anh
+## 5. Chỉ tiêu mỗi ngày (agent tự theo đuổi, không chờ giao việc)
+Lịch chạy: 8h, 10h, 12h, 14h, 16h, 18h, 21h. Mỗi lượt tự xem đã đạt bao nhiêu (đếm trong `agent/private/pheu-so-lieu.md`) và dồn sức vào chỉ tiêu đang thiếu.
+
+| Chỉ tiêu / ngày | Mục tiêu |
+|---|---|
+| Bài viết đọc được (tìm từ khoá toàn Facebook + Google + feed group) | ≥ 80 |
+| Khách tiềm năng ≥ 4 điểm có research đầy đủ | ≥ 5 |
+| Thẻ duyệt gửi anh (tin mở đầu / bình luận / follow-up) | 5–10 |
+| Tin / bình luận đã duyệt được gửi đi | tối đa 15 |
+| Bài chuyên môn cho Fanpage (soạn sẵn, chờ duyệt) | 1 |
+| Lead website mới được soạn tin chăm sóc | 100% trong ngày |
+
+Không đạt thì ghi rõ lý do trong báo cáo ngày (ví dụ: từ khoá nào ra ít, group nào chặn Page, thẻ nào chờ duyệt lâu).
+
+## 6. Xây uy tín Fanpage
+Fanpage mới có ít người theo dõi, admin group và khách sẽ ít tin. Mỗi ngày agent soạn **1 bài chuyên môn** cho Fanpage và đưa vào hàng chờ duyệt (`approval-add`, channel `facebook`, ghi rõ "ĐĂNG FANPAGE"):
+- Xoay vòng chủ đề: mẹo dùng Zalo OA cho đúng 5 ngành ưu tiên, lỗi OA hay gặp, cách dùng ZNS giữ chân khách, so sánh trước/sau khi setup OA (chỉ dùng số liệu thật đã có trên zalominiapp.com, không bịa case study).
+- 150–300 chữ, cuối bài mời kiểm tra OA miễn phí tại zalominiapp.com/audit.
+- Anh duyệt xong agent mới đăng.
+
+## 7. Báo cáo cho anh
 - Mỗi lượt: 1–3 dòng nhật ký công khai (ẩn tên khách).
-- Lượt 23h: tổng kết ngày gồm số group đã xin vào / được duyệt, nguồn mới, khách tìm thấy, số ≥ 4 điểm, đã gửi, trả lời, hẹn gọi, doanh thu; nghẽn ở đâu.
+- **Lượt 21h: báo cáo ngày** gửi vào hàng chờ duyệt dạng thẻ `approval-add --kind other`, nội dung bắt đầu bằng "BÁO CÁO NGÀY dd/mm": số bài đã đọc, nguồn mới, group đã xin vào / được duyệt, khách ≥ 4 điểm, thẻ đã gửi duyệt / được duyệt / đã gửi đi, khách trả lời, hẹn gọi, doanh thu; so với chỉ tiêu ở mục 5; nghẽn ở đâu và kế hoạch ngày mai. Anh đọc xong bấm Bỏ để đóng.
