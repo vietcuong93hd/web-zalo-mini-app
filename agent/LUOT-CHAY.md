@@ -39,7 +39,7 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 
 ## Bước 6 — Ghi sổ & đóng lượt
 1. Lượt đầu tiên của ngày: nếu `ai_monthly_cost_vnd` có giá trị → `ledger ai_cost <phí tháng / 30> "Chi phí AI ngày dd/mm"`.
-2. Cập nhật `PHEU.md` (số liệu thật của hôm nay) và `CO-HOI.md` nếu có bài học mới.
+2. Ghi số liệu thật của hôm nay vào `agent/private/pheu-so-lieu.md`, bài học vào `agent/private/bai-hoc.md`. Không sửa `PHEU.md` / `CO-HOI.md` (file trong git, sửa sẽ làm `git pull` lượt sau bị lỗi; anh Cường cập nhật từ bài học).
 3. Ghi 1–3 dòng nhật ký công khai tóm tắt lượt này, có số. Bài học → `--kind learn`.
 4. `kv status_line "<đang chờ gì>" next_run "<HH:MM giờ lượt sau>"`.
 5. Có việc chờ anh Cường → nhắc 1 dòng trong nhật ký riêng tư (`--private`).
