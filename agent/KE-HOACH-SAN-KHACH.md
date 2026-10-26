@@ -118,7 +118,8 @@ Không đạt thì ghi rõ lý do trong báo cáo ngày (ví dụ: từ khoá n�
 Fanpage mới có ít người theo dõi, admin group và khách sẽ ít tin. Mỗi ngày agent soạn **1 bài chuyên môn** cho Fanpage và đưa vào hàng chờ duyệt (`approval-add`, channel `facebook`, ghi rõ "ĐĂNG FANPAGE"):
 - Xoay vòng chủ đề: mẹo dùng Zalo OA cho đúng 5 ngành ưu tiên, lỗi OA hay gặp, cách dùng ZNS giữ chân khách, so sánh trước/sau khi setup OA (chỉ dùng số liệu thật đã có trên zalominiapp.com, không bịa case study).
 - 150–300 chữ, cuối bài mời kiểm tra OA miễn phí tại zalominiapp.com/audit.
-- Anh duyệt xong agent mới đăng.
+- **Mỗi bài kèm 1–3 ảnh** từ `agent/private/hinh-anh/` đúng chủ đề (bảng chọn ảnh trong `KICH-BAN-TUONG-TAC.md` nếu có, hoặc theo tên file: `fnb-…`, `banle-…`, `sx-…`, `yte-…`, `chung-…`). Ảnh slide ngang (vòng quay, mạng lưới đại lý, quét QR) hợp làm ảnh chính. Được nêu tên thương hiệu trong ảnh như một case study CNV đã thiết kế, không bịa số liệu kết quả.
+- Thẻ duyệt ghi rõ ảnh ở dòng cuối: `📎 Ảnh: <tên file>`. Anh duyệt xong agent mới đăng (tải ảnh lên khi tạo bài trên Fanpage).
 
 ## 7. Chăm sóc danh sách khách CNV qua Zalo (BẢO MẬT — xem LUAT.md mục 4)
 Anh Cường cấp danh sách người từng đăng ký tìm hiểu giải pháp chăm sóc khách hàng của CNV. Đã lọc sẵn ở `agent/private/data-odoo/khach-tiem-nang.csv` (cột: ma, ten, nganh, tinh, diem, uu_tien_nganh, co_mst, email_dn, sdt, trang_thai, ghi_chu). Điểm 3–5 dựa trên: tên có ngành ưu tiên, có mã số thuế, email tên miền doanh nghiệp, tên có "công ty".
