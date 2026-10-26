@@ -1,0 +1,216 @@
+{
+  "timezone": "Asia/Ho_Chi_Minh",
+  "note": "Ý định tìm kiếm đề xuất, chưa có dữ liệu volume/rank. Kiểm tra trùng trước khi thực hiện.",
+  "items": [
+    {
+      "target_date": "2026-10-26",
+      "slug": "ke-hoach-trien-khai-zalo-mini-app-90-ngay",
+      "working_title": "Kế hoạch triển khai Zalo Mini App 90 ngày",
+      "focus_keyword": "kế hoạch triển khai zalo mini app",
+      "status": "published"
+    },
+    {
+      "target_date": "2026-10-27",
+      "slug": "checklist-yeu-cau-truoc-khi-lam-mini-app",
+      "working_title": "Checklist yêu cầu nghiệp vụ trước khi làm Mini App",
+      "focus_keyword": "yêu cầu triển khai zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-10-28",
+      "slug": "tich-hop-pos-voi-zalo-mini-app",
+      "working_title": "Tích hợp POS với Mini App: dữ liệu nào cần đồng bộ?",
+      "focus_keyword": "tích hợp pos zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-10-29",
+      "slug": "thiet-ke-voucher-khach-quay-lai",
+      "working_title": "Thiết kế voucher lần mua tiếp theo và kiểm soát chi phí",
+      "focus_keyword": "voucher khách hàng quay lại",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-10-30",
+      "slug": "qr-bao-bi-thu-data-fmcg",
+      "working_title": "QR bao bì FMCG: cách thiết kế hành trình thu dữ liệu",
+      "focus_keyword": "thu data khách hàng fmcg",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-10-31",
+      "slug": "loyalty-thau-tho-xac-thuc-giao-dich",
+      "working_title": "Loyalty thầu thợ: xác thực giao dịch trước khi thưởng điểm",
+      "focus_keyword": "loyalty thầu thợ",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-01",
+      "slug": "kiem-thu-mini-app-truoc-ra-mat",
+      "working_title": "Checklist kiểm thử Mini App trước khi ra mắt",
+      "focus_keyword": "kiểm thử zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-02",
+      "slug": "chon-don-vi-trien-khai-mini-app",
+      "working_title": "Câu hỏi cần hỏi đơn vị triển khai Mini App",
+      "focus_keyword": "chọn đơn vị triển khai mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-03",
+      "slug": "khach-quay-lai-theo-nhom",
+      "working_title": "Đo khách quay lại theo nhóm và chu kỳ mua hàng",
+      "focus_keyword": "đo tỷ lệ khách hàng quay lại",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-04",
+      "slug": "menu-zalo-oa-theo-hanh-trinh",
+      "working_title": "Thiết kế menu OA theo hành trình khách hàng",
+      "focus_keyword": "thiết kế menu zalo oa",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-05",
+      "slug": "hoan-huy-don-hang-diem-loyalty",
+      "working_title": "Xử lý điểm loyalty khi hoàn và hủy đơn hàng",
+      "focus_keyword": "hoàn điểm loyalty",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-06",
+      "slug": "mini-app-nha-phan-phoi-dai-ly",
+      "working_title": "Mini App cho nhà phân phối: đơn hàng và đối soát",
+      "focus_keyword": "mini app nhà phân phối",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-07",
+      "slug": "thank-you-card-qr-mini-app",
+      "working_title": "Thank-you card QR: từ nhận quà đến lần mua tiếp theo",
+      "focus_keyword": "thank you card qr mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-08",
+      "slug": "phan-quyen-van-hanh-zalo-oa",
+      "working_title": "Phân quyền vận hành OA và bàn giao nhân sự",
+      "focus_keyword": "phân quyền zalo oa",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-09",
+      "slug": "ngan-sach-van-hanh-mini-app",
+      "working_title": "Ngân sách vận hành Mini App ngoài chi phí xây dựng",
+      "focus_keyword": "chi phí vận hành zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-10",
+      "slug": "kich-ban-gioi-thieu-thanh-vien-tai-quay",
+      "working_title": "Kịch bản giới thiệu thành viên tại quầy bán lẻ",
+      "focus_keyword": "thu thành viên tại quầy",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-11",
+      "slug": "mini-app-dat-ban-quy-trinh",
+      "working_title": "Đặt bàn qua Mini App: quy trình xác nhận và xử lý thay đổi",
+      "focus_keyword": "mini app đặt bàn",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-12",
+      "slug": "dieu-kien-voucher-mini-app",
+      "working_title": "Điều kiện voucher rõ ràng để giảm lỗi khi sử dụng",
+      "focus_keyword": "voucher zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-13",
+      "slug": "du-lieu-khach-hang-trung-lap",
+      "working_title": "Xử lý trùng hồ sơ khách hàng trước khi chạy loyalty",
+      "focus_keyword": "trùng dữ liệu khách hàng crm",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-14",
+      "slug": "loyalty-chuoi-ban-le-nhieu-chi-nhanh",
+      "working_title": "Loyalty nhiều chi nhánh: dùng điểm và đối soát thế nào?",
+      "focus_keyword": "loyalty chuỗi bán lẻ",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-15",
+      "slug": "minigame-thu-lead-chat-luong",
+      "working_title": "Minigame thu lead: phân biệt người săn quà và khách phù hợp",
+      "focus_keyword": "minigame thu lead chất lượng",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-16",
+      "slug": "xin-quyen-so-dien-thoai-mini-app",
+      "working_title": "Xin quyền số điện thoại trong Mini App đúng ngữ cảnh",
+      "focus_keyword": "xin quyền số điện thoại mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-17",
+      "slug": "dashboard-van-hanh-mini-app",
+      "working_title": "Dashboard vận hành Mini App: câu hỏi nào cần trả lời?",
+      "focus_keyword": "dashboard zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-18",
+      "slug": "tich-hop-crm-mini-app-dong-bo",
+      "working_title": "Đồng bộ CRM và Mini App: nguyên tắc xử lý lỗi và trùng dữ liệu",
+      "focus_keyword": "tích hợp crm zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-19",
+      "slug": "hang-thanh-vien-tieu-chi-nang-hang",
+      "working_title": "Hạng thành viên: chọn tiêu chí nâng hạng phù hợp",
+      "focus_keyword": "hạng thành viên loyalty",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-20",
+      "slug": "kich-ban-cham-soc-sau-mua",
+      "working_title": "Xây kịch bản chăm sóc sau mua có dữ liệu để kiểm chứng",
+      "focus_keyword": "chăm sóc khách hàng sau mua zalo",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-21",
+      "slug": "chuan-bi-noi-dung-ra-mat-mini-app",
+      "working_title": "Nội dung cần chuẩn bị cho chiến dịch ra mắt Mini App",
+      "focus_keyword": "ra mắt zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-22",
+      "slug": "brief-mini-app-cho-marketing",
+      "working_title": "Mẫu brief Mini App dành cho người phụ trách marketing",
+      "focus_keyword": "mẫu brief zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-23",
+      "slug": "nghiem-thu-du-an-mini-app",
+      "working_title": "Nghiệm thu dự án Mini App: kiểm tra gì ngoài giao diện?",
+      "focus_keyword": "nghiệm thu zalo mini app",
+      "status": "planned"
+    },
+    {
+      "target_date": "2026-11-24",
+      "slug": "khi-nao-nen-mo-rong-mini-app",
+      "working_title": "Khi nào nên mở rộng Mini App sau giai đoạn thử nghiệm?",
+      "focus_keyword": "tối ưu vận hành zalo mini app",
+      "status": "planned"
+    }
+  ]
+}
