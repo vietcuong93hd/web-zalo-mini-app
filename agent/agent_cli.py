@@ -25,6 +25,7 @@ Ví dụ:
     python agent/agent_cli.py kv status_line "Đang tìm khách ngành spa" next_run "14:00"
 """
 import argparse, json, os, sys, urllib.request, urllib.error
+from briefing import build_brief
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -73,6 +74,7 @@ def main():
     sub = p.add_subparsers(dest='cmd', required=True)
 
     sub.add_parser('state')
+    sub.add_parser('brief')
     sub.add_parser('leads')
     sub.add_parser('ledger-list')
 
@@ -106,6 +108,8 @@ def main():
     c = a.cmd
     if c == 'state':
         out = call('/api/agent/state')
+    elif c == 'brief':
+        out = build_brief(call('/api/agent/state'))
     elif c == 'leads':
         out = call('/api/agent/leads')
     elif c == 'ledger-list':

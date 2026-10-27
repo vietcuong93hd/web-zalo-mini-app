@@ -3,9 +3,15 @@
 Lệnh gọi API: `python agent/agent_cli.py <lệnh>` (xem đầu file `agent_cli.py`).
 Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/private/` (tự tạo nếu chưa có).
 
+## Phân vai (từ 27/10/2026 — chi tiết ở `agent/PHAN-VIEC-CLAUDE-GPT.md`)
+- **Claude** (10:00, 16:00): chỉ việc cần trình duyệt Facebook. Làm Bước 0, Bước 1 **chỉ thẻ kênh facebook**, Bước 5 **chỉ tìm khách trên Facebook** (lead ghi 1 dòng vào `agent/private/hang-doi/fb-YYYY-MM-DD.md`, không research sâu, không soạn tin), Bước 6. Bỏ qua lead web, danh sách Odoo, gửi Zalo, viết bài, code. Tối đa ~30 phút.
+- **GPT** (08:30, 14:00, 20:30): mọi việc còn lại — gửi thẻ Zalo đã duyệt bằng zalo-tool, lead web, danh sách Odoo, research + soạn tin cho lead Facebook trong hàng đợi, soạn bài Fanpage, báo cáo 20:30. Không mở Facebook.
+- Khoá `agent/private/dang-chay.lock` ghi `claude HH:MM` hoặc `gpt HH:MM`.
+
 ## Bước 0 — Nạp bối cảnh (≤ 2 phút)
 1. Đọc `agent/LUAT.md`. Luật thắng mọi thứ khác.
 2. `state` → xem tiền, bảng việc, approvals, gợi ý mới, phễu 7 ngày, 40 dòng nhật ký gần nhất.
+   Chạy `brief` trước để thấy tin đã duyệt, lỗi gửi và thứ tự xử lý. Claude và GPT dùng cùng API, cùng mã thẻ; không tạo lại thẻ chỉ vì đổi mô hình. Thẻ failed phải được anh duyệt lại trước khi gửi. Khi khâu gửi đang lỗi, ưu tiên gỡ lỗi/bàn giao thay vì tiếp tục dồn thẻ mới.
 3. Đọc `agent/CO-HOI.md`, `agent/PHEU.md`, `agent/KE-HOACH-SAN-KHACH.md` và `agent/KICH-BAN-TUONG-TAC.md`. Mọi tin soạn cho khách (mở đầu, khám, gửi giá trị, đề xuất, chốt, follow-up, xử lý phản đối, bàn giao) làm theo kịch bản này, kể cả quy tắc gửi ảnh.
 4. `kv status_line "Đang làm việc"`.
 5. Ghi giờ hiện tại vào `agent/private/dang-chay.lock` (khoá trình duyệt). Lượt kiểm tra tin nhắn 15 phút/lần thấy khoá này (dưới 60 phút) sẽ không mở trình duyệt, tránh hai phiên cùng điều khiển Chrome.

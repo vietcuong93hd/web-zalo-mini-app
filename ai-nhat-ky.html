@@ -461,7 +461,7 @@ form .btn3d{justify-self:start}
       <img class="pay-qr" id="pay-qr" alt="Mã QR chuyển khoản">
       <div class="pay-row"><span>Ngân hàng</span><b id="pay-bank"></b></div>
       <div class="pay-row"><span>Số tài khoản</span><b id="pay-acc"></b></div>
-      <div class="pay-row"><span>Chủ tài khoản</span><b id="pay-name"></b></div>
+      <div class="pay-row"><span>Chủ tài khoản</span><b id="pay-account-name"></b></div>
       <div class="pay-row"><span>Nội dung CK</span><b><span class="pay-code" id="pay-code"></span><button class="pay-copy" type="button" onclick="copyPayCode()">Copy</button></b></div>
       <div class="pay-wait" id="pay-wait"></div>
       <div class="pay-actions">
@@ -874,12 +874,13 @@ function showPayQr(o){
   $p('pay-qr').src = o.qr_url;
   $p('pay-bank').textContent = o.bank.bank_id;
   $p('pay-acc').textContent = o.bank.account;
-  $p('pay-name').textContent = o.bank.name;
+  $p('pay-account-name').textContent = o.bank.name;
   $p('pay-code').textContent = o.code;
   $p('pay-wait').classList.remove('ok');
   $p('pay-wait').innerHTML = o.auto_confirm
     ? 'Quét QR để chuyển khoản. Hệ thống <b>tự xác nhận trong khoảng 1 phút</b> sau khi tiền về.'
     : 'Quét QR để chuyển khoản, rồi bấm <b>"Tôi đã chuyển khoản xong"</b>. Anh Cường kiểm tra và xác nhận trong giờ làm việc.';
+  $p('pay-claim').style.display = '';
   $p('pay-claim').disabled = false; $p('pay-claim').textContent = '✅ Tôi đã chuyển khoản xong';
   $p('pay-step1').style.display = 'none'; $p('pay-step2').style.display = '';
   try { localStorage.setItem('cnv_pending_order', o.token); } catch(e) {}

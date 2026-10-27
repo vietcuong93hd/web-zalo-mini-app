@@ -2595,11 +2595,28 @@ function agentApprovalsHtml(list) {
            </div>`
         : `<div style="white-space:pre-wrap;font-size:13.5px;background:var(--bg);padding:12px;border-radius:8px">${escA(a.content)}</div>
            ${a.admin_note ? `<div style="font-size:12px;color:var(--text-s);margin-top:6px">Ghi chú: ${escA(a.admin_note)}</div>` : ''}
-           ${a.status === 'approved' ? `<div style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="decideApproval(${a.id},'pending')">↩ Thu hồi duyệt</button></div>` : ''}`}
+           ${a.status === 'approved' ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+             <button class="btn btn-outline btn-sm" onclick="copyApproval(${a.id})">Chép nội dung</button>
+             ${['message','comment','post'].includes(a.kind) ? `<button class="btn btn-success btn-sm" onclick="confirmManualSend(${a.id})">Tôi đã gửi đúng nội dung</button>` : ''}
+             <button class="btn btn-outline btn-sm" onclick="decideApproval(${a.id},'pending')">↩ Thu hồi duyệt</button></div>` : ''}
+           ${a.status === 'failed' ? `<div style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="decideApproval(${a.id},'pending')">Sửa và duyệt lại</button></div>` : ''}`}
     </div>`;
   };
   return (open.length ? open.map(item).join('') : '<div class="card" style="text-align:center;color:var(--text-s);padding:40px">🎉 Không có việc nào chờ duyệt</div>')
     + (closed.length ? `<div class="card-title" style="margin-top:24px">Lịch sử gần đây</div>${closed.map(item).join('')}` : '');
+}
+
+async function copyApproval(id) {
+  const list = await api('/api/agent/approvals');
+  const item = (list || []).find(a => a.id === id && a.status === 'approved');
+  if (!item) { toast('Thẻ không còn ở trạng thái đã duyệt'); return; }
+  try { await navigator.clipboard.writeText(item.content); toast('Đã chép nội dung được duyệt'); }
+  catch (e) { toast('Không chép được. Anh chọn và chép nội dung trên thẻ.'); }
+}
+
+async function confirmManualSend(id) {
+  if (!confirm('Anh đã thực sự gửi đúng nội dung được duyệt cho khách? Chỉ xác nhận sau khi gửi thành công.')) return;
+  await decideApproval(id, 'sent');
 }
 
 async function decideApproval(id, status) {
@@ -2608,7 +2625,7 @@ async function decideApproval(id, status) {
   if (c) body.content = c.value;
   if (n && n.value) body.admin_note = n.value;
   const r = await api(`/api/agent/approvals/${id}`, 'PUT', body);
-  if (r) toast(status === 'approved' ? '✅ Đã duyệt — agent sẽ gửi ở lượt chạy tới' : status === 'rejected' ? '✕ Đã bỏ' : '↩ Đã thu hồi');
+  if (r) toast(status === 'approved' ? '✅ Đã duyệt — sẵn sàng gửi' : status === 'sent' ? 'Đã ghi nhận gửi thành công' : status === 'rejected' ? '✕ Đã bỏ' : 'Đã đưa về chờ duyệt');
   renderAgent();
 }
 

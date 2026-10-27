@@ -2519,7 +2519,7 @@ def agent_update_approval(item_id):
         a = dict(row)
         if status in ('approved', 'rejected', 'pending') and not is_admin:
             return jsonify({'error': 'Chỉ anh Cường mới duyệt được'}), 403
-        if status in ('sent', 'failed') and a['status'] not in ('approved', 'failed'):
+        if status in ('sent', 'failed') and a['status'] != 'approved':
             return jsonify({'error': 'Chỉ gửi được việc đã duyệt'}), 409
         content = d.get('content', a['content']) if is_admin else a['content']
         decided_at = _vn_iso() if status in ('approved', 'rejected') else a['decided_at']

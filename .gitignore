@@ -5,6 +5,7 @@ __pycache__/
 zalominiapp.db
 uploads/
 *.db
+.test-deps/
 
 # AI agent — token và dữ liệu khách riêng tư
 agent/.env
