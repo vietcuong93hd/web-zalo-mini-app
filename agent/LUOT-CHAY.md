@@ -12,8 +12,10 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 1. Đọc `agent/LUAT.md`. Luật thắng mọi thứ khác.
 2. `state` → xem tiền, bảng việc, approvals, gợi ý mới, phễu 7 ngày, 40 dòng nhật ký gần nhất.
    Chạy `brief` trước để thấy tin đã duyệt, lỗi gửi và thứ tự xử lý. Claude và GPT dùng cùng API, cùng mã thẻ; không tạo lại thẻ chỉ vì đổi mô hình. Thẻ failed phải được anh duyệt lại trước khi gửi. Khi khâu gửi đang lỗi, ưu tiên gỡ lỗi/bàn giao thay vì tiếp tục dồn thẻ mới.
+   Sau khi website triển khai hồ sơ khách: đọc `agent/HUONG-DAN-HO-SO-KHACH.md`, dùng `customers` để xem phản hồi và việc tiếp theo. Gắn tin bằng `approval-add --customer-id`; không tự ghi nhận khách đã trả lời/đã mua. Kiểm tra lại hồ sơ trước khi gửi; khách từ chối hoặc thẻ bị thu hồi thì dừng.
 3. Đọc `agent/CO-HOI.md`, `agent/PHEU.md`, `agent/KE-HOACH-SAN-KHACH.md` và `agent/KICH-BAN-TUONG-TAC.md`. Mọi tin soạn cho khách (mở đầu, khám, gửi giá trị, đề xuất, chốt, follow-up, xử lý phản đối, bàn giao) làm theo kịch bản này, kể cả quy tắc gửi ảnh.
 4. `kv status_line "Đang làm việc"`.
+4b. Bật zalo-tool (cả Claude và GPT, mọi lượt): `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js status`. Tool chưa chạy thì lệnh tự bật chạy nền và chờ nick online, rồi in số tin đã gửi hôm nay / giới hạn. Báo lỗi (ví dụ "Hết phiên – cần quét lại QR") thì ghi vào báo cáo cho anh, không gửi Zalo lượt này.
 5. Ghi giờ hiện tại vào `agent/private/dang-chay.lock` (khoá trình duyệt). Lượt kiểm tra tin nhắn 15 phút/lần thấy khoá này (dưới 60 phút) sẽ không mở trình duyệt, tránh hai phiên cùng điều khiển Chrome.
 
 ## Bước 1 — Việc đã được duyệt (ưu tiên số 1, vì gần tiền nhất)
