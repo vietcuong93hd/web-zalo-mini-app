@@ -176,7 +176,7 @@ Tạo thẻ `approval-add --kind other` "BÀN GIAO: …" kèm toàn bộ researc
 - **Không gửi ảnh trong tin mở đầu.** Chỉ gửi từ Bước 3 (Gửi giá trị) trở đi, hoặc khi khách hỏi "làm được gì", "có mẫu không".
 - Mỗi lần **tối đa 2 ảnh**, đúng ngành của khách, luôn kèm 1 câu giải thích ảnh liên quan gì tới vấn đề của họ.
 - Thẻ duyệt ghi rõ tên file ảnh trong phần nội dung, dòng cuối: `📎 Ảnh: fnb-dat-ban.jpg, fnb-zns.jpg`. Anh duyệt là duyệt cả ảnh; anh xoá tên ảnh trong thẻ là không gửi ảnh đó.
-- Khi gửi Zalo: gửi tin chữ trước, rồi đính kèm ảnh (nút gửi ảnh trong `chat.zalo.me`, chọn file trong `agent/private/hinh-anh/`).
+- Khi gửi Zalo: dùng zalo-tool, thêm `--image agent/private/hinh-anh/<file>` (tối đa 2) vào lệnh `send-one.js` (xem KE-HOACH-SAN-KHACH.md mục 7). Không dùng `chat.zalo.me` — mở Zalo Web sẽ đá tool ra.
 - Nói đúng sự thật: "mẫu bên em đã làm cho [thương hiệu / một chuỗi nhà hàng]". Không nói đó là kết quả của khách nếu không có số liệu thật.
 
 ### Chọn ảnh theo ngành

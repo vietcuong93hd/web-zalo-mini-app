@@ -129,10 +129,16 @@ Mỗi lượt (trong 8h–21h):
 2. Research nhanh (≤ 10 phút/khách): tìm tên doanh nghiệp trên Google / Facebook / Zalo OA, xác nhận đúng ngành, xem OA có không, yếu ở đâu. Không đúng đối tượng (cá nhân, sai ngành, đã đóng cửa) → `trang_thai = loai`, ghi lý do.
 3. Soạn tin Zalo đầu tiên (≤ 80 chữ), nói thật bối cảnh: họ từng đăng ký tìm hiểu giải pháp chăm sóc khách hàng của CNV; nêu 1 điểm cụ thể về Zalo của họ; mời kiểm tra OA miễn phí hoặc gói phù hợp (mục 3, Bước 2). Không báo giá trong tin đầu.
 4. `approval-add` channel `zalo`: `target_name` = mã `OD-…` + tên doanh nghiệp; `context` = ngành, tỉnh, điểm, SĐT che, research; `content` = nguyên văn tin (không chứa SĐT). Ghi `trang_thai = cho_duyet`.
-5. Khi thẻ được duyệt: mở `chat.zalo.me` trên Chrome profile Agent, tìm theo SĐT trong CSV, mở đúng người, gửi **nguyên văn**, `approval-sent`, ghi `trang_thai = da_gui dd/mm`.
+5. Khi thẻ được duyệt: gửi bằng **zalo-tool** (không mở `chat.zalo.me`). Lưu nguyên văn tin vào `agent/private/tin-gui.txt` rồi chạy:
+   `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js --phone <SĐT trong CSV> --message-file agent/private/tin-gui.txt --ref OD-…` (thêm `--image <file>` tối đa 2 ảnh nếu thẻ có `📎 Ảnh:`).
+   Tool tự tìm theo SĐT; người lạ thì gửi lời mời kết bạn kèm lời chào + tin đầy đủ, bạn bè thì gửi tin thẳng. Đọc `status` trả về:
+   - `message` / `friend_request+message` / `friend_request` → `approval-sent`, `trang_thai = da_gui dd/mm`.
+   - `no_zalo` → `trang_thai = khong_zalo`. `opted_out` / `blocked` → `trang_thai = tu_choi`.
+   - `error` hoặc lỗi "Tool chưa chạy", "chưa online", "Đã đủ 20 tin" → không thử lại trong lượt, giữ thẻ, ghi lý do vào báo cáo.
+   Kiểm tra số tin còn lại: `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js status`.
 6. Follow-up và xử lý trả lời như mục 3, Bước 5–6 (tối đa 2 lần chạm, từ chối thì `trang_thai = tu_choi`, dừng hẳn).
 
-Giới hạn riêng cho Zalo cá nhân: tối đa **10 người mới / ngày**, cách nhau ≥ 5 phút, chỉ 8h–21h. Zalo báo hạn chế nhắn người lạ / cảnh báo tài khoản → dừng Zalo ngay, báo anh.
+Giới hạn riêng cho Zalo cá nhân: tối đa **20 người / ngày** (tool tự chặn khi đủ 20, tự chặn gửi trùng 1 SĐT trong 7 ngày), cách nhau ≥ 2 phút, chỉ 8h–21h. Zalo báo hạn chế nhắn người lạ / cảnh báo tài khoản → dừng Zalo ngay, báo anh.
 
 Báo cáo ngày (mục 8) chỉ ghi số liệu nhóm này trong **thẻ duyệt riêng tư**, không ghi vào nhật ký công khai.
 

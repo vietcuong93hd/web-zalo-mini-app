@@ -52,7 +52,7 @@ Máy 24/24 **không chạy website** và **không sửa code**. Nó chỉ gọi 
 ### B3. Đăng nhập Facebook & Zalo (anh tự làm)
 - Trong Chrome trên máy này, **anh tự đăng nhập**:
   - `facebook.com` (tick ghi nhớ đăng nhập), bật xác thực 2 lớp nếu chưa bật.
-  - `chat.zalo.me` (quét QR bằng điện thoại).
+  - Zalo: **không** mở `chat.zalo.me`. Chạy `zalo-tool` (`npm.cmd start` trong thư mục `Desktop\zalo-tool`, dashboard `localhost:3005`), bấm thêm tài khoản → quét QR. Agent gửi tin qua tool bằng `scripts/send-one.js`.
 - Agent **không biết mật khẩu** và không đăng nhập hộ. Nếu Facebook/Zalo bắt đăng nhập lại hay xác minh, agent sẽ dừng và báo anh trong tab Chờ duyệt.
 
 ### B4. Tải code
