@@ -132,7 +132,8 @@ Mỗi lượt (trong 8h–21h):
 5. Khi thẻ được duyệt: gửi bằng **zalo-tool** (không mở `chat.zalo.me`). Lưu nguyên văn tin vào `agent/private/tin-gui.txt` rồi chạy:
    `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js --phone <SĐT trong CSV> --message-file agent/private/tin-gui.txt --ref OD-…` (thêm `--image <file>` tối đa 2 ảnh nếu thẻ có `📎 Ảnh:`).
    Tool tự tìm theo SĐT; người lạ thì gửi lời mời kết bạn kèm lời chào + tin đầy đủ, bạn bè thì gửi tin thẳng. Đọc `status` trả về:
-   - `message` / `friend_request+message` / `friend_request` → `approval-sent`, `trang_thai = da_gui dd/mm`.
+   - `message` / `friend_request+message` → `approval-sent`, `trang_thai = da_gui dd/mm`.
+   - `friend_request` (chỉ lời mời đi, tin bị chặn, xem `error`) → **chưa phải đã gửi**: `approval-failed` kèm lỗi, báo anh; không gửi lại trong lượt.
    - `no_zalo` → `trang_thai = khong_zalo`. `opted_out` / `blocked` → `trang_thai = tu_choi`.
    - `error` hoặc lỗi "Tool chưa chạy", "chưa online", "Đã đủ 20 tin" → không thử lại trong lượt, giữ thẻ, ghi lý do vào báo cáo.
    Kiểm tra số tin còn lại: `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js status`.
