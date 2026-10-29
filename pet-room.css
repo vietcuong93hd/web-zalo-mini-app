@@ -1,0 +1,91 @@
+/* Máy nuôi thú ảo CNV·GOTCHI — vỏ trứng nhựa bóng, màn LCD pixel, bé AI chạy theo số liệu thật. */
+.tama-wrap{position:relative;display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:28px;align-items:center;max-width:860px;margin:26px auto 6px;text-align:left}
+.tama-stage{position:relative;display:flex;justify-content:center;padding:34px 0 10px}
+.tama-aura{position:absolute;left:50%;top:52%;width:380px;height:380px;transform:translate(-50%,-50%);border-radius:50%;
+  background:conic-gradient(from 0deg,#9B6BFF55,#2EE6A855,#4DA3FF55,#FF5C9355,#9B6BFF55);filter:blur(38px);animation:tama-spin 9s linear infinite;pointer-events:none}
+.tama-spark{position:absolute;width:6px;height:6px;border-radius:2px;background:#FFC23D;box-shadow:0 0 10px #FFC23D;opacity:0;animation:tama-spark 4s ease-in-out infinite;pointer-events:none}
+.tama-spark:nth-child(2){left:8%;top:30%;animation-delay:.4s;background:#2EE6A8;box-shadow:0 0 10px #2EE6A8}
+.tama-spark:nth-child(3){right:6%;top:20%;animation-delay:1.3s}
+.tama-spark:nth-child(4){left:14%;bottom:14%;animation-delay:2.2s;background:#FF5C93;box-shadow:0 0 10px #FF5C93}
+.tama-spark:nth-child(5){right:12%;bottom:22%;animation-delay:3s;background:#4DA3FF;box-shadow:0 0 10px #4DA3FF}
+@keyframes tama-spin{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes tama-spark{0%,100%{opacity:0;transform:translateY(8px) scale(.6)}40%{opacity:1;transform:translateY(-10px) scale(1)}70%{opacity:.6;transform:translateY(-22px) scale(.8) rotate(45deg)}}
+
+/* vỏ máy */
+.tama{position:relative;width:300px;max-width:84vw;aspect-ratio:300/350;transform-origin:50% -30px;animation:tama-sway 5s ease-in-out infinite}
+@keyframes tama-sway{0%,100%{transform:rotate(-2.2deg)}50%{transform:rotate(2.2deg)}}
+.tama-chain{position:absolute;left:50%;top:-34px;width:26px;height:40px;transform:translateX(-50%);
+  background:radial-gradient(circle at 50% 30%,transparent 6px,#d8dcf0 7px,#9aa1c7 10px,transparent 11px) 0 0/26px 20px repeat-y}
+.tama-shell{position:absolute;inset:0;border-radius:50% 50% 47% 47%/57% 57% 43% 43%;
+  background:radial-gradient(circle at 30% 18%,#fff8 0 7%,transparent 18%),radial-gradient(circle at 70% 85%,#0003,transparent 45%),
+    radial-gradient(#fff3 1.2px,transparent 1.8px) 0 0/14px 14px,linear-gradient(160deg,#FF7AB0 0%,#B46BFF 52%,#5B6BFF 100%);
+  box-shadow:inset 0 -14px 26px #0004,inset 0 10px 22px #fff6,0 24px 50px #0008,0 0 0 4px #ffffff18;
+  display:flex;flex-direction:column;align-items:center;padding-top:15%}
+.tama-brand{font-family:var(--head,'Baloo 2',sans-serif);font-weight:800;font-size:13px;letter-spacing:.22em;color:#fff;text-shadow:0 2px 0 #0003;margin-bottom:8px}
+.tama-brand b{color:#FFC23D}
+.tama-bezel{width:72%;padding:11px;border-radius:26px 26px 22px 22px;background:linear-gradient(180deg,#2a1f55,#15123a);box-shadow:inset 0 3px 10px #000a,0 2px 0 #fff4}
+.lcd{position:relative;border-radius:12px;overflow:hidden;cursor:pointer;background:#a7bb74;box-shadow:inset 0 0 0 2px #7b8b4f,inset 0 0 18px #5d6b3466;outline:none;transition:transform .15s}
+.lcd:focus-visible{box-shadow:inset 0 0 0 2px #7b8b4f,0 0 0 3px #FFC23D}
+.lcd canvas{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges}
+.lcd::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000000a 0 1px,transparent 1px 3px),linear-gradient(160deg,#ffffff38,transparent 40%)}
+.lcd.jump{transform:scale(.97)}
+.tama[data-light="off"] .lcd{background:#3c4626}
+.tama-btns{display:flex;gap:16px;margin-top:16px}
+.tama-btn{all:unset;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:4px;cursor:pointer;font-family:var(--head,'Baloo 2',sans-serif);-webkit-tap-highlight-color:transparent}
+.tama-btn i{width:38px;height:38px;border-radius:50%;font-style:normal;display:grid;place-items:center;font-weight:800;font-size:15px;color:#6b4300;
+  background:radial-gradient(circle at 35% 30%,#fff7c9,#FFC23D 55%,#d99500);box-shadow:0 5px 0 #9c6a00,0 8px 14px #0006,inset 0 -3px 5px #0002;transition:transform .08s,box-shadow .08s}
+.tama-btn:nth-child(2) i{transform:translateY(10px)}
+.tama-btn small{font-size:11px;font-weight:700;color:#fff;text-shadow:0 1px 2px #0006;white-space:nowrap}
+.tama-btn:nth-child(2) small{margin-top:10px}
+.tama-btn:active i,.tama-btn.press i{box-shadow:0 1px 0 #9c6a00,0 3px 8px #0006;translate:0 4px}
+.tama-btn:focus-visible i{outline:3px solid #fff;outline-offset:2px}
+.tama-btn[disabled]{opacity:.55;cursor:default}
+
+/* bong bóng thoại */
+.tama-stage .bubble{position:absolute;top:-4px;bottom:auto;left:50%;transform:translate(-50%,8px) scale(.9);z-index:5;max-width:280px;width:max-content;
+  background:#fff;color:#1b1f45;font-weight:700;font-size:13.5px;line-height:1.35;padding:9px 14px;border-radius:16px;box-shadow:0 8px 24px #0007;opacity:0;transition:.25s;pointer-events:none;text-align:center}
+.tama-stage .bubble::after{content:'';position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-bottom:0;border-top-color:#fff}
+.tama-stage .bubble.show{opacity:1;transform:translate(-50%,0) scale(1)}
+
+/* bảng chỉ số */
+.tama-panel{background:linear-gradient(160deg,#1E276Acc,#171E52cc);border:2px solid var(--edge,#2C3787);border-radius:22px;padding:18px 20px;box-shadow:0 14px 40px #0006}
+.tama-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.tama-live{font-size:11px;color:var(--text-m,#A9B2E6);display:flex;align-items:center;gap:6px}
+.tama-live::before{content:'';width:8px;height:8px;border-radius:50%;background:#2EE6A8;box-shadow:0 0 8px #2EE6A8;animation:tama-blink 1.6s infinite}
+@keyframes tama-blink{50%{opacity:.25}}
+.tama-stagechip{font-family:var(--head,'Baloo 2',sans-serif);font-weight:800;font-size:12px;color:#3A2600;background:linear-gradient(90deg,#FFC23D,#ffdf8a);border-radius:20px;padding:2px 10px}
+.pet-state-name{font-family:var(--head,'Baloo 2',sans-serif);font-weight:800;font-size:22px;line-height:1.15;color:#fff}
+.pet-state-note{font-size:13px;color:var(--text-m,#A9B2E6);margin:4px 0 14px;min-height:2.6em}
+.meter{display:grid;grid-template-columns:118px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-top:1px dashed #ffffff1c;font-size:13px}
+.meter>span:first-child{color:#dfe4ff;font-weight:600;white-space:nowrap}
+.hearts{display:flex;gap:4px}
+.hearts i{width:16px;height:14px;font-style:normal;background:#ffffff1f;clip-path:path('M8 14 1.2 7.4A4 4 0 0 1 8 2.3a4 4 0 0 1 6.8 5.1Z');transition:background .4s}
+.hearts i.on{background:#FF5C93;filter:drop-shadow(0 0 4px #FF5C93)}
+.hearts.food i.on{background:#FFC23D;filter:drop-shadow(0 0 4px #FFC23D)}
+.hearts.energy i.on{background:#2EE6A8;filter:drop-shadow(0 0 4px #2EE6A8)}
+.meter b{font-family:var(--head,'Baloo 2',sans-serif);font-size:13px;color:#fff;white-space:nowrap}
+.friend-track{height:8px;border-radius:6px;background:#ffffff1f;overflow:hidden}
+.friend-fill{height:100%;width:0;background:linear-gradient(90deg,#9B6BFF,#FF5C93);transition:width .6s}
+.tama-note{font-size:11px;color:var(--muted,#6E78B8);margin-top:10px}
+.tama-help{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.tama-help span{font-size:11.5px;color:#dfe4ff;background:#ffffff12;border:1px solid #ffffff1f;border-radius:20px;padding:3px 9px}
+
+/* thẻ cột mốc và lời chào (giữ chức năng cũ, đổi màu theo trang) */
+.pet-return{max-width:620px;margin:12px auto 0;font-size:13px;color:var(--text-m,#A9B2E6);text-align:center}
+.pet-share{max-width:860px;margin:16px auto 0;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;text-align:left;
+  background:#ffffff0d;border:1.5px solid #ffffff1f;border-radius:18px;padding:14px 18px}
+.pet-share .eyebrow{font-size:10.5px;letter-spacing:.12em;color:#FFC23D;font-weight:700}
+.pet-share h2{font-family:var(--head,'Baloo 2',sans-serif);font-size:19px;line-height:1.2;color:#fff;margin:2px 0}
+.pet-share p{font-size:12.5px;color:var(--text-m,#A9B2E6)}
+.pet-share-actions{display:flex;gap:8px;flex-wrap:wrap}
+.pet-action{font:inherit;font-weight:700;font-size:13px;cursor:pointer;color:#fff;background:#ffffff14;border:1.5px solid #ffffff2a;border-radius:12px;padding:8px 13px}
+.pet-action:hover{border-color:#FFC23D}
+.pet-share-message{flex-basis:100%;font-size:12.5px;color:#2EE6A8;min-height:0}
+.pet-share-message:empty{display:none}
+
+@media (max-width:760px){
+  .tama-wrap{grid-template-columns:1fr;gap:6px;margin-top:14px}
+  .tama-aura{width:300px;height:300px}
+  .meter{grid-template-columns:104px 1fr auto}
+}
+@media (prefers-reduced-motion:reduce){.tama,.tama-aura,.tama-spark,.tama-live::before{animation:none}}
