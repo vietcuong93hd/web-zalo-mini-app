@@ -2848,6 +2848,24 @@ def pay_mark_paid(order_id):
     return jsonify({'ok': True})
 
 
+@app.route('/api/pay/orders/<int:order_id>/cancel', methods=['POST'])
+@require_admin
+def pay_cancel_order(order_id):
+    """Huỷ đơn test / đơn khách bỏ ngang. Đơn đã nhận tiền thì không huỷ được."""
+    conn = get_db()
+    try:
+        order = conn.execute("SELECT * FROM pay_orders WHERE id=?", (order_id,)).fetchone()
+        if not order:
+            return jsonify({'error': 'Not found'}), 404
+        if order['status'] == 'paid':
+            return jsonify({'error': 'Đơn đã nhận tiền, không huỷ được'}), 409
+        conn.execute("UPDATE pay_orders SET status='cancelled' WHERE id=?", (order_id,))
+        conn.commit()
+    finally:
+        conn.close()
+    return jsonify({'ok': True})
+
+
 @app.route('/api/audit/report/<token>', methods=['GET'])
 def audit_report_by_token(token):
     """Dữ liệu báo cáo chi tiết — chỉ trả khi đơn đã thanh toán."""

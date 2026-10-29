@@ -2461,13 +2461,16 @@ function payOrdersHtml(pay) {
         <td>${productName[o.product]||escA(o.product)}</td>
         <td style="font-weight:700">${Number(o.amount).toLocaleString('vi-VN')}đ</td>
         <td>${o.status==='paid' ? `<span class="badge badge-published">Đã nhận tiền</span>`
+          : o.status==='cancelled' ? '<span class="badge" style="background:#F3F4F6;color:#6B7280">Đã huỷ</span>'
           : o.claimed_at ? `<span class="badge badge-high">Khách báo đã CK</span><div style="font-size:11px;color:var(--text-s);margin-top:3px">${vnTime(o.claimed_at)}</div>`
           : '<span class="badge badge-medium">Chờ tiền</span>'}</td>
         <td style="font-size:12px">${vnTime(o.paid_at||o.created_at)}</td>
         <td>${o.status==='paid'
           ? (o.product==='report' ? `<div style="display:flex;flex-direction:column;gap:4px"><a class="btn btn-outline btn-sm" href="/audit-report?t=${o.token}" target="_blank">Xem báo cáo</a>
               <button class="btn btn-sm" style="background:#F0FFF4;color:#065F46;border:none" onclick="copyReportLink('${o.token}','${escA(o.name||'')}')">💬 Copy link gửi khách</button></div>` : '')
-          : `<button class="btn btn-success btn-sm" onclick="markOrderPaid(${o.id},'${o.code}')">Xác nhận tay</button>`}</td>
+          : o.status==='cancelled' ? ''
+          : `<div style="display:flex;flex-direction:column;gap:4px"><button class="btn btn-success btn-sm" onclick="markOrderPaid(${o.id},'${o.code}')">Xác nhận tay</button>
+              <button class="btn btn-outline btn-sm" onclick="cancelOrder(${o.id},'${o.code}')">Huỷ đơn</button></div>`}</td>
       </tr>`).join('')}</tbody></table></div>`}
     ${events.length ? `<div class="card-title" style="margin-top:20px">Tiền vào chưa khớp đơn — cần đối soát</div>
       ${events.map(e => `<div style="font-size:13px;padding:6px 0;border-bottom:1px solid var(--border)">${vnTime(e.created_at)} · <b>${Number(e.amount).toLocaleString('vi-VN')}đ</b> · ${PAY_RESULT[e.result]||e.result} · <span style="color:var(--text-s)">${escA(e.content||'')}</span></div>`).join('')}` : ''}
@@ -2486,6 +2489,13 @@ async function markOrderPaid(id, code) {
   if (!confirm(`Anh đã kiểm tra tài khoản ngân hàng và chắc chắn đơn ${code} đã nhận đủ tiền?`)) return;
   await api(`/api/pay/orders/${id}/mark-paid`, 'POST', {});
   toast('✅ Đã xác nhận đơn ' + code);
+  renderPayments();
+}
+
+async function cancelOrder(id, code) {
+  if (!confirm(`Huỷ đơn ${code}? Dùng cho đơn test hoặc khách bỏ ngang, đơn huỷ không tính doanh thu.`)) return;
+  const r = await api(`/api/pay/orders/${id}/cancel`, 'POST', {});
+  if (r) toast('Đã huỷ đơn ' + code);
   renderPayments();
 }
 
