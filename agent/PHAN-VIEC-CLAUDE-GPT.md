@@ -42,13 +42,13 @@ Claude giảm từ **7 lượt → 2 lượt/ngày** (ước tiết kiệm ~70% 
 
 - Mọi tin / comment / bài gửi ra ngoài **phải qua anh duyệt**. Ngoại lệ duy nhất: xin vào group (Claude).
 - Danh sách Odoo bảo mật: không lên nhật ký công khai, không lên git, SĐT chỉ nằm trong CSV, chỗ khác che `09xx xxx 123`.
-- Zalo: tối đa **20 tin/ngày**, 8h–21h (zalo-tool tự chặn). **Không mở `chat.zalo.me`** (Zalo Web sẽ đá tool ra).
+- Zalo: tối đa **50 tin/ngày** (nâng 29/10/2026), 8h–21h (zalo-tool tự chặn). **Không mở `chat.zalo.me`** (Zalo Web sẽ đá tool ra).
 - Không đọc / trả lời hộp thư khách. Anh tự trực.
 - GPT sửa code: commit riêng từng việc, ghi rõ trong commit, báo anh trước khi push file web (`app.py`, `*.html`).
 
 ## 5. Chỉ tiêu ngày (đo bằng kết quả thật)
 
-- 10–20 tin Zalo **đã gửi thật**. 5–10 lead Facebook mới. 1 bài Fanpage. Blog theo `content/calendar.json`.
+- 30–50 tin Zalo **đã gửi thật**. 5–10 lead Facebook mới. 1 bài Fanpage. Blog theo `content/calendar.json`.
 - Tuần: số khách trả lời, số cuộc hẹn gọi, số đơn đã trả tiền. Không lấy số khách tìm được thay cho doanh thu.
 
 ## 6. Thư mục làm việc
