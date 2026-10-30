@@ -65,7 +65,7 @@ Báo anh trước khi đẩy nếu việc chạm: giá, nội dung pháp lý/cam
 
 ## 7. Việc tồn đọng đã biết (cập nhật 30/10/2026)
 
-- `audit-report.html:335` còn `tel:0901234567` (số giả): cần hotline thật.
+- (Đã xử lý 30/10) hotline trong audit-report.html đổi sang số thật.
 - `admin.html` `AUDIT_IND` thiếu Y tế, Sản xuất, Ngành khác: rơi về kịch bản F&B. Sửa khi GPT commit xong phần admin.
 - Case study và số liệu trong `audit.html` chưa có nguồn: chờ anh Cường quyết.
 - `zalominiapp.com` (không www) không có bản ghi DNS A: anh sửa ở Mắt Bão.
