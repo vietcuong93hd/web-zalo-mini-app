@@ -347,6 +347,7 @@ const IND_LABELS = {
   spa:'Spa / Thẩm mỹ / Clinic',
   fnb:'F&B / Nhà hàng / Chuỗi',
   retail:'Bán lẻ / Thời trang',
+  appliance:'Điện máy / Gia dụng',
   auto:'Auto / Garage / Ô tô',
   fmcg:'FMCG / D2C / Nhà sản xuất',
   fitness:'Fitness / Gym / Yoga',
@@ -669,6 +670,23 @@ const ROADMAPS = {
       {w:'Tuần 12',title:'Review + Scale CTV',tasks:['Mở rộng Affiliate sang Nâng cao (3 nhóm hoa hồng)','Kế hoạch: Bộ sưu tập mới x Gamification','Benchmark vs ngành: open rate, CLV, churn'],kpi:'Tăng 25% LTV so với trước triển khai'},
     ]},
   },
+  appliance:{
+    m1:{title:'Bảo hành điện tử + Thẻ thành viên',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Setup OA + ZNS đơn hàng',tasks:['ZNS xác nhận đơn, lịch giao và lắp đặt','Kết nối POS để lấy đơn và sản phẩm đã mua','Mini App kích hoạt bảo hành bằng QR trên hoá đơn'],kpi:'100% đơn mới nhận ZNS xác nhận'},
+      {w:'Tuần 3',title:'Thẻ bảo hành + Sổ thiết bị',tasks:['Mỗi KH có sổ thiết bị: model, ngày mua, hạn bảo hành','Tra cứu bảo hành ngay trên Zalo, không cần giữ phiếu giấy','Flow chào mừng KH vừa kích hoạt'],kpi:'≥ 60% đơn mới kích hoạt bảo hành'},
+      {w:'Tuần 4',title:'Launch + Broadcast KH cũ',tasks:['Mời KH cũ kích hoạt bảo hành online','Train nhân viên bán hàng và kỹ thuật lắp đặt','Đặt QR tại quầy và trên phiếu giao hàng'],kpi:'≥ 20% KH cũ follow OA'},
+    ]},
+    m2:{title:'Dịch vụ sau bán & Mua lại',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Nhắc bảo dưỡng theo sản phẩm',tasks:['ZNS nhắc vệ sinh máy lạnh theo chu kỳ','ZNS nhắc thay lõi lọc nước, phụ kiện tiêu hao','Đặt lịch kỹ thuật ngay trên Mini App'],kpi:'≥ 15% KH đặt dịch vụ sau nhắc'},
+      {w:'Tuần 7',title:'Phân nhóm KH theo thiết bị',tasks:['Nhóm theo ngành hàng: điện lạnh, gia dụng, nhà bếp','Cross-sell đúng nhóm: mua TV gợi ý loa, giá treo','Phân hạng theo tổng chi tiêu'],kpi:'CTR Broadcast phân nhóm ≥ 8%'},
+      {w:'Tuần 8',title:'Sắp hết bảo hành + Khảo sát',tasks:['ZNS báo sắp hết bảo hành, mời gia hạn','Khảo sát sau giao và lắp đặt','Đo: tỉ lệ KH quay lại mua món thứ 2'],kpi:'Điểm hài lòng sau lắp đặt ≥ 8/10'},
+    ]},
+    m3:{title:'Thu cũ đổi mới & Mùa cao điểm',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Thu cũ đổi mới',tasks:['Lọc KH có thiết bị trên 3–5 năm','ZNS mời thu cũ đổi mới theo đúng model','Ưu đãi riêng cho hạng thành viên cao'],kpi:'≥ 5% nhóm được mời có phản hồi'},
+      {w:'Tuần 11',title:'Dashboard doanh thu từ Zalo',tasks:['Doanh thu từ KH cũ theo ngành hàng','Doanh thu dịch vụ sau bán','Chi phí ZNS so với doanh thu mang về'],kpi:'Rõ ROI từng chiến dịch ZNS'},
+      {w:'Tuần 12',title:'Review + Kế hoạch mùa',tasks:['So sánh KPI trước/sau 90 ngày','Lên chiến dịch mùa nóng (điện lạnh) và cuối năm','Mở rộng chương trình KH giới thiệu KH'],kpi:'Tỉ lệ mua lại tăng so với đầu kỳ'},
+    ]},
+  },
   auto:{
     m1:{title:'Nhắc bảo dưỡng & Tích điểm dịch vụ',sub:'Tuần 1–4',color:'m1',weeks:[
       {w:'Tuần 1–2',title:'ZNS nhắc bảo dưỡng tự động',tasks:['ZNS nhắc bảo dưỡng dựa trên ngày mua / km','ZNS xác nhận lịch hẹn sửa xe','Mini App: lịch sử dịch vụ + điểm tích lũy'],kpi:'Tỉ lệ đặt lịch bảo dưỡng tăng 15%'},
@@ -727,6 +745,7 @@ const PACKAGES = {
   spa:{name:'Combo Tiêu Chuẩn + Add-on Spa',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Booking lịch hẹn: +5tr','Quản lý liệu trình: +5tr','Topup thẻ trả trước: +10tr','Phiếu khảo sát: +5tr'],total:'45,4',roi:'Tăng 25–40% renewal rate → thêm ~15–30tr/tháng với cơ sở 200 KH',payback:'2–3 tháng'},
   fnb:{name:'Combo Tiêu Chuẩn + Add-on F&B',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Đặt bàn online: +5tr','Pick Up (tự đến lấy): +5tr','Topup nạp tiền trước: +10tr','Gamification Gói 1: +9tr'],total:'49,4',roi:'Tăng tần suất ghé từ 2 → 2,8 lần/tháng → +40% revenue từ KH hiện có',payback:'2–3 tháng'},
   retail:{name:'Combo Chuyên Nghiệp + Add-on Retail',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['Kết nối POS/CRM: +8,4tr','Giao diện Ecom chuẩn: +10tr','Affiliate Tiêu chuẩn: +10,8tr','Thẻ bảo hành điện tử: +5tr'],total:'77,4',roi:'CLV KH loyalty cao gấp 2,5x + D2C kênh Zalo không hoa hồng sàn',payback:'3–4 tháng'},
+  appliance:{name:'Combo Chuyên Nghiệp + Add-on Điện máy',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['Kết nối POS/CRM: +8,4tr','Giao diện Ecom chuẩn: +10tr','Thẻ bảo hành điện tử: +5tr'],total:'66,6',roi:'Có dữ liệu thiết bị của từng KH → tạo doanh thu dịch vụ sau bán và mua lại',payback:'3–4 tháng'},
   auto:{name:'Combo Tiêu Chuẩn + Add-on Auto',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Quản lý xe & odoo: +10tr','Đánh giá đơn hàng: +5tr','Phiếu khảo sát: +5tr'],total:'40,4',roi:'Tăng 20% tỉ lệ bảo dưỡng đúng hẹn → thêm 2–5 xe/tháng quay lại',payback:'2–3 tháng'},
   fmcg:{name:'Combo Chuyên Nghiệp + Kênh D2C',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['QR tích điểm qua đại lý: +35tr','Affiliate Mở rộng: +60tr (sau tháng 3)','Gamification Gói 2: +15tr'],total:'93,2 – 153,2',roi:'Data end-user tăng 3x + D2C kênh Zalo không phụ thuộc sàn',payback:'4–6 tháng'},
   fitness:{name:'Combo Tiêu Chuẩn + Add-on Fitness',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Gói PT & quản lý gói tập: +10tr','Topup thẻ nạp buổi: +10tr','Booking PT: +5tr','Gamification Gói 1: +9tr'],total:'54,4',roi:'Renewal rate tăng 20–25% → thêm 15–40tr/tháng với 300 thành viên',payback:'2–3 tháng'},

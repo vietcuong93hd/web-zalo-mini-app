@@ -1884,6 +1884,20 @@ const AUDIT_IND = {
     ],
     pkg:{low:{n:'Mini App Basic + CDP Cơ bản',p:'~20–25 triệu/năm'},mid:{n:'Mini App Pro + CDP Nâng cao',p:'~50–60 triệu/năm'},high:{n:'Combo Enterprise + Affiliate',p:'~80–100 triệu/năm'}},
   },
+  appliance:{
+    label:'Điện máy / Gia dụng',
+    quickwins:[
+      {title:'ZNS xác nhận đơn, lịch giao và lắp đặt',desc:'Giảm cuộc gọi hỏi đơn, KH biết chính xác khi nào kỹ thuật đến.',time:'3–5 ngày'},
+      {title:'Bảo hành điện tử qua QR trên hoá đơn',desc:'KH không cần giữ phiếu giấy, doanh nghiệp có SĐT và thiết bị của từng KH.',time:'1 tuần'},
+      {title:'Nhắc vệ sinh máy lạnh, thay lõi lọc nước',desc:'Tạo doanh thu dịch vụ từ KH cũ và lý do liên hệ tự nhiên.',time:'2 ngày'},
+    ],
+    roadmap:[
+      {m:'Tháng 1',t:'Bảo hành & Dữ liệu thiết bị',items:['Mini App kích hoạt bảo hành','ZNS đơn hàng và lịch lắp đặt','Kết nối POS, tạo sổ thiết bị cho KH']},
+      {m:'Tháng 2',t:'Dịch vụ sau bán',items:['ZNS nhắc bảo dưỡng theo sản phẩm','Đặt lịch kỹ thuật trên Mini App','Cross-sell phụ kiện theo thiết bị đã mua']},
+      {m:'Tháng 3',t:'Mua lại & Thu cũ đổi mới',items:['Lọc KH có thiết bị đã dùng lâu','Chiến dịch thu cũ đổi mới','Dashboard doanh thu từ KH cũ']},
+    ],
+    pkg:{low:{n:'Mini App Basic + CDP Cơ bản',p:'~20–25 triệu/năm'},mid:{n:'Combo Chuyên nghiệp + Bảo hành điện tử',p:'~50–60 triệu/năm'},high:{n:'Combo Chuyên nghiệp + POS + Ecom',p:'~65–70 triệu/năm'}},
+  },
   fitness:{
     label:'Fitness / Gym / Yoga',
     quickwins:[
@@ -1936,7 +1950,7 @@ async function renderAudit() {
 
   const avgScore = leads.length
     ? Math.round(leads.reduce((acc,l)=>acc+(parseInt(l.score)||0),0)/leads.length) : 0;
-  const indLabels = {spa:'💆 Spa/Clinic',fnb:'🍜 F&B',retail:'👔 Bán lẻ',auto:'🚗 Auto',fmcg:'📦 FMCG',fitness:'💪 Fitness'};
+  const indLabels = {spa:'💆 Spa/Clinic',fnb:'🍜 F&B',retail:'👔 Bán lẻ',appliance:'🔌 Điện máy',auto:'🚗 Auto',fmcg:'📦 FMCG',fitness:'💪 Fitness'};
 
   el.innerHTML = `
     <div class="stats-row" style="margin-bottom:20px">

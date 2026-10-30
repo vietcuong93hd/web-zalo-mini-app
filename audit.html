@@ -346,6 +346,7 @@ body{font-family:'Be Vietnam Pro',sans-serif;background:var(--gray-lt);color:var
         <option value="spa">💆 Spa / Thẩm mỹ / Clinic / Nail / Tóc</option>
         <option value="fnb">🍜 F&B / Nhà hàng / Chuỗi / Quán ăn / Cafe</option>
         <option value="retail">👔 Bán lẻ / Thời trang / Đồng hồ / Trang sức</option>
+        <option value="appliance">🔌 Điện máy / Gia dụng / Thiết bị nhà bếp</option>
         <option value="auto">🚗 Auto / Garage / Ô tô / Xe máy</option>
         <option value="fmcg">📦 FMCG / D2C / Hàng tiêu dùng nhanh</option>
         <option value="fitness">💪 Fitness / Gym / Yoga / Pilates</option>
@@ -623,6 +624,7 @@ const IND_LABELS = {
   spa:'Spa / Thẩm mỹ / Clinic',
   fnb:'F&B / Nhà hàng / Chuỗi',
   retail:'Bán lẻ / Thời trang',
+  appliance:'Điện máy / Gia dụng',
   auto:'Auto / Garage / Ô tô',
   fmcg:'FMCG / D2C / Nhà sản xuất',
   fitness:'Fitness / Gym / Yoga',
@@ -872,19 +874,19 @@ const CASE_STUDIES = {
 function calcMoneyLoss(score, ans, industry, branches, followers, customers, orders, aovInput){
   // ── Dữ liệu ngành (fallback khi KH không nhập) ──
   const IND_AOV_DEF = {
-    spa:380, fnb:180, retail:650, auto:1800,
+    spa:380, fnb:180, retail:650, appliance:3500, auto:1800,
     fmcg:420, fitness:750, healthcare:480, manufacturing:4500
   };
   const IND_FREQ = {
-    spa:6, fnb:18, retail:4, auto:2,
+    spa:6, fnb:18, retail:4, appliance:2, auto:2,
     fmcg:10, fitness:12, healthcare:4, manufacturing:6
   };
   const IND_CHURN = {
-    spa:0.40, fnb:0.55, retail:0.60, auto:0.65,
+    spa:0.40, fnb:0.55, retail:0.60, appliance:0.55, auto:0.65,
     fmcg:0.35, fitness:0.45, healthcare:0.50, manufacturing:0.30
   };
   const IND_NOSHOWRATE = {
-    spa:0.28, fnb:0.20, retail:0.18, auto:0.32,
+    spa:0.28, fnb:0.20, retail:0.18, appliance:0.15, auto:0.32,
     fmcg:0.15, fitness:0.25, healthcare:0.35, manufacturing:0.18
   };
 
@@ -907,7 +909,7 @@ function calcMoneyLoss(score, ans, industry, branches, followers, customers, ord
   const custMap = {'<200':150,'200-1000':600,'1000-5000':3000,'5000-20000':12000,'>20000':25000};
   const custN   = custMap[customers] || null;
   const branchN = {1:1,'2-3':2.5,'4-10':6,'10+':15}[branches] || 1;
-  const IND_KH_PER_BRANCH = {spa:300,fnb:500,retail:400,auto:200,fmcg:800,fitness:250,healthcare:350,manufacturing:150};
+  const IND_KH_PER_BRANCH = {spa:300,fnb:500,retail:400,appliance:500,auto:200,fmcg:800,fitness:250,healthcare:350,manufacturing:150};
   const baseKH  = custN || (IND_KH_PER_BRANCH[industry]||300) * branchN;
   const khLabel = custN ? `${baseKH.toLocaleString()} KH` : `~${baseKH.toLocaleString()} KH (ước tính)`;
 
@@ -1185,7 +1187,8 @@ function buildResult(){
     </div>`).join('');
 
   // ── CASE STUDY cùng ngành ──
-  const cs = CASE_STUDIES[selectedInd] || CASE_STUDIES['fnb'];
+  // Chưa có case điện máy thật: dùng case bán lẻ gần nhất, không dựng số liệu mới.
+  const cs = CASE_STUDIES[selectedInd==='appliance'?'retail':selectedInd] || CASE_STUDIES['fnb'];
   document.getElementById('problems-container').insertAdjacentHTML('afterend', `
     <div class="case-study">
       <div class="cs-header">
