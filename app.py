@@ -1007,6 +1007,9 @@ def update_lead(lead_id):
 # API — AUDIT LEADS (public, no auth)
 # ──────────────────────────────────────────
 
+_AUDIT_INDUSTRIES = {'spa', 'fnb', 'retail', 'appliance', 'auto', 'fmcg', 'fitness', 'healthcare', 'manufacturing', 'other'}
+
+
 @app.route('/api/audit/submit', methods=['POST'])
 def audit_submit():
     d = request.json or {}
@@ -1023,8 +1026,21 @@ def audit_submit():
 
     if not name or not phone:
         return jsonify({'error': 'Thiếu tên hoặc SĐT'}), 400
+    if not 9 <= len(re.sub(r'\D', '', phone)) <= 13:
+        return jsonify({'error': 'Số điện thoại chưa đúng'}), 400
 
+    # Giới hạn độ dài, chuẩn hoá điểm và ngành (dữ liệu từ trang công khai, không tin client)
+    name, company, email = name[:80], company[:120], email[:120]
+    phone, branches, industry_label = phone[:20], branches[:20], industry_label[:80]
+    if industry not in _AUDIT_INDUSTRIES:
+        industry = 'other'
+    try:
+        score = max(0, min(100, int(float(score))))
+    except (TypeError, ValueError):
+        score = 0
     answers_str = json.dumps(answers, ensure_ascii=False)
+    if len(answers_str) > 20000:
+        return jsonify({'error': 'Dữ liệu quá lớn'}), 400
 
     # Xác định status ban đầu theo note
     init_status = 'pending' if note in ('audit_pro_3tr', 'audit_pro_paid_confirm') else 'new'
@@ -1174,9 +1190,14 @@ def bulk_delete_audit_leads():
         conn.commit()
         conn.close()
         return jsonify({'ok': True, 'deleted': 'all_zero_score'})
+    if not isinstance(ids, list):
+        return jsonify({'error': 'ids không hợp lệ'}), 400
+    try:
+        ids = [int(i) for i in ids]
+    except (TypeError, ValueError):
+        return jsonify({'error': 'ids không hợp lệ'}), 400
     conn = get_db()
-    placeholders = ','.join(['?' for _ in ids])
-    conn.execute(f"DELETE FROM audit_leads WHERE id IN ({placeholders})", ids)
+    conn.execute("DELETE FROM audit_leads WHERE id IN (" + ','.join('?' * len(ids)) + ")", ids)
     conn.commit()
     conn.close()
     return jsonify({'ok': True, 'deleted': len(ids)})

@@ -351,6 +351,9 @@ const IND_LABELS = {
   auto:'Auto / Garage / Ô tô',
   fmcg:'FMCG / D2C / Nhà sản xuất',
   fitness:'Fitness / Gym / Yoga',
+  healthcare:'Y tế / Phòng khám / Bệnh viện',
+  manufacturing:'Sản xuất / NPP / B2B Phân phối',
+  other:'Ngành khác',
 };
 
 // ═══════════════════════════════════════════════════════
@@ -687,6 +690,57 @@ const ROADMAPS = {
       {w:'Tuần 12',title:'Review + Kế hoạch mùa',tasks:['So sánh KPI trước/sau 90 ngày','Lên chiến dịch mùa nóng (điện lạnh) và cuối năm','Mở rộng chương trình KH giới thiệu KH'],kpi:'Tỉ lệ mua lại tăng so với đầu kỳ'},
     ]},
   },
+  healthcare:{
+    m1:{title:'Đặt lịch & Hồ sơ khách hàng',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Setup OA + ZNS lịch khám',tasks:['ZNS xác nhận lịch hẹn, nhắc lịch trước 1 ngày','Mini App đặt lịch theo dịch vụ và bác sĩ','Kết nối dữ liệu khách hiện có vào CDP'],kpi:'100% lịch hẹn mới nhận ZNS xác nhận'},
+      {w:'Tuần 3',title:'Hồ sơ khách + Lịch sử điều trị',tasks:['Mỗi khách có hồ sơ: dịch vụ đã dùng, lần khám gần nhất','Nhắc tái khám theo chu kỳ từng dịch vụ','Chỉ lưu thông tin cần để chăm sóc, không đưa chẩn đoán lên Zalo'],kpi:'Giảm khách quên lịch so với đầu kỳ'},
+      {w:'Tuần 4',title:'Launch + Mời khách cũ',tasks:['Broadcast mời khách cũ theo dõi OA và đặt lịch','Train lễ tân dùng QR đặt lịch tại quầy','Đặt QR tại phòng chờ và trên phiếu hẹn'],kpi:'≥ 20% khách cũ follow OA'},
+    ]},
+    m2:{title:'Tái khám & Chăm sóc sau điều trị',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Nhắc tái khám theo dịch vụ',tasks:['ZNS nhắc tái khám, lấy thuốc, nhổ răng/niềng theo lịch','Tin dặn dò sau điều trị gửi đúng thời điểm','Khách xác nhận hoặc đổi lịch ngay trên Mini App'],kpi:'≥ 15% khách tái khám đúng hẹn sau nhắc'},
+      {w:'Tuần 7',title:'Phân nhóm khách',tasks:['Nhóm theo dịch vụ và độ tuổi','Gửi nội dung đúng nhóm, tránh gửi đại trà','Phân hạng theo mức độ quay lại'],kpi:'CTR Broadcast phân nhóm cao hơn gửi đại trà'},
+      {w:'Tuần 8',title:'Khảo sát sau khám',tasks:['Phiếu khảo sát sau mỗi lượt khám','Cảnh báo nội bộ khi điểm hài lòng thấp','Mời khách hài lòng giới thiệu người thân'],kpi:'Điểm hài lòng ≥ 8/10'},
+    ]},
+    m3:{title:'Giới thiệu & Đo hiệu quả',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Chương trình giới thiệu',tasks:['Khách giới thiệu người thân nhận ưu đãi dịch vụ','Theo dõi nguồn khách mới từ giới thiệu','Ưu đãi riêng cho khách thân thiết'],kpi:'Có khách mới từ giới thiệu mỗi tháng'},
+      {w:'Tuần 11',title:'Dashboard lịch hẹn & quay lại',tasks:['Tỉ lệ đến đúng hẹn, tỉ lệ tái khám','Doanh thu từ khách cũ theo dịch vụ','Chi phí ZNS so với lượt đặt lịch'],kpi:'Rõ hiệu quả từng chiến dịch ZNS'},
+      {w:'Tuần 12',title:'Review + Kế hoạch quý tiếp',tasks:['So sánh chỉ số trước/sau 90 ngày','Điều chỉnh chu kỳ nhắc theo dữ liệu thật','Lên chiến dịch theo mùa bệnh và dịp cao điểm'],kpi:'Tỉ lệ tái khám tăng so với đầu kỳ'},
+    ]},
+  },
+  manufacturing:{
+    m1:{title:'Danh bạ đại lý & Đơn hàng',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Setup OA + Mini App đại lý',tasks:['Danh bạ đại lý/NPP trong CDP: khu vực, cấp, người phụ trách','ZNS xác nhận đơn và tiến độ giao hàng','Kết nối ERP/Odoo/CRM đang dùng nếu có'],kpi:'100% đại lý đang hoạt động có hồ sơ'},
+      {w:'Tuần 3',title:'Bảng giá & Đặt hàng',tasks:['Bảng giá, chương trình khuyến mãi xem trên Mini App theo cấp đại lý','Đại lý tra cứu đơn và công nợ cơ bản (nếu hệ thống cho phép)','Phân quyền để đại lý chỉ thấy dữ liệu của mình'],kpi:'≥ 50% đại lý mở Mini App ít nhất 1 lần'},
+      {w:'Tuần 4',title:'Launch + Mời đại lý',tasks:['Broadcast mời đại lý theo dõi OA','Hướng dẫn nhân viên kinh doanh dùng khi đi tuyến','Gửi tài liệu sản phẩm qua OA thay file rời'],kpi:'≥ 30% đại lý follow OA'},
+    ]},
+    m2:{title:'Chăm sóc & Thông báo đại lý',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Thông báo theo nhóm đại lý',tasks:['ZNS báo hàng mới, đổi giá, hết hàng','Nhắc đại lý sắp đến hạn đặt hàng định kỳ','Nhóm theo khu vực và doanh số'],kpi:'≥ 10% đại lý đặt lại sau nhắc'},
+      {w:'Tuần 7',title:'Tích điểm / Thưởng doanh số',tasks:['Chương trình thưởng theo mốc doanh số','Đại lý xem điểm và mốc ngay trên Mini App','Báo cáo cho nhân viên phụ trách từng đại lý'],kpi:'Có số liệu doanh số theo đại lý trên một màn hình'},
+      {w:'Tuần 8',title:'Khảo sát đại lý',tasks:['Phiếu khảo sát hài lòng về giao hàng, hỗ trợ','Ghi nhận phản hồi vào hồ sơ đại lý','Xử lý đại lý lâu không đặt hàng'],kpi:'Điểm hài lòng ≥ 8/10'},
+    ]},
+    m3:{title:'Dữ liệu bán ra & Mở rộng',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Đại lý cảnh báo sớm',tasks:['Danh sách đại lý giảm đơn so với kỳ trước','Nhân viên liên hệ trong tuần theo danh sách','Ghi kết quả liên hệ vào CDP'],kpi:'Giảm số đại lý ngừng đặt hàng không rõ lý do'},
+      {w:'Tuần 11',title:'Dashboard theo khu vực',tasks:['Doanh số theo khu vực và đại lý','Hiệu quả từng chương trình khuyến mãi','Chi phí ZNS so với đơn hàng phát sinh'],kpi:'Rõ hiệu quả từng chương trình'},
+      {w:'Tuần 12',title:'Review + Kế hoạch mở rộng',tasks:['So sánh chỉ số trước/sau 90 ngày','Chọn nhóm đại lý mới để mở rộng','Cân nhắc kênh bán trực tiếp cho người dùng cuối'],kpi:'Có kế hoạch quý tiếp theo dựa trên số liệu'},
+    ]},
+  },
+  other:{
+    m1:{title:'Nền tảng khách hàng',sub:'Tuần 1–4',color:'m1',weeks:[
+      {w:'Tuần 1–2',title:'Setup OA + ZNS',tasks:['Hoàn thiện hồ sơ OA, ảnh, menu','ZNS xác nhận đơn hoặc lịch hẹn','Gom danh sách khách hiện có vào CDP'],kpi:'100% khách mới được ghi vào CDP'},
+      {w:'Tuần 3',title:'Thẻ thành viên',tasks:['Thẻ thành viên và điểm chào mừng trên Mini App','QR tại quầy để khách quét tham gia','Flow chào mừng khách mới'],kpi:'≥ 40% khách mới tham gia thẻ'},
+      {w:'Tuần 4',title:'Launch + Broadcast khách cũ',tasks:['Mời khách cũ theo dõi OA','Train nhân viên giới thiệu thẻ','Đặt QR ở nơi khách dễ thấy'],kpi:'≥ 20% khách cũ follow OA'},
+    ]},
+    m2:{title:'Giữ chân khách',sub:'Tuần 5–8',color:'m2',weeks:[
+      {w:'Tuần 5–6',title:'Nhắc quay lại',tasks:['ZNS nhắc khách lâu chưa quay lại','Ưu đãi riêng cho khách cũ','Theo dõi tỉ lệ phản hồi'],kpi:'≥ 10% khách quay lại sau nhắc'},
+      {w:'Tuần 7',title:'Phân nhóm khách',tasks:['Nhóm theo giá trị và tần suất mua','Nội dung khác nhau cho từng nhóm','Phân hạng thành viên'],kpi:'CTR Broadcast phân nhóm cao hơn gửi đại trà'},
+      {w:'Tuần 8',title:'Khảo sát',tasks:['Phiếu khảo sát sau mua','Xử lý phản hồi thấp trong ngày','Mời khách hài lòng giới thiệu bạn bè'],kpi:'Điểm hài lòng ≥ 8/10'},
+    ]},
+    m3:{title:'Đo hiệu quả & Mở rộng',sub:'Tuần 9–12',color:'m3',weeks:[
+      {w:'Tuần 9–10',title:'Giới thiệu bạn bè',tasks:['Khách giới thiệu nhận ưu đãi','Theo dõi nguồn khách mới','Ưu đãi cho khách thân thiết'],kpi:'Có khách mới từ giới thiệu mỗi tháng'},
+      {w:'Tuần 11',title:'Dashboard',tasks:['Doanh thu từ khách cũ','Hiệu quả từng chiến dịch','Chi phí ZNS so với doanh thu mang về'],kpi:'Rõ ROI từng chiến dịch ZNS'},
+      {w:'Tuần 12',title:'Review + Kế hoạch quý tiếp',tasks:['So sánh chỉ số trước/sau 90 ngày','Chọn việc ưu tiên cho quý sau','Tư vấn thêm tính năng theo ngành'],kpi:'Có kế hoạch quý tiếp theo dựa trên số liệu'},
+    ]},
+  },
   auto:{
     m1:{title:'Nhắc bảo dưỡng & Tích điểm dịch vụ',sub:'Tuần 1–4',color:'m1',weeks:[
       {w:'Tuần 1–2',title:'ZNS nhắc bảo dưỡng tự động',tasks:['ZNS nhắc bảo dưỡng dựa trên ngày mua / km','ZNS xác nhận lịch hẹn sửa xe','Mini App: lịch sử dịch vụ + điểm tích lũy'],kpi:'Tỉ lệ đặt lịch bảo dưỡng tăng 15%'},
@@ -746,6 +800,9 @@ const PACKAGES = {
   fnb:{name:'Combo Tiêu Chuẩn + Add-on F&B',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Đặt bàn online: +5tr','Pick Up (tự đến lấy): +5tr','Topup nạp tiền trước: +10tr','Gamification Gói 1: +9tr'],total:'49,4',roi:'Tăng tần suất ghé từ 2 → 2,8 lần/tháng → +40% revenue từ KH hiện có',payback:'2–3 tháng'},
   retail:{name:'Combo Chuyên Nghiệp + Add-on Retail',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['Kết nối POS/CRM: +8,4tr','Giao diện Ecom chuẩn: +10tr','Affiliate Tiêu chuẩn: +10,8tr','Thẻ bảo hành điện tử: +5tr'],total:'77,4',roi:'CLV KH loyalty cao gấp 2,5x + D2C kênh Zalo không hoa hồng sàn',payback:'3–4 tháng'},
   appliance:{name:'Combo Chuyên Nghiệp + Add-on Điện máy',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['Kết nối POS/CRM: +8,4tr','Giao diện Ecom chuẩn: +10tr','Thẻ bảo hành điện tử: +5tr'],total:'66,6',roi:'Có dữ liệu thiết bị của từng KH → tạo doanh thu dịch vụ sau bán và mua lại',payback:'3–4 tháng'},
+  healthcare:{name:'Combo Tiêu Chuẩn + Add-on Y tế',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Booking lịch hẹn: +5tr','Quản lý liệu trình / tái khám: +5tr','Phiếu khảo sát: +5tr'],total:'35,4',roi:'Nhắc lịch và tái khám tự động, giảm khách quên hẹn',payback:'Đo sau 90 ngày đầu'},
+  manufacturing:{name:'Combo Chuyên Nghiệp + Add-on Đại lý / B2B',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['Kết nối POS/CRM/ERP: +8,4tr','Phiếu khảo sát: +5tr'],total:'56,6',roi:'Có dữ liệu từng đại lý để chăm sóc và cảnh báo sớm khi đại lý giảm đơn',payback:'Đo sau 90 ngày đầu'},
+  other:{name:'Combo Tiêu Chuẩn',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Tính năng bổ sung theo ngành: tư vấn riêng'],total:'20,4',roi:'Nền tảng dữ liệu khách hàng; gói bổ sung được tư vấn theo đặc thù ngành',payback:'Đo sau 90 ngày đầu'},
   auto:{name:'Combo Tiêu Chuẩn + Add-on Auto',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Quản lý xe & odoo: +10tr','Đánh giá đơn hàng: +5tr','Phiếu khảo sát: +5tr'],total:'40,4',roi:'Tăng 20% tỉ lệ bảo dưỡng đúng hẹn → thêm 2–5 xe/tháng quay lại',payback:'2–3 tháng'},
   fmcg:{name:'Combo Chuyên Nghiệp + Kênh D2C',base:'Combo Mini App + CDP Chuyên nghiệp + API',price:'43,2 triệu/năm',addons:['QR tích điểm qua đại lý: +35tr','Affiliate Mở rộng: +60tr (sau tháng 3)','Gamification Gói 2: +15tr'],total:'93,2 – 153,2',roi:'Data end-user tăng 3x + D2C kênh Zalo không phụ thuộc sàn',payback:'4–6 tháng'},
   fitness:{name:'Combo Tiêu Chuẩn + Add-on Fitness',base:'Combo Mini App + CDP Tiêu chuẩn',price:'20,4 triệu/năm',addons:['Gói PT & quản lý gói tập: +10tr','Topup thẻ nạp buổi: +10tr','Booking PT: +5tr','Gamification Gói 1: +9tr'],total:'54,4',roi:'Renewal rate tăng 20–25% → thêm 15–40tr/tháng với 300 thành viên',payback:'2–3 tháng'},
@@ -767,7 +824,7 @@ const FLOWS = {
      kpis:['Tái booking rate: +30–45%','Churn sau lần đầu: giảm 20%','Review 5★: tăng 3x']},
     {icon:'🎁',title:'Flow Loyalty & Giữ Chân Thành Viên',goal:'Tăng CLV bằng cách đưa KH lên tier cao hơn và giữ renewal',tools:'Mini App Loyalty + Topup thẻ + ZNS sinh nhật + Gamification',
      steps:[
-       {t:'Kích hoạt thẻ thành viên trong Mini App',d:'KH mua lần đầu → mời tải Mini App, nhận điểm chào mừng 100 điểm → tự động vào tier Bronze.'},
+       {t:'Kích hoạt thẻ thành viên trong Mini App',d:'KH mua lần đầu → mời mở Mini App ngay trên Zalo, nhận điểm chào mừng 100 điểm → tự động vào tier Bronze.'},
        {t:'Cơ chế tích điểm mỗi lần dùng dịch vụ',d:'Mỗi 100.000đ = 1 điểm. Đổi điểm lấy voucher dịch vụ (500 điểm = 1 buổi skincare cơ bản).'},
        {t:'ZNS chúc mừng sinh nhật',d:'Auto gửi ZNS sinh nhật + voucher "Tặng bạn 1 buổi mask miễn phí vào ngày sinh nhật" → đặt lịch 30 ngày để nhận.'},
        {t:'Alert nâng tier',d:'Khi KH sắp lên Silver/Gold, tự động gửi tin "Bạn chỉ cần thêm 200.000đ để lên hạng Gold — tặng thêm 5% mỗi lần dùng dịch vụ" → tạo urgency.'},
@@ -1224,7 +1281,7 @@ async function init(){
   }).join('');
 
   // Roadmap
-  const rm = ROADMAPS[ind] || ROADMAPS.spa;
+  const rm = ROADMAPS[ind] || ROADMAPS.other;
   document.getElementById('roadmap-container').innerHTML = ['m1','m2','m3'].map(mk=>{
     const m = rm[mk];
     return `
@@ -1254,7 +1311,7 @@ async function init(){
   }).join('');
 
   // Package
-  const pkg = PACKAGES[ind] || PACKAGES.spa;
+  const pkg = PACKAGES[ind] || PACKAGES.other;
   document.getElementById('pkg-container').innerHTML=`
     <div class="pkg-card">
       <div style="font-size:12px;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px">Gói đề xuất cho ${IND_LABELS[ind]||ind}</div>
