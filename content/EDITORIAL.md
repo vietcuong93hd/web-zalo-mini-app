@@ -18,7 +18,23 @@ Tài khoản GitHub: `vietcuong93hd`. Kho: `vietcuong93hd/web-zalo-mini-app`. We
 
 Chủ doanh nghiệp, giám đốc marketing, người phụ trách CRM/CDP, chuỗi F&B/bán lẻ, FMCG, nhà sản xuất và đơn vị muốn loyalty cho đại lý/thầu thợ. Tập trung vào kế hoạch Mini App, vận hành OA, loyalty, thu thập dữ liệu có đồng ý, tích hợp hệ thống, ngân sách và đo hiệu quả.
 
-Ưu tiên câu hỏi có thể dẫn đến một quyết định triển khai cụ thể. Phân bổ tham khảo: một nửa hướng dẫn/triển khai, ba phần mười ứng dụng theo ngành, phần còn lại so sánh và đánh giá trước đầu tư. Đây là hướng biên tập, không phải công thức xếp hạng Google.
+### Ưu tiên dịch vụ đang bán — cập nhật 30/10/2026
+
+Theo yêu cầu trực tiếp của chủ website, tập trung bài viết vào ba dịch vụ thực có trong mục `/#services`:
+
+1. **Soi Khám Zalo:** audit OA hoặc Mini App hiện tại; giúp khách xác định điểm nghẽn, dữ liệu cần kiểm tra và quyết định bước cải thiện.
+2. **Khởi Tạo Zalo OA:** thiết lập OA theo hành trình, menu, phân loại khách, trả lời tự động, kịch bản phù hợp và bàn giao vận hành trong phạm vi được xác nhận.
+3. **Tư vấn kế hoạch triển khai Mini App trước khi đầu tư:** làm rõ bài toán, phạm vi theo giai đoạn, yêu cầu nghiệp vụ, review proposal/wireframe/demo và tiêu chí đánh giá.
+
+Đây là các dịch vụ tư vấn/thiết lập đang chào bán, không tự mô tả thành gói phát triển phần mềm trọn gói hoặc bổ sung dịch vụ mới. Xác minh lại trang chủ trước khi viết; không tự sao chép số liệu thành tích, lời chứng thực, giá, thời gian, chính sách hoàn tiền hay cam kết từ giao diện thành bằng chứng của bài khi chưa được đối chiếu và xác nhận phạm vi hiện hành.
+
+Ưu tiên người đang cân nhắc thuê dịch vụ: đã có OA/Mini App nhưng chưa rõ vấn đề; cần người setup để vận hành; hoặc đang chuẩn bị đầu tư và muốn kiểm tra kế hoạch trước khi ký vendor. Bài theo ngành F&B, bán lẻ, FMCG, thầu thợ vẫn phù hợp khi giải thích rõ dịch vụ nào giải quyết bước nào trong bài toán của họ.
+
+Mỗi đề tài mới phải có `service_id`, `service_name`, `buyer_problem` và `cta` trong calendar. Nội dung cần giúp người đọc hiểu: dấu hiệu cần dịch vụ, khi nào chưa cần thuê, phạm vi/đầu ra đã xác nhận, thông tin cần chuẩn bị và bước tư vấn tiếp theo. Có hướng dẫn hoặc ví dụ thực dụng riêng cho từng bài, tránh tạo 25 bài theo cùng một khuôn chỉ thay tên ngành.
+
+Dẫn người đọc tới mục dịch vụ hiện có `/#services` khi phù hợp và form tư vấn `/#form-lead`/modal hiện tại. CTA phải nêu đúng nhu cầu của bài: soi khám, khởi tạo OA hoặc tư vấn kế hoạch Mini App; không dùng CTA mua phần mềm chung cho mọi bài. Không thêm UTM vào liên kết nội bộ và không mở thanh toán/đặt dịch vụ thay người đọc.
+
+Phần lớn bài mới hướng tới đánh giá và lựa chọn dịch vụ; bài kiến thức chỉ giữ khi trực tiếp hỗ trợ quyết định mua đó. Không tạo thêm bài định nghĩa chung hoặc hướng dẫn kỹ thuật rời rạc. So sánh với bài cũ và ý định tìm kiếm trước khi viết; bài 90 ngày, checklist yêu cầu, POS, voucher, QR FMCG đã đăng là nguồn liên kết hỗ trợ, không viết lại cùng nội dung dưới tên dịch vụ.
 
 Không tái tạo thêm các bài định nghĩa OA/Mini App hoặc bảng giá gần giống bài hiện có. Rà các bài cũ bị trùng chủ đề hoặc lệch slug trước khi lập kế hoạch gộp; không tự xóa hoặc chuyển hướng hàng loạt.
 
