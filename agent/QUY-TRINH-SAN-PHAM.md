@@ -67,6 +67,6 @@ Báo anh trước khi đẩy nếu việc chạm: giá, nội dung pháp lý/cam
 
 - (Đã xử lý 30/10) hotline trong audit-report.html đổi sang số thật.
 - `admin.html` `AUDIT_IND` thiếu Y tế, Sản xuất, Ngành khác: rơi về kịch bản F&B. Sửa khi GPT commit xong phần admin.
-- Case study và số liệu trong `audit.html` chưa có nguồn: chờ anh Cường quyết.
+- Case study và số liệu trong `audit.html`: anh Cường quyết GIỮ nguyên (30/10/2026). Không thêm case hay số mới khi chưa có nguồn thật.
 - `zalominiapp.com` (không www) không có bản ghi DNS A: anh sửa ở Mắt Bão.
 - Đổi `SECRET_KEY` / `ADMIN_PASSWORD` mặc định trên Railway nếu chưa đặt.
