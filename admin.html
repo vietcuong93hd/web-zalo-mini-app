@@ -2594,7 +2594,9 @@ function updateAgentBadge(n) {
 }
 
 function agentApprovalsHtml(list) {
-  const open = list.filter(a => ['pending','approved','failed'].includes(a.status));
+  const pendingL = list.filter(a => a.status === 'pending');
+  const failedL = list.filter(a => a.status === 'failed');
+  const approvedL = list.filter(a => a.status === 'approved');
   const closed = list.filter(a => !['pending','approved','failed'].includes(a.status)).slice(0, 30);
   const item = a => {
     const st = APPROVAL_ST[a.status] || [a.status,''];
@@ -2626,7 +2628,15 @@ function agentApprovalsHtml(list) {
            ${a.status === 'failed' ? `<div style="margin-top:8px"><button class="btn btn-outline btn-sm" onclick="decideApproval(${a.id},'pending')">Sửa và duyệt lại</button></div>` : ''}`}
     </div>`;
   };
-  return (open.length ? open.map(item).join('') : '<div class="card" style="text-align:center;color:var(--text-s);padding:40px">🎉 Không có việc nào chờ duyệt</div>')
+  // Thứ tự: cần anh duyệt (trên cùng) → gửi lỗi → đã duyệt, đang chờ gửi
+  const group = (title, color, rows) => rows.length
+    ? `<div class="card-title" style="margin:8px 0 12px;color:${color}">${title} (${rows.length})</div>${rows.map(item).join('')}` : '';
+  const hasOpen = pendingL.length || failedL.length || approvedL.length;
+  return (hasOpen ? '' : '<div class="card" style="text-align:center;color:var(--text-s);padding:40px">🎉 Không có việc nào chờ duyệt</div>')
+    + (pendingL.length ? '' : (hasOpen ? '<div class="card" style="text-align:center;color:var(--text-s);padding:16px;margin-bottom:12px">✅ Không có thẻ nào chờ anh duyệt</div>' : ''))
+    + group('🟠 Cần anh duyệt', 'var(--orange)', pendingL)
+    + group('🔴 Gửi lỗi, cần xử lý', 'var(--red)', failedL)
+    + group('🔵 Đã duyệt, đang chờ gửi', 'var(--blue)', approvedL)
     + (closed.length ? `<div class="card-title" style="margin-top:24px">Lịch sử gần đây</div>${closed.map(item).join('')}` : '');
 }
 
