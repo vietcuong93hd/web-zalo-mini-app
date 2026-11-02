@@ -40,7 +40,7 @@ SETTINGS = {'permissions': {'allow': ['WebSearch', 'WebFetch', 'Read', 'Glob', '
 def post(path, body, method='POST'):
     try:
         return call(path, method, body)
-    except SystemExit as e:  # agent_cli thoát khi lỗi mạng/API; runner phải sống tiếp
+    except (SystemExit, OSError) as e:  # agent_cli thoát khi lỗi mạng/API; runner phải sống tiếp
         print(f'[lỗi API] {e}', flush=True)
         return None
 
