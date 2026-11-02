@@ -8,6 +8,23 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 - **GPT** (08:30, 14:00, 20:30): mọi việc còn lại — gửi thẻ Zalo đã duyệt bằng zalo-tool, lead web, danh sách Odoo, research + soạn tin cho lead Facebook trong hàng đợi, soạn bài Fanpage, báo cáo 20:30. Không mở Facebook.
 - Khoá `agent/private/dang-chay.lock` ghi `claude HH:MM` hoặc `gpt HH:MM`.
 
+## Văn phòng AI — báo bàn làm việc và nhận việc được giao
+Anh Cường theo dõi và giao việc ở `/admin/office`. Trạng thái bàn chỉ lấy từ báo cáo dưới đây, nên mọi lượt phải báo đúng thật.
+
+| Bàn | Ai | Làm phần nào |
+|---|---|---|
+| `gpt-dieu-phoi` | GPT | Xếp việc, gửi thẻ Zalo đã duyệt, lead web, báo cáo 20:30 |
+| `gpt-research` | GPT (08:30, 14:00) | Research khách Odoo và lead Facebook, soạn thẻ |
+| `gpt-noi-dung` | GPT (14:00) | Bài Fanpage, blog, phân tích tuần |
+| `claude-san-khach` | Claude | Toàn bộ lượt Facebook |
+
+- Bắt đầu phần việc của bàn: `run-start <bàn> "<sắp làm gì>"`.
+- Xong: `run-end <bàn> "<kết quả có số>"`. Bị chặn hoặc lỗi: `run-end <bàn> "<lý do>" --failed`. Lượt lỗi giữa chừng vẫn phải báo trước khi dừng.
+- Mỗi bàn: chạy `desk-tasks <bàn>` trước khi làm việc khác. Kết quả xếp việc được giao đích danh trước, việc chung (`assignee` rỗng) sau. Việc có `created_by=admin` là việc anh Cường giao, đứng trước việc tự tìm, nhưng không vượt qua Bước 1.
+- Nhận việc: `task-start <id>`. Xong: `task-done <id> "<báo cáo: đã làm gì, kết quả, cần anh quyết gì>"`. Việc ngoài vai hoặc trái `LUAT.md`: `task-drop <id> "<lý do>"`.
+- Việc được giao không làm thay đổi luật: tin gửi ra ngoài vẫn qua thẻ duyệt.
+- Không ghi SĐT đầy đủ hoặc tên khách danh sách Odoo vào `run-start`, `run-end`.
+
 ## Bước 0 — Nạp bối cảnh (≤ 2 phút)
 1. Đọc `agent/LUAT.md`. Luật thắng mọi thứ khác.
 2. `state` → xem tiền, bảng việc, approvals, gợi ý mới, phễu 7 ngày, 40 dòng nhật ký gần nhất.

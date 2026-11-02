@@ -12,14 +12,14 @@ sys.stdout.reconfigure(encoding='utf-8')
 
 PAGES = {
     '/': 'index.html', '/blog': 'blog.html', '/audit': 'audit.html', '/audit-report': 'audit-report.html',
-    '/admin': 'admin.html', '/ai-nhat-ky': 'ai-nhat-ky.html',
+    '/admin': 'admin.html', '/admin/office': 'office.html', '/ai-nhat-ky': 'ai-nhat-ky.html',
 }
 # Cụm không được xuất hiện trong trang công khai
 BANNED = [
     (r'mời tải Mini App|khách tải app|KH tải app', 'Mini App dùng ngay trên Zalo, không cần tải'),
     (r'tel:0901234567', 'link gọi tới số điện thoại giả'),
 ]
-PUBLIC = [f for p, f in PAGES.items() if p != '/admin']
+PUBLIC = [f for p, f in PAGES.items() if not p.startswith('/admin')]
 
 errors, notes = [], []
 
@@ -31,7 +31,7 @@ import app as zapp
 client = zapp.app.test_client()
 for route in PAGES:
     code = client.get(route).status_code
-    if code != (302 if route == '/admin' else 200):  # /admin chuyển sang đăng nhập
+    if code != (302 if route.startswith('/admin') else 200):  # /admin chuyển sang đăng nhập
         errors.append(f'{route} trả {code}')
 
 # 2. Cú pháp JS inline

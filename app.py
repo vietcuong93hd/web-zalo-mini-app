@@ -2177,7 +2177,8 @@ AGENT_TOKEN = os.environ.get('AGENT_TOKEN', '').strip().strip('"\'').strip()
 
 _AGENT_TABLES = {
     'agent_tasks': "title TEXT NOT NULL, detail TEXT, status TEXT DEFAULT 'todo', priority INTEGER DEFAULT 50, "
-                   "result TEXT, created_at TEXT, started_at TEXT, done_at TEXT",
+                   "result TEXT, created_at TEXT, started_at TEXT, done_at TEXT, assignee TEXT, created_by TEXT",
+    'agent_runs': "desk TEXT NOT NULL, status TEXT DEFAULT 'running', note TEXT, started_at TEXT, ended_at TEXT",
     'agent_log': "day TEXT, kind TEXT DEFAULT 'work', text TEXT NOT NULL, public INTEGER DEFAULT 1, created_at TEXT",
     'agent_ledger': "kind TEXT NOT NULL, amount INTEGER NOT NULL, note TEXT, verified INTEGER DEFAULT 0, created_at TEXT",
     'agent_approvals': "kind TEXT DEFAULT 'message', channel TEXT, target_name TEXT, target_url TEXT, "
@@ -2228,6 +2229,12 @@ def _init_agent_tables(conn):
     for name, cols in _AGENT_TABLES.items():
         try:
             conn.execute(f"CREATE TABLE IF NOT EXISTS {name} ({id_col}, {cols})")
+            conn.commit()
+        except Exception:
+            conn.rollback()
+    for col in ('assignee TEXT', 'created_by TEXT'):
+        try:
+            conn.execute(f"ALTER TABLE agent_tasks ADD COLUMN {col}")
             conn.commit()
         except Exception:
             conn.rollback()
@@ -2913,6 +2920,8 @@ def _init_agent():
 
 
 # Khoi tao DB khi module load (cho gunicorn/Railway)
+from agent_office import register_office
+register_office(app, get_db, require_agent, require_admin, _vn_now, _vn_iso, _ledger_totals)
 init_db()
 from repository_posts import sync_repository_posts
 _repository_post_sync = sync_repository_posts(get_db, app.root_path, pg_mode=PG_MODE)

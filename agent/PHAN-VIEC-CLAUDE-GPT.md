@@ -58,7 +58,7 @@ Claude giảm từ **7 lượt → 2 lượt/ngày** (ước tiết kiệm ~70% 
 
 ## 7. Lời nhắc cho lịch GPT (dán vào Codex, 08:30 / 14:00 / 20:30)
 
-> Làm việc trong `C:\Users\Admin\Desktop\zalominiapp-agent`. `git pull`. Đọc `agent/LUAT.md`, `agent/PHAN-VIEC-CLAUDE-GPT.md`, `agent/LUOT-CHAY.md` rồi chạy một lượt theo vai **GPT**. Không mở Facebook, không mở chat.zalo.me, không đọc hộp thư khách. Mọi tin gửi khách phải là thẻ anh Cường đã duyệt, gửi nguyên văn bằng `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js`. Lượt 20:30 thêm báo cáo ngày (thẻ riêng tư). Không sửa file code trong lượt vận hành.
+> Làm việc trong `C:\Users\Admin\Desktop\zalominiapp-agent`. `git pull`. Đọc `agent/LUAT.md`, `agent/PHAN-VIEC-CLAUDE-GPT.md`, `agent/LUOT-CHAY.md` rồi chạy một lượt theo vai **GPT**. Không mở Facebook, không mở chat.zalo.me, không đọc hộp thư khách. Mọi tin gửi khách phải là thẻ anh Cường đã duyệt, gửi nguyên văn bằng `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js`. Lượt 20:30 thêm báo cáo ngày (thẻ riêng tư). Không sửa file code trong lượt vận hành. Báo bàn làm việc và nhận việc được giao theo mục "Văn phòng AI" trong `LUOT-CHAY.md`.
 
 ## 8. Việc cần làm để chạy plan
 

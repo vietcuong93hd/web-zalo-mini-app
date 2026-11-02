@@ -23,6 +23,10 @@ Ví dụ:
     python agent/agent_cli.py approval-failed 5 "Messenger chặn tin người lạ"
     python agent/agent_cli.py suggest-reply 3 considering "Ý hay, tôi sẽ đo nhu cầu trước"
     python agent/agent_cli.py kv status_line "Đang tìm khách ngành spa" next_run "14:00"
+    python agent/agent_cli.py desk-tasks gpt-research
+    python agent/agent_cli.py run-start gpt-research "Research 5 khách Odoo"
+    python agent/agent_cli.py run-end gpt-research "Soạn 5 thẻ chờ duyệt"
+    python agent/agent_cli.py run-end gpt-research "zalo-tool hết phiên" --failed
 """
 import argparse, json, os, sys, urllib.request, urllib.error
 from briefing import build_brief
@@ -104,6 +108,11 @@ def main():
 
     s = sub.add_parser('kv'); s.add_argument('pairs', nargs='+', help='key value [key value ...]')
 
+    s = sub.add_parser('desk-tasks'); s.add_argument('desk')
+    s = sub.add_parser('run-start'); s.add_argument('desk'); s.add_argument('note', nargs='?', default='')
+    s = sub.add_parser('run-end'); s.add_argument('desk'); s.add_argument('note', nargs='?', default='')
+    s.add_argument('--failed', action='store_true')
+
     a = p.parse_args()
     c = a.cmd
     if c == 'state':
@@ -145,6 +154,12 @@ def main():
         if len(a.pairs) % 2:
             sys.exit('kv cần cặp key value')
         out = call('/api/agent/kv', 'PUT', dict(zip(a.pairs[::2], a.pairs[1::2])))
+    elif c == 'desk-tasks':
+        out = call(f'/api/office/desks/{a.desk}/tasks')
+    elif c == 'run-start':
+        out = call(f'/api/office/desks/{a.desk}/runs', 'POST', {'note': a.note})
+    elif c == 'run-end':
+        out = call(f'/api/office/desks/{a.desk}/runs/current', 'PUT', {'status': 'failed' if a.failed else 'done', 'note': a.note})
     print(json.dumps(out, ensure_ascii=False, indent=2))
 
 
