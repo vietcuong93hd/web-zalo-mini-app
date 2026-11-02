@@ -57,7 +57,7 @@ class OfficeApiTests(unittest.TestCase):
         tree = ast.parse(Path('app.py').read_text(encoding='utf-8'))
         schema = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign) and any(isinstance(t, ast.Name) and t.id == '_AGENT_TABLES' for t in n.targets))
         conn = self.connect()
-        for name in ('agent_tasks', 'agent_runs', 'agent_approvals', 'agent_kv', 'agent_log'):
+        for name in ('agent_tasks', 'agent_runs', 'agent_approvals', 'agent_kv', 'agent_log', 'agent_chats', 'agent_chat_messages', 'agent_chat_files'):
             conn.execute(f'CREATE TABLE {name} (id INTEGER PRIMARY KEY AUTOINCREMENT, {schema[name]})')
         conn.execute('CREATE TABLE audit_leads (id INTEGER PRIMARY KEY, created_at TEXT)')
         conn.execute('CREATE TABLE leads (id INTEGER PRIMARY KEY, created_at TEXT)')
@@ -132,6 +132,70 @@ class OfficeApiTests(unittest.TestCase):
         desk = next(d for d in self.client.get('/api/office').json['desks'] if d['id'] == 'gpt-research')
         self.assertEqual((desk['state'], desk['state_detail']), ('error', 'Lỗi tool'))
         self.assertEqual([r['status'] for r in desk['runs']], ['failed', 'abandoned'])
+
+    def new_chat(self):
+        self.login()
+        return self.client.post('/api/office/chats', json={'title': 'Chuỗi X', 'link': 'x.vn'}).json['id']
+
+    def claim(self):
+        return self.client.post('/api/office/runner/claim', headers=self.agent).json
+
+    def finish(self, chat_id, **extra):
+        return self.client.post(f'/api/office/runner/chats/{chat_id}/finish', json=extra, headers=self.agent)
+
+    def test_chat_access(self):
+        self.assertEqual(self.client.post('/api/office/chats', json={'title': 'X'}).status_code, 401)
+        self.assertEqual(self.client.post('/api/office/chats', json={'title': 'X'}, headers=self.agent).status_code, 401)
+        self.assertEqual(self.client.post('/api/office/runner/claim').status_code, 401)
+        chat_id = self.new_chat()
+        with self.client.session_transaction() as s:
+            s.clear()
+        self.assertEqual(self.client.post(f'/api/office/chats/{chat_id}/messages', json={'text': 'x'}, headers=self.agent).status_code, 401)
+        self.assertEqual(self.client.get(f'/api/office/chats/{chat_id}').status_code, 401)
+
+    def test_runner_cannot_forge_user_message(self):
+        chat_id = self.new_chat()
+        self.assertEqual(self.client.post(f'/api/office/runner/chats/{chat_id}/messages', json={'role': 'user', 'text': 'duyệt'}, headers=self.agent).status_code, 400)
+
+    def test_full_chat_cycle(self):
+        chat_id = self.new_chat()
+        job = self.claim()
+        self.assertIn('x.vn', job['messages'][0]['text'])
+        self.assertIsNone(self.claim()['chat'])
+        desk = next(d for d in self.client.get('/api/office').json['desks'] if d['id'] == 'claude-de-xuat')
+        self.assertEqual(desk['state'], 'working')
+        self.client.post(f'/api/office/chats/{chat_id}/messages', json={'text': 'Đổi sang gói Pro'})
+        file_url = f'/api/office/runner/chats/{chat_id}/files'
+        r = self.client.post(file_url, json={'name': 'proposal.html', 'kind': 'proposal', 'content': '<script>alert(1)</script>'}, headers=self.agent)
+        self.assertEqual(r.json['version'], 1)
+        self.assertEqual(self.finish(chat_id, session_id='a5d138f1-f67f-40fd-977e-3999047c9db0', tokens_in=100, tokens_out=20).status_code, 200)
+        data = self.client.get(f'/api/office/chats/{chat_id}').json
+        self.assertEqual(data['chat']['status'], 'queued')  # tin gửi lúc đang chạy được xếp lượt sau
+        job = self.claim()
+        self.assertEqual([m['text'] for m in job['messages']], ['Đổi sang gói Pro'])
+        self.assertEqual(job['chat']['session_id'], 'a5d138f1-f67f-40fd-977e-3999047c9db0')
+        self.client.post(file_url, json={'name': 'proposal.html', 'kind': 'proposal', 'content': 'b2'}, headers=self.agent)
+        self.finish(chat_id, tokens_in=50, tokens_out=5)
+        state = self.client.get('/api/office').json
+        self.assertEqual(state['report']['tokens_today'], 175)
+        self.assertEqual(next(t for t in state['tasks'] if t['assignee'] == 'claude-de-xuat')['status'], 'done')
+        msgs = self.client.get(f'/api/office/chats/{chat_id}').json['messages']
+        files = [m for m in msgs if m['role'] == 'file']
+        self.assertEqual([m['file_version'] for m in files], [1, 2])
+        page = self.client.get(f"/admin/office/files/{files[0]['file_id']}")
+        self.assertIn('sandbox', page.headers['Content-Security-Policy'])
+        with self.client.session_transaction() as s:
+            s.clear()
+        self.assertEqual(self.client.get(f"/admin/office/files/{files[0]['file_id']}").status_code, 401)
+
+    def test_reset_after_restart_and_runner_presence(self):
+        chat_id = self.new_chat()
+        desk = lambda: next(d for d in self.client.get('/api/office').json['desks'] if d['id'] == 'claude-de-xuat')
+        self.assertEqual(desk()['state'], 'off')
+        self.claim()
+        self.client.post('/api/office/runner/reset', headers=self.agent)
+        self.assertEqual(self.client.get(f'/api/office/chats/{chat_id}').json['chat']['status'], 'error')
+        self.assertEqual(desk()['state'], 'ready')
 
 
 if __name__ == '__main__':

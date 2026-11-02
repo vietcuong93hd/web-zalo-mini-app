@@ -52,7 +52,7 @@ button,input,select,textarea{font-family:inherit;font-size:14px}
 .pill{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;margin-top:3px;white-space:nowrap}
 .pill::before{content:'';width:8px;height:8px;background:currentColor}
 .s-working{color:var(--green)}.s-waiting{color:var(--blue-dark)}.s-on_call{color:#6941C6}
-.s-off{color:var(--gray)}.s-error{color:var(--red)}.s-unknown{color:var(--yellow)}
+.s-ready{color:var(--green)}.s-off{color:var(--gray)}.s-error{color:var(--red)}.s-unknown{color:var(--yellow)}
 .count{font-size:11px;color:var(--text-s)}
 .working .sprite{animation:bob .7s steps(2) infinite}
 .working .glow{animation:blink 1.2s steps(2) infinite}
@@ -96,6 +96,29 @@ textarea{min-height:68px;resize:vertical}
 .empty{color:var(--text-s);font-size:13px;padding:6px 0}
 .logline{padding:6px 0;border-top:1px solid var(--border);font-size:13px;overflow-wrap:anywhere}
 .tag{font-size:11px;font-weight:600;color:var(--text-s);background:var(--bg);border-radius:4px;padding:0 5px}
+.chat{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px;min-height:460px}
+.chat-list{border-right:1px solid var(--border);padding-right:12px;min-width:0}
+.chat-item{all:unset;box-sizing:border-box;display:block;width:100%;cursor:pointer;border-radius:8px;padding:7px 9px;margin-bottom:3px}
+.chat-item:hover{background:var(--bg)}
+.chat-item:focus-visible{outline:2px solid var(--blue)}
+.chat-item.sel{background:var(--blue-light)}
+.chat-item b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-item span{font-size:12px;color:var(--text-s)}
+.chat-main{display:flex;flex-direction:column;min-width:0}
+.chat-head{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:8px}
+.chat-head b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chat-head span{color:var(--text-s);white-space:nowrap;font-size:12px}
+.msgs{flex:1;height:360px;overflow-y:auto;background:var(--bg);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.msg{max-width:88%;padding:7px 11px;border-radius:9px;font-size:13.5px;white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border:1px solid var(--border);align-self:flex-start}
+.msg.user{background:var(--blue);border-color:var(--blue);color:#fff;align-self:flex-end}
+.msg.progress{background:none;border:none;color:var(--text-s);font-size:12px;padding:0 3px}
+.msg.error{background:#FEE4E2;border-color:#FDA29B;color:#912018}
+.msg.file{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;font-weight:600}
+.chat-send{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.chat-send textarea{min-height:42px;height:42px}
+.chat-send .btn{width:auto;margin:0}
+.new-brand{margin-top:10px;border-top:1px solid var(--border);padding-top:6px}
+.new-brand summary{cursor:pointer;color:var(--blue);font-weight:600;font-size:13px}
 .toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0F1923;color:#fff;padding:9px 16px;border-radius:8px;font-size:13px;display:none;z-index:9;max-width:calc(100% - 32px)}
 
 @media (max-width:1100px){
@@ -112,6 +135,8 @@ textarea{min-height:68px;resize:vertical}
   .floor{grid-template-columns:minmax(0,1fr)}
   .room.sales,.room.content,.room.product{grid-column:auto}
   .board{grid-template-columns:minmax(0,1fr)}
+  .chat{grid-template-columns:minmax(0,1fr)}
+  .chat-list{border-right:none;padding-right:0;border-bottom:1px solid var(--border);padding-bottom:8px}
 }
 </style>
 </head>
@@ -129,7 +154,35 @@ textarea{min-height:68px;resize:vertical}
   <div class="layout">
     <div>
       <section class="floor" id="floor" aria-label="Sơ đồ văn phòng"></section>
-      <section class="card" style="margin-top:16px">
+      <section class="card" style="margin-top:16px" id="chat-card">
+        <h2>Chat với agent Đề xuất Mini App</h2>
+        <div class="chat">
+          <div class="chat-list">
+            <div id="chat-list"></div>
+            <details class="new-brand" id="new-brand">
+              <summary>+ Thương hiệu mới</summary>
+              <form id="brand-form">
+                <label for="b-title">Tên thương hiệu</label>
+                <input id="b-title" maxlength="120" required autocomplete="off">
+                <label for="b-link">Website hoặc fanpage</label>
+                <input id="b-link" maxlength="500" autocomplete="off">
+                <label for="b-note">Ghi chú</label>
+                <textarea id="b-note" maxlength="4000"></textarea>
+                <button class="btn" type="submit">Bắt đầu</button>
+              </form>
+            </details>
+          </div>
+          <div class="chat-main">
+            <div class="chat-head"><b id="chat-title">Chọn hoặc tạo thương hiệu</b><span id="chat-state"></span></div>
+            <div class="msgs" id="msgs" aria-live="polite"></div>
+            <form class="chat-send" id="chat-send">
+              <textarea id="chat-text" maxlength="4000" placeholder="Nhắn cho agent" aria-label="Nhắn cho agent"></textarea>
+              <button class="btn" type="submit">Gửi</button>
+            </form>
+          </div>
+        </div>
+      </section>
+      <section class="card">
         <h2>Bảng việc</h2>
         <div class="board" id="board"></div>
       </section>
@@ -139,6 +192,7 @@ textarea{min-height:68px;resize:vertical}
       <section class="card">
         <h2>Giao việc</h2>
         <form id="assign-form">
+          <div id="f-fields">
           <label for="f-desk">Giao cho</label>
           <select id="f-desk" required></select>
           <label for="f-title">Việc cần làm</label>
@@ -152,6 +206,7 @@ textarea{min-height:68px;resize:vertical}
             <option value="30">Thấp</option>
           </select>
           <button class="btn" id="f-submit" type="submit">Giao việc</button>
+          </div>
           <div class="eta" id="f-eta"></div>
         </form>
       </section>
@@ -165,7 +220,7 @@ textarea{min-height:68px;resize:vertical}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-const ROOMS=[['boss','Giám đốc'],['sales','Phòng Kinh doanh'],['content','Phòng Nội dung'],['product','Phòng Sản phẩm']];
+const ROOMS=[['boss','Giám đốc'],['sales','Phòng Kinh doanh'],['content','Phòng Nội dung & Giải pháp'],['product','Phòng Sản phẩm']];
 const SPRITE=['...hhhhhh...','..hhhhhhhh..','..hssssssh..','..sesssess..','..ssssssss..','...ssmmss...','..cccccccc..','.cccccccccc.','.sccccccccs.','.sccccccccs.','..cccccccc..'];
 const LOOK={'GPT':{c:'#12976B',h:'#1F2937'},'Claude':{c:'#D9622B',h:'#5B3A29'},'Claude Code':{c:'#7A5AF8',h:'#3B2F63'},'Giám đốc':{c:'#1D4ED8',h:'#111827'}};
 const ENGINE_TAG={'GPT':'GPT','Claude':'Claude','Claude Code':'Claude Code'};
@@ -223,7 +278,7 @@ function renderKpis(){
   const r=data.report,b=data.boss;
   const items=[[r.sent_today,'Tin đã gửi hôm nay',''],[b.pending,'Thẻ chờ duyệt',`${b.approved} đã duyệt chờ gửi`],[b.failed,'Gửi lỗi',''],
     [r.audit_leads_today+r.leads_today,'Lead mới hôm nay',`Audit ${r.audit_leads_today} · Web ${r.leads_today}`],[b.crm_ready?r.replied:'—','Khách đang trao đổi',b.crm_ready?`${r.won} đã chốt`:'Chưa bật hồ sơ khách'],
-    [money(r.money.sale+r.money.other_income),'Tiền đã xác minh',r.money.unverified_income?`${money(r.money.unverified_income)} chưa xác minh`:'']];
+    [money(r.money.sale+r.money.other_income),'Tiền đã xác minh',[r.money.unverified_income?`${money(r.money.unverified_income)} chưa xác minh`:'',`Token chat hôm nay: ${r.tokens_today.toLocaleString('vi-VN')}`].filter(Boolean).join(' · ')]];
   $('kpis').innerHTML=items.map(([v,l,s])=>`<div class="kpi"><b>${esc(v)}</b><span>${esc(l)}</span>${s?`<small>${esc(s)}</small>`:''}</div>`).join('');
 }
 function renderPanel(){
@@ -279,9 +334,76 @@ function fillDeskSelect(){
   showEta();
 }
 function showEta(){
+  const current=data&&data.desks.find(x=>x.id===selected);
+  const locked=current&&!current.assignable;
+  $('f-fields').hidden=!!locked;
+  if(locked){
+    $('f-eta').textContent=current.mode==='runner'?`${current.name} nhận việc qua khung chat bên trái.`:`${current.name} chưa nhận việc ở đây: ${current.mode==='off'?'bàn này đang tắt.':'vai này chỉ chạy khi được gọi trong phiên Claude Code.'}`;
+    return;
+  }
   const d=data&&data.desks.find(x=>x.id===$('f-desk').value);
   $('f-eta').textContent=d&&d.next_run?`Agent nhận việc ở lượt kế tiếp: ${fmt(d.next_run)}`:'';
 }
+const CHAT_STATUS={queued:'Chờ máy nhận',running:'Đang làm',idle:'Xong lượt',error:'Có lỗi'};
+let chats=[],chatId=null,lastMsg=0,chatBusy=false;
+function chatItem(c){return `<button class="chat-item ${c.id===chatId?'sel':''}" type="button" data-chat="${Number(c.id)}"><b>${esc(c.title)}</b><span>${esc(CHAT_STATUS[c.status]||c.status)}</span></button>`;}
+function msgHtml(m){
+  if(m.role==='file'){
+    const link=`/admin/office/files/${Number(m.file_id)}`;
+    return `<div class="msg file">${esc(m.text)} <a class="link" href="${link}" target="_blank" rel="noopener">Xem</a> <a class="link" href="${link}?download=1">Tải về</a></div>`;
+  }
+  const role=['user','progress','error'].includes(m.role)?m.role:'assistant';
+  return `<div class="msg ${role}">${esc(m.text)}</div>`;
+}
+async function loadChats(){
+  chats=await api('/api/office/chats');
+  $('chat-list').innerHTML=chats.map(chatItem).join('')||'<div class="empty">Chưa có thương hiệu nào.</div>';
+  if(!chatId&&chats.length)await openChat(chats[0].id);
+  else if(chatId)await pollChat();
+}
+async function openChat(id){
+  chatId=id;lastMsg=0;$('msgs').innerHTML='';
+  $('chat-list').innerHTML=chats.map(chatItem).join('');
+  await pollChat();
+}
+async function pollChat(){
+  if(!chatId||chatBusy)return;
+  chatBusy=true;
+  try{
+    const id=chatId,r=await api(`/api/office/chats/${id}?after=${lastMsg}`);
+    if(id!==chatId)return;
+    const box=$('msgs'),atEnd=box.scrollHeight-box.scrollTop-box.clientHeight<60;
+    if(r.messages.length){
+      box.insertAdjacentHTML('beforeend',r.messages.map(msgHtml).join(''));
+      lastMsg=r.messages[r.messages.length-1].id;
+      if(atEnd||r.messages.some(m=>m.role==='user'))box.scrollTop=box.scrollHeight;
+    }
+    const c=r.chat,tokens=Number(c.tokens_in||0)+Number(c.tokens_out||0);
+    const desk=data&&data.desks.find(d=>d.mode==='runner');
+    const offline=desk&&desk.state==='off'&&c.status!=='idle'?' · Máy chưa bật, tin sẽ chờ':'';
+    $('chat-title').textContent=c.title;
+    $('chat-state').textContent=`${CHAT_STATUS[c.status]||c.status} · ${tokens.toLocaleString('vi-VN')} token${offline}`;
+  }finally{chatBusy=false;}
+}
+$('chat-list').addEventListener('click',e=>{const b=e.target.closest('[data-chat]');if(b)openChat(Number(b.dataset.chat));});
+$('brand-form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  try{
+    const r=await api('/api/office/chats','POST',{title:$('b-title').value,link:$('b-link').value,note:$('b-note').value});
+    e.target.reset();$('new-brand').open=false;chatId=r.id;lastMsg=0;$('msgs').innerHTML='';
+    await loadChats();await load();
+  }catch(err){toast(err.message);}
+});
+async function sendChat(){
+  const box=$('chat-text'),text=box.value.trim();
+  if(!text)return;
+  if(!chatId){toast('Chọn hoặc tạo thương hiệu trước');return;}
+  try{await api(`/api/office/chats/${chatId}/messages`,'POST',{text});box.value='';await loadChats();}
+  catch(err){toast(err.message);}
+}
+$('chat-send').addEventListener('submit',e=>{e.preventDefault();sendChat();});
+$('chat-text').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendChat();}});
+
 function render(){renderKpis();renderFloor();renderPanel();renderBoard();renderLog();fillDeskSelect();}
 
 async function load(){
@@ -326,7 +448,8 @@ $('assign-form').addEventListener('submit',async e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});
 setInterval(()=>{if(!document.hidden)load();},30000);
-load();
+setInterval(()=>{if(!document.hidden)loadChats().catch(()=>{});},4000);
+load().then(()=>loadChats()).catch(()=>{});
 </script>
 </body>
 </html>

@@ -2178,7 +2178,12 @@ AGENT_TOKEN = os.environ.get('AGENT_TOKEN', '').strip().strip('"\'').strip()
 _AGENT_TABLES = {
     'agent_tasks': "title TEXT NOT NULL, detail TEXT, status TEXT DEFAULT 'todo', priority INTEGER DEFAULT 50, "
                    "result TEXT, created_at TEXT, started_at TEXT, done_at TEXT, assignee TEXT, created_by TEXT",
-    'agent_runs': "desk TEXT NOT NULL, status TEXT DEFAULT 'running', note TEXT, started_at TEXT, ended_at TEXT",
+    'agent_runs': "desk TEXT NOT NULL, status TEXT DEFAULT 'running', note TEXT, started_at TEXT, ended_at TEXT, "
+                  "tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0",
+    'agent_chats': "desk TEXT NOT NULL, title TEXT NOT NULL, status TEXT DEFAULT 'queued', session_id TEXT, task_id INTEGER, "
+                   "tokens_in INTEGER DEFAULT 0, tokens_out INTEGER DEFAULT 0, created_at TEXT, updated_at TEXT",
+    'agent_chat_messages': "chat_id INTEGER NOT NULL, role TEXT NOT NULL, text TEXT, file_id INTEGER, handled INTEGER DEFAULT 1, created_at TEXT",
+    'agent_chat_files': "chat_id INTEGER NOT NULL, version INTEGER NOT NULL, kind TEXT, name TEXT NOT NULL, content TEXT NOT NULL, created_at TEXT",
     'agent_log': "day TEXT, kind TEXT DEFAULT 'work', text TEXT NOT NULL, public INTEGER DEFAULT 1, created_at TEXT",
     'agent_ledger': "kind TEXT NOT NULL, amount INTEGER NOT NULL, note TEXT, verified INTEGER DEFAULT 0, created_at TEXT",
     'agent_approvals': "kind TEXT DEFAULT 'message', channel TEXT, target_name TEXT, target_url TEXT, "
@@ -2232,9 +2237,10 @@ def _init_agent_tables(conn):
             conn.commit()
         except Exception:
             conn.rollback()
-    for col in ('assignee TEXT', 'created_by TEXT'):
+    for table, col in (('agent_tasks', 'assignee TEXT'), ('agent_tasks', 'created_by TEXT'),
+                       ('agent_runs', 'tokens_in INTEGER DEFAULT 0'), ('agent_runs', 'tokens_out INTEGER DEFAULT 0')):
         try:
-            conn.execute(f"ALTER TABLE agent_tasks ADD COLUMN {col}")
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {col}")
             conn.commit()
         except Exception:
             conn.rollback()
