@@ -178,6 +178,9 @@ class OfficeApiTests(unittest.TestCase):
         self.finish(chat_id, tokens_in=50, tokens_out=5)
         state = self.client.get('/api/office').json
         self.assertEqual(state['report']['tokens_today'], 175)
+        week = next(d for d in state['summary']['desks'] if d['id'] == 'claude-de-xuat')
+        self.assertEqual((week['runs_done'], week['tasks_done'], week['tokens']), (2, 1, 175))
+        self.assertEqual(state['summary']['chats'][0]['files'], 2)
         self.assertEqual(next(t for t in state['tasks'] if t['assignee'] == 'claude-de-xuat')['status'], 'done')
         msgs = self.client.get(f'/api/office/chats/{chat_id}').json['messages']
         files = [m for m in msgs if m['role'] == 'file']

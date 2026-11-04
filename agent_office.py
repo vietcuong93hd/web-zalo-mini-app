@@ -113,6 +113,27 @@ def register_office(app, get_db, require_agent, require_admin, vn_now, vn_iso, l
         conn.execute('INSERT INTO agent_chat_messages (chat_id, role, text, file_id, handled, created_at) VALUES (?,?,?,?,?,?)',
                      (chat_id, role, text, file_id, handled, vn_iso()))
 
+    def summary(conn, since):
+        """Tổng kết 7 ngày: chỉ đếm lượt và việc đã ghi nhận thật."""
+        desks = {d['id']: {'id': d['id'], 'name': d['name'], 'engine': d['engine'], 'runs_done': 0, 'runs_failed': 0, 'tasks_done': 0, 'tokens': 0}
+                 for d in DESKS}
+        for r in rows(conn, 'SELECT desk, status, COUNT(*) AS n, SUM(tokens_in) AS tok_in, SUM(tokens_out) AS tok_out '
+                            'FROM agent_runs WHERE started_at >= ? GROUP BY desk, status', (since,)):
+            if r['desk'] in desks:
+                key = {'done': 'runs_done', 'failed': 'runs_failed'}.get(r['status'])
+                if key:
+                    desks[r['desk']][key] += r['n']
+                desks[r['desk']]['tokens'] += int(r['tok_in'] or 0) + int(r['tok_out'] or 0)
+        done = rows(conn, "SELECT id, title, result, assignee, done_at FROM agent_tasks WHERE status='done' AND done_at >= ? ORDER BY done_at DESC LIMIT 60", (since,))
+        for t in done:
+            if t['assignee'] in desks:
+                desks[t['assignee']]['tasks_done'] += 1
+        files = {r['chat_id']: r['n'] for r in rows(conn, 'SELECT chat_id, COUNT(*) AS n FROM agent_chat_files WHERE created_at >= ? GROUP BY chat_id', (since,))}
+        chats = rows(conn, 'SELECT id, title, status, tokens_in, tokens_out, updated_at FROM agent_chats WHERE updated_at >= ? ORDER BY updated_at DESC LIMIT 30', (since,))
+        return {'since': since, 'desks': [d for d in desks.values() if d['runs_done'] or d['runs_failed'] or d['tasks_done'] or d['tokens']],
+                'tasks_done': done, 'chats': [dict(c, files=files.get(c['id'], 0)) for c in chats],
+                'sent': count(conn, "SELECT COUNT(*) FROM agent_approvals WHERE status='sent' AND sent_at >= ?", (since,))}
+
     def desks_view(conn, now):
         runs = rows(conn, 'SELECT * FROM agent_runs ORDER BY id DESC LIMIT 300')
         tasks = rows(conn, "SELECT * FROM agent_tasks WHERE status IN ('todo','doing') OR done_at IS NOT NULL ORDER BY id DESC LIMIT 300")
@@ -159,6 +180,7 @@ def register_office(app, get_db, require_agent, require_admin, vn_now, vn_iso, l
                     'money': ledger_totals(conn),
                     'tokens_today': int(usage['tokens_in'] or 0) + int(usage['tokens_out'] or 0),
                 },
+                'summary': summary(conn, (now - timedelta(days=6)).strftime('%Y-%m-%d')),
                 'log': rows(conn, 'SELECT id, kind, text, public, created_at FROM agent_log ORDER BY id DESC LIMIT 30'),
             }
         finally:
