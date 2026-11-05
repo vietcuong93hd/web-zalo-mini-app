@@ -24,7 +24,8 @@ HELP = (
     "/bo 12 — bỏ thẻ\n"
     "/viec nội dung — giao việc cho agent (ưu tiên cao)\n"
     "/trangthai — tình hình hiện tại\n"
-    "/id — xem chat id của bạn"
+    "/id — xem chat id của bạn\n\n"
+    "Nhắn tin thường (không có /) để chat với agent Đề xuất Mini App."
 )
 
 
@@ -227,6 +228,94 @@ def handle_command(text):
     return 'Chưa hiểu lệnh này.\n\n' + HELP
 
 
+# ── Chat tự do với agent Đề xuất Mini App (qua office_runner trên máy) ──
+
+TG_TITLE = 'Telegram'
+
+
+def _office():
+    import agent_office
+    return agent_office
+
+
+def _runner_online(conn):
+    from datetime import datetime, timedelta
+    row = conn.execute("SELECT v FROM agent_kv WHERE k='runner_seen_at'").fetchone()
+    if not row or not row['v']:
+        return False
+    try:
+        seen = datetime.fromisoformat(str(row['v'])[:19])
+    except ValueError:
+        return False
+    return datetime.now() - seen < timedelta(seconds=_office().RUNNER_ONLINE_SECONDS)
+
+
+def handle_free_text(text):
+    """Tin thường (không phải lệnh): đưa vào khung chat 'Telegram' của agent Đề xuất Mini App.
+    Trả lời quay lại Telegram khi runner đăng câu trả lời (xem forward_runner_message)."""
+    text = (text or '').strip()
+    if not text:
+        return HELP
+    if len(text) > 4000:
+        return 'Tin dài quá 4000 ký tự, anh chia nhỏ giúp em.'
+    desk = _office().CHAT_DESK
+    conn = _get_db()
+    try:
+        chat = conn.execute("SELECT * FROM agent_chats WHERE title=? AND desk=? ORDER BY id DESC LIMIT 1", (TG_TITLE, desk)).fetchone()
+        if chat:
+            chat_id, running = chat['id'], chat['status'] == 'running'
+        else:
+            task = conn.execute("INSERT INTO agent_tasks (title, detail, status, priority, assignee, created_by, created_at) VALUES (?,?,?,?,?,?,?)",
+                                ('Chat Telegram', 'Anh Cường nhắn qua Telegram', 'todo', 60, desk, 'admin', _vn_iso()))
+            cur = conn.execute("INSERT INTO agent_chats (desk, title, status, task_id, created_at, updated_at) VALUES (?,?,?,?,?,?)",
+                               (desk, TG_TITLE, 'queued', task.lastrowid, _vn_iso(), _vn_iso()))
+            chat_id, running = cur.lastrowid, False
+        conn.execute("INSERT INTO agent_chat_messages (chat_id, role, text, handled, created_at) VALUES (?,?,?,?,?)",
+                     (chat_id, 'user', text, 0, _vn_iso()))
+        conn.execute("UPDATE agent_chats SET status=?, updated_at=? WHERE id=?", ('running' if running else 'queued', _vn_iso(), chat_id))
+        conn.commit()
+        online = _runner_online(conn)
+    finally:
+        conn.close()
+    if online:
+        return '⏳ Đã chuyển cho agent Đề xuất Mini App, em trả lời ở đây khi xong (thường dưới 1–2 phút).'
+    return '⚠️ Tin đã lưu nhưng máy chưa bật chương trình chat (office_runner), nên chưa trả lời được. Bật `python app.py` hoặc `agent/chay-office-runner.bat` trên máy thì em trả lời ngay.'
+
+
+def _tg_chat_id(chat_id):
+    conn = _get_db()
+    try:
+        r = conn.execute("SELECT title FROM agent_chats WHERE id=?", (chat_id,)).fetchone()
+        return bool(r and r['title'] == TG_TITLE)
+    finally:
+        conn.close()
+
+
+def forward_runner_message(chat_id, role, text):
+    """Gọi khi runner đăng tin vào một khung chat. Chỉ chuyển tin của khung 'Telegram'; bỏ qua 'progress'."""
+    if not _token() or not _chat_id() or role not in ('assistant', 'error'):
+        return
+    try:
+        if not _tg_chat_id(chat_id):
+            return
+    except Exception:
+        return
+    body = (text or '').strip()
+    if len(body) > 3700:
+        body = body[:3700] + '\n… (còn tiếp, xem đủ ở /admin/office)'
+    _send(_chat_id(), ('⚠️ ' if role == 'error' else '') + body)
+
+
+def forward_runner_file(chat_id, name, version):
+    if not _token() or not _chat_id():
+        return
+    try:
+        if _tg_chat_id(chat_id):
+            _send(_chat_id(), f'📎 Agent vừa tạo file: {name}, bản {version}. Mở https://www.zalominiapp.com/admin/office để xem và tải.')
+    except Exception:
+        pass
+
+
 # ── Webhook ─────────────────────────────────────────────────
 
 def _webhook():
@@ -244,7 +333,7 @@ def _webhook():
     if cmd == '/id':
         _send(chat, f'Chat id của bạn: {chat}')
     elif _chat_id() and chat == _chat_id():
-        _send(chat, handle_command(text))
+        _send(chat, handle_command(text) if text.startswith('/') else handle_free_text(text))
     # chat khác: bỏ qua, không trả lời
     return jsonify({'ok': True})
 

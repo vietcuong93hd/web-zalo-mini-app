@@ -87,6 +87,18 @@ def desk_state(desk, run, now, runner_online=False):
     return 'waiting', ''
 
 
+def forward_to_telegram(kind, chat_id, a, b):
+    """Chuyển câu trả lời của agent sang Telegram nếu khung chat là khung 'Telegram'. Lỗi không ảnh hưởng chat trên web."""
+    try:
+        import telegram_bot
+        if kind == 'file':
+            telegram_bot.forward_runner_file(chat_id, a, b)
+        else:
+            telegram_bot.forward_runner_message(chat_id, a, b)
+    except Exception as e:
+        print('Telegram: chuyen tiep loi', type(e).__name__)
+
+
 def register_office(app, get_db, require_agent, require_admin, vn_now, vn_iso, ledger_totals, crm_snapshot=None):
     def rows(conn, sql, args=()):
         return [dict(r) for r in conn.execute(sql, args).fetchall()]
@@ -387,6 +399,7 @@ def register_office(app, get_db, require_agent, require_admin, vn_now, vn_iso, l
             conn.commit()
         finally:
             conn.close()
+        forward_to_telegram('message', chat_id, d['role'], text)
         return jsonify({'ok': True}), 201
 
     @app.route('/api/office/runner/chats/<int:chat_id>/files', methods=['POST'])
@@ -410,6 +423,7 @@ def register_office(app, get_db, require_agent, require_admin, vn_now, vn_iso, l
             conn.commit()
         finally:
             conn.close()
+        forward_to_telegram('file', chat_id, name, version)
         return jsonify({'ok': True, 'id': file_id, 'version': version}), 201
 
     @app.route('/api/office/runner/chats/<int:chat_id>/finish', methods=['POST'])

@@ -58,7 +58,31 @@ try:
     check('duyệt tất cả', status(c) == 'approved')
     sent.clear(); tg.notify_new_approval(a); tg._flush()
     check('báo thẻ mới không báo thẻ đã duyệt', not sent)
+
+    # Chat tự do với agent qua khung 'Telegram'
+    import agent_office
+    sent.clear(); say(111, 'alo bạn đã sẵn sàng giao tiếp chưa')
+    cn = zapp.get_db()
+    chat = cn.execute("SELECT * FROM agent_chats WHERE title='Telegram' ORDER BY id DESC LIMIT 1").fetchone()
+    msg = cn.execute("SELECT * FROM agent_chat_messages WHERE chat_id=? ORDER BY id DESC LIMIT 1", (chat['id'],)).fetchone() if chat else None
+    cn.close()
+    check('tin thường tạo khung chat Telegram, chờ runner', chat and chat['status'] == 'queued' and msg and msg['handled'] == 0 and msg['role'] == 'user')
+    check('báo cho anh biết máy chưa bật runner', sent and 'office_runner' in sent[0][1])
+    sent.clear(); agent_office.forward_to_telegram('message', chat['id'], 'assistant', 'Dạ em đây')
+    check('câu trả lời của agent chuyển sang Telegram', sent and sent[0][1] == 'Dạ em đây')
+    sent.clear(); agent_office.forward_to_telegram('message', chat['id'], 'progress', 'đang làm')
+    check('tin tiến độ không chuyển', not sent)
+    sent.clear(); agent_office.forward_to_telegram('file', chat['id'], 'de-xuat.html', 2)
+    check('file mới được báo', sent and 'de-xuat.html' in sent[0][1])
+    sent.clear(); say(111, 'tin thứ hai')
+    cn = zapp.get_db(); n = cn.execute("SELECT COUNT(*) AS n FROM agent_chats WHERE title='Telegram'").fetchone()['n']; cn.close()
+    check('tin sau dùng lại cùng một khung chat', n == 1)
 finally:
+    cn = zapp.get_db()
+    cn.execute("DELETE FROM agent_chat_messages WHERE chat_id IN (SELECT id FROM agent_chats WHERE title='Telegram')")
+    cn.execute("DELETE FROM agent_tasks WHERE id IN (SELECT task_id FROM agent_chats WHERE title='Telegram')")
+    cn.execute("DELETE FROM agent_chats WHERE title='Telegram'")
+    cn.commit(); cn.close()
     cn = zapp.get_db()
     cn.execute("DELETE FROM agent_approvals WHERE target_name LIKE '[TEST]%'")
     cn.execute("DELETE FROM agent_tasks WHERE title LIKE '[TEST]%'")

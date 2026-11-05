@@ -2971,6 +2971,32 @@ def _start_zalo_tool():
     print(f"Zalo tool: started at http://localhost:{port}")
 
 
+def _start_office_runner():
+    """Chạy cục bộ: bật luôn office_runner (cầu nối chat Văn phòng AI và Telegram với Claude trên máy này).
+    Bỏ qua trên Railway, khi OFFICE_RUNNER_AUTOSTART=0, khi thiếu agent/.env, hoặc khi runner đã chạy (pid trong agent/private)."""
+    import subprocess
+    base = os.path.dirname(os.path.abspath(__file__))
+    bat = os.path.join(base, 'agent', 'chay-office-runner.bat')
+    if os.environ.get('OFFICE_RUNNER_AUTOSTART', '1') == '0' or DATABASE_URL or os.name != 'nt' \
+            or not os.path.exists(bat) or not os.path.exists(os.path.join(base, 'agent', '.env')):
+        return
+    pid_file = os.path.join(base, 'agent', 'private', 'office-runner.pid')
+    try:
+        pid = int(open(pid_file).read().strip())
+        out = subprocess.run(['tasklist', '/FI', f'PID eq {pid}', '/NH'], capture_output=True, text=True).stdout
+        if str(pid) in out:
+            print("Office runner: already running")
+            return
+    except (OSError, ValueError):
+        pass
+    os.makedirs(os.path.dirname(pid_file), exist_ok=True)
+    p = subprocess.Popen(['cmd', '/c', bat], cwd=os.path.join(base, 'agent'), stdin=subprocess.DEVNULL,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+                         creationflags=subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP)
+    open(pid_file, 'w').write(str(p.pid))
+    print("Office runner: started")
+
+
 if __name__ == '__main__':
     print("Public site: http://localhost:5000")
     print("Admin:       http://localhost:5000/admin")
@@ -2978,6 +3004,7 @@ if __name__ == '__main__':
     debug = os.environ.get('FLASK_ENV') != 'production'
     if not debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # debug reloader chạy file 2 lần, chỉ bật tool 1 lần
         _start_zalo_tool()
+        _start_office_runner()
     app.run(debug=debug, host='0.0.0.0', port=port)
 
 
