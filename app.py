@@ -723,7 +723,7 @@ def static_files(filename):
         return jsonify({'error': 'Not found'}), 404
     # Không public mã nguồn, database, ghi chú nội bộ của agent
     lower = filename.lower()
-    if lower.endswith(_PRIVATE_EXT) or lower.startswith(('agent/', '.')) or '/.' in lower or lower == 'procfile':
+    if lower.endswith(_PRIVATE_EXT) or lower.startswith(('agent/', 'zalo-tool/', '.')) or '/.' in lower or lower == 'procfile':
         return jsonify({'error': 'Not found'}), 404
     return send_from_directory('.', filename)
 
@@ -2933,11 +2933,47 @@ from repository_posts import sync_repository_posts
 _repository_post_sync = sync_repository_posts(get_db, app.root_path, pg_mode=PG_MODE)
 _init_agent()
 
+def _start_zalo_tool():
+    """Chạy cục bộ: bật luôn zalo-tool (Node, thư mục zalo-tool/) cùng web, để bật một cái là chạy cả hai.
+    Bỏ qua trên Railway (có DATABASE_URL), khi ZALO_TOOL_AUTOSTART=0, hoặc khi tool đã chạy sẵn."""
+    import shutil, socket, subprocess
+    tool_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'zalo-tool')
+    if os.environ.get('ZALO_TOOL_AUTOSTART', '1') == '0' or DATABASE_URL or not os.path.isdir(tool_dir):
+        return
+    node = shutil.which('node')
+    if not node:
+        print("Zalo tool: Node.js not installed, not auto-started")
+        return
+    port = 3005
+    try:
+        for line in open(os.path.join(tool_dir, '.env'), encoding='utf-8'):
+            if line.startswith('PORT='):
+                port = int(line.split('=', 1)[1].strip() or port)
+    except (OSError, ValueError):
+        pass
+    with socket.socket() as s:
+        s.settimeout(0.5)
+        if s.connect_ex(('127.0.0.1', port)) == 0:
+            print(f"Zalo tool: already running at http://localhost:{port}")
+            return
+    os.makedirs(os.path.join(tool_dir, 'data'), exist_ok=True)
+    # Cấu hình của tool nằm trong zalo-tool/.env: không để PORT/SECRET_KEY... của web đè lên (SECRET_KEY sai sẽ không giải mã được phiên Zalo)
+    env = {k: v for k, v in os.environ.items() if k not in ('PORT', 'SECRET_KEY', 'APP_USER', 'APP_PASSWORD', 'DIRECT_DAILY_LIMIT')}
+    log = open(os.path.join(tool_dir, 'data', 'server.log'), 'ab')
+    flags = (subprocess.DETACHED_PROCESS | subprocess.CREATE_NEW_PROCESS_GROUP) if os.name == 'nt' else 0
+    subprocess.Popen([node, '--env-file-if-exists=.env', '--disable-warning=ExperimentalWarning', 'src/server.js'],
+                     cwd=tool_dir, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
+                     creationflags=flags, start_new_session=(os.name != 'nt'))
+    print(f"Zalo tool: started at http://localhost:{port}")
+
+
 if __name__ == '__main__':
     print("Public site: http://localhost:5000")
     print("Admin:       http://localhost:5000/admin")
     port = int(os.environ.get('PORT', 5000))
     debug = os.environ.get('FLASK_ENV') != 'production'
+    if not debug or os.environ.get('WERKZEUG_RUN_MAIN') == 'true':  # debug reloader chạy file 2 lần, chỉ bật tool 1 lần
+        _start_zalo_tool()
     app.run(debug=debug, host='0.0.0.0', port=port)
 
 

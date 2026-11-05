@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zalo Tool</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="brand">Zalo Tool</div>
+    <nav>
+      <button data-tab="accounts" class="active">Tài khoản</button>
+      <button data-tab="inbox">Hộp thư <span id="inbox-unread" class="count" hidden></span></button>
+      <button data-tab="contacts">Danh bạ</button>
+      <button data-tab="friends">Kết bạn</button>
+      <button data-tab="campaigns">Kịch bản gửi tin</button>
+      <button data-tab="logs">Nhật ký</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- Accounts -->
+    <section id="tab-accounts" class="tab active">
+      <div class="toolbar">
+        <h2>Tài khoản Zalo</h2>
+        <button class="primary" id="btn-add-account">+ Thêm tài khoản (quét QR)</button>
+      </div>
+      <div id="account-list" class="cards"></div>
+    </section>
+
+    <!-- Contacts -->
+    <section id="tab-contacts" class="tab">
+      <div class="toolbar">
+        <h2>Danh bạ (bạn bè)</h2>
+        <div class="filters">
+          <select id="contact-account"><option value="">Tất cả tài khoản</option></select>
+          <select id="contact-label"><option value="">Tất cả nhãn</option></select>
+          <input id="contact-q" placeholder="Tìm tên / SĐT">
+        </div>
+      </div>
+      <p class="muted" id="contact-count"></p>
+      <table>
+        <thead><tr><th>Tên</th><th>SĐT</th><th>Nhãn</th><th>Tài khoản</th><th>Nhận tin</th></tr></thead>
+        <tbody id="contact-rows"></tbody>
+      </table>
+    </section>
+
+    <!-- Phone lists & auto add-friend -->
+    <section id="tab-friends" class="tab">
+      <details class="calendar" open>
+        <summary><h2>Lịch hội chợ 2026–2027</h2></summary>
+        <p class="muted">Cửa sổ chạm tốt nhất: từ 8 tuần đến 3 tuần trước sự kiện. Đặt tên danh sách theo sự kiện, và điền cột <b>Sự kiện</b> trong file để kịch bản tự chèn <code>{su_kien}</code>.</p>
+        <div id="event-calendar"></div>
+      </details>
+
+      <div class="toolbar" style="margin-top:28px">
+        <h2>Danh sách SĐT</h2>
+        <button id="btn-upload-list">+ Tải lên danh sách</button>
+      </div>
+      <div id="phone-lists"></div>
+
+      <div class="toolbar" style="margin-top:28px">
+        <h2>Chiến dịch kết bạn</h2>
+        <button class="primary" id="btn-new-friend-job">+ Tạo chiến dịch kết bạn</button>
+      </div>
+      <p class="muted">Người chấp nhận kết bạn được thêm vào Danh bạ với nhãn <code>DS: tên danh sách</code>. Sau đó bạn có thể lọc theo nhãn này trong Kịch bản gửi tin.</p>
+      <div id="friend-jobs"></div>
+    </section>
+
+    <!-- Campaigns -->
+    <section id="tab-campaigns" class="tab">
+      <div class="toolbar">
+        <h2>Kịch bản gửi tin</h2>
+        <button class="primary" id="btn-new-campaign">+ Tạo kịch bản</button>
+      </div>
+      <div id="campaign-list"></div>
+    </section>
+
+    <!-- Inbox -->
+    <section id="tab-inbox" class="tab">
+      <div class="toolbar">
+        <h2>Hộp thư</h2>
+        <select id="inbox-filter" style="width:auto">
+          <option value="replied">Khách đã trả lời</option>
+          <option value="all">Tất cả cuộc chat</option>
+        </select>
+      </div>
+      <div class="inbox">
+        <div id="thread-list" class="thread-list"></div>
+        <div class="chat">
+          <div id="chat-head" class="chat-head muted">Chọn 1 cuộc chat bên trái</div>
+          <div id="chat-body" class="chat-body"></div>
+          <form id="chat-form" class="chat-form" hidden>
+            <textarea id="chat-input" placeholder="Nhập tin trả lời… (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
+            <button class="primary" type="submit">Gửi</button>
+          </form>
+        </div>
+      </div>
+      <p class="muted">Chỉ có tin từ lúc tool đang chạy. Tin anh tự gửi từ điện thoại cũng hiện ở đây (ghi "từ điện thoại").</p>
+    </section>
+
+    <!-- Logs -->
+    <section id="tab-logs" class="tab">
+      <div class="toolbar"><h2>Nhật ký tin nhắn</h2><button id="btn-refresh-logs">Làm mới</button></div>
+      <table>
+        <thead><tr><th>Thời gian</th><th>Tài khoản</th><th>Người nhận / gửi</th><th></th><th>Nội dung</th><th>Kết quả</th></tr></thead>
+        <tbody id="log-rows"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <!-- QR login dialog -->
+  <dialog id="qr-dialog">
+    <h3>Quét mã QR bằng app Zalo</h3>
+    <p class="muted">Mở Zalo trên điện thoại → biểu tượng QR → quét mã bên dưới.</p>
+    <div id="qr-box" class="qr-box">Đang tạo mã…</div>
+    <div class="actions"><button id="qr-close">Đóng</button></div>
+  </dialog>
+
+  <!-- Campaign editor -->
+  <dialog id="campaign-dialog" class="wide">
+    <form id="campaign-form" method="dialog">
+      <h3>Tạo kịch bản gửi tin</h3>
+      <label>Tên chiến dịch <input name="name" required placeholder="VD: Chăm sóc khách cũ tháng 10"></label>
+
+      <fieldset>
+        <legend>Người nhận</legend>
+        <div id="cf-accounts" class="checks"></div>
+        <div class="row">
+          <label>Lọc theo nhãn <select name="label"><option value="">Tất cả bạn bè</option></select></label>
+          <label>Giới tính
+            <select name="gender"><option value="">Tất cả</option><option value="0">Nam</option><option value="1">Nữ</option></select>
+          </label>
+        </div>
+        <p class="muted">Chỉ gửi cho bạn bè của từng tài khoản. Người đã từ chối nhận tin sẽ tự động bị loại.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Các bước kịch bản</legend>
+        <label>Dùng mẫu có sẵn <select id="cf-template"><option value="">— Tự soạn —</option></select></label>
+        <p class="muted" id="cf-template-desc"></p>
+        <p class="muted">Biến: <code>{ten}</code> tên gọi, <code>{brand}</code>, <code>{su_kien}</code>, <code>{nganh}</code> (lấy từ file danh sách), <code>{nguoi_gui}</code> tên nick gửi, <code>{ten_day_du}</code>, <code>{ten_zalo}</code>. Spin nội dung: <code>{Chào|Xin chào|Hi}</code>. Chỗ trong ngoặc vuông như <code>[Link OA]</code> phải thay trước khi lưu.</p>
+        <div id="cf-steps"></div>
+        <button type="button" id="cf-add-step">+ Thêm bước follow-up</button>
+      </fieldset>
+
+      <fieldset>
+        <legend>An toàn & lịch gửi</legend>
+        <div class="row">
+          <label>Delay tối thiểu (giây) <input type="number" name="delay_min" value="60" min="10"></label>
+          <label>Delay tối đa (giây) <input type="number" name="delay_max" value="180" min="10"></label>
+          <label>Gửi từ (giờ) <input type="number" name="hour_start" value="8" min="0" max="23"></label>
+          <label>đến (giờ) <input type="number" name="hour_end" value="21" min="1" max="24"></label>
+        </div>
+        <div class="row">
+          <label>Bắt đầu lúc <input type="datetime-local" name="start_at"></label>
+          <label class="inline"><input type="checkbox" name="stop_on_reply" checked> Dừng follow-up khi khách trả lời</label>
+        </div>
+        <p class="muted">Giới hạn số tin/ngày được đặt riêng cho từng tài khoản ở tab Tài khoản.</p>
+      </fieldset>
+
+      <div id="cf-preview" class="preview"></div>
+      <div class="actions">
+        <button type="button" id="cf-cancel">Huỷ</button>
+        <button type="button" id="cf-preview-btn">Xem trước</button>
+        <button type="submit" class="primary">Lưu kịch bản</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Upload phone list -->
+  <dialog id="upload-dialog" class="wide">
+    <form id="upload-form" method="dialog">
+      <h3>Tải lên danh sách SĐT</h3>
+      <label>Tên danh sách <input name="name" required placeholder="VD: Khách mua hàng T9"></label>
+      <label>File Excel / CSV <input type="file" id="upload-file" accept=".xlsx,.xls,.csv,.txt"></label>
+      <p class="muted">Cột SĐT bắt buộc. Các cột không bắt buộc: <b>Tên</b> (người liên hệ), <b>Brand</b> (Thương hiệu / Công ty), <b>Sự kiện</b> (Hội chợ), <b>Ngành</b>, <b>Ghi chú</b>. Có cột nào thì kịch bản tự chèn biến tương ứng. Tool tự nhận ra dòng tiêu đề. File mẫu: <code>outreach/mau-danh-sach.csv</code>.</p>
+      <label>…hoặc dán danh sách (mỗi dòng: SĐT, Tên)
+        <textarea id="upload-paste" placeholder="0901234567, Nguyễn Văn An&#10;0912345678, Trần Thị Bình"></textarea>
+      </label>
+      <p id="upload-summary" class="muted"></p>
+      <div class="scroll" id="upload-preview"></div>
+      <p class="muted">⚠️ Chỉ tải lên SĐT của khách đã có giao dịch hoặc đã đồng ý được liên hệ.</p>
+      <div class="actions">
+        <button type="button" id="upload-cancel">Huỷ</button>
+        <button type="submit" class="primary">Lưu danh sách</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Friend job editor -->
+  <dialog id="friend-job-dialog" class="wide">
+    <form id="friend-job-form" method="dialog">
+      <h3>Tạo chiến dịch kết bạn</h3>
+      <label>Tên chiến dịch <input name="name" required placeholder="VD: Kết bạn khách T9"></label>
+      <label>Danh sách SĐT <select name="list_id" required></select></label>
+      <fieldset>
+        <legend>Tài khoản gửi lời mời</legend>
+        <div id="fj-accounts" class="checks"></div>
+        <p class="muted">Danh sách được chia đều cho các tài khoản đã chọn. SĐT đã là bạn bè của các tài khoản này sẽ được bỏ qua.</p>
+      </fieldset>
+      <label>Dùng mẫu có sẵn <select id="fj-template"><option value="">— Tự soạn —</option></select></label>
+      <label>Lời nhắn kèm lời mời (tối đa 150 ký tự sau khi điền biến)
+        <textarea name="message" maxlength="150" placeholder="{Chào|Xin chào} {ten}, em là {nguoi_gui} bên shop ABC, kết bạn để tiện hỗ trợ anh/chị nhé!"></textarea>
+      </label>
+      <p class="muted">Biến: <code>{ten}</code> tên gọi, <code>{brand}</code>, <code>{su_kien}</code>, <code>{nganh}</code> (lấy từ file danh sách), <code>{nguoi_gui}</code> tên nick gửi, <code>{ten_day_du}</code>, <code>{ten_zalo}</code>. Spin nội dung: <code>{Chào|Xin chào|Hi}</code>.</p>
+      <div id="fj-preview" class="preview"></div>
+      <fieldset>
+        <legend>An toàn</legend>
+        <div class="row">
+          <label>Delay tối thiểu (giây) <input type="number" name="delay_min" value="120" min="30"></label>
+          <label>Delay tối đa (giây) <input type="number" name="delay_max" value="300" min="30"></label>
+          <label>Chạy từ (giờ) <input type="number" name="hour_start" value="8" min="0" max="23"></label>
+          <label>đến (giờ) <input type="number" name="hour_end" value="21" min="1" max="24"></label>
+        </div>
+        <p class="muted">Giới hạn số lượt kết bạn/ngày đặt riêng cho từng tài khoản ở tab Tài khoản (mặc định 20). Mỗi SĐT được tra cứu cũng tính là 1 lượt, kể cả khi số đó không dùng Zalo.</p>
+      </fieldset>
+      <div class="actions">
+        <button type="button" id="fj-cancel">Huỷ</button>
+        <button type="button" id="fj-preview-btn">Xem trước</button>
+        <button type="submit" class="primary">Lưu chiến dịch</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Generic detail table -->
+  <dialog id="detail-dialog" class="wide">
+    <h3 id="detail-title"></h3>
+    <div class="scroll"><table><thead id="detail-head"></thead><tbody id="detail-rows"></tbody></table></div>
+    <div class="actions"><button id="detail-close">Đóng</button></div>
+  </dialog>
+
+  <!-- Campaign targets -->
+  <dialog id="targets-dialog" class="wide">
+    <h3 id="targets-title"></h3>
+    <div class="scroll">
+      <table>
+        <thead><tr><th>Người nhận</th><th>Tài khoản</th><th>Bước</th><th>Trạng thái</th><th>Lần gửi kế tiếp</th><th>Lỗi</th></tr></thead>
+        <tbody id="target-rows"></tbody>
+      </table>
+    </div>
+    <div class="actions"><button id="targets-close">Đóng</button></div>
+  </dialog>
+
+  <div id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -10,3 +10,10 @@ uploads/
 # AI agent — token và dữ liệu khách riêng tư
 agent/.env
 agent/private/
+
+# Zalo tool (chạy cục bộ): phiên Zalo, mật khẩu, danh sách khách
+zalo-tool/data/
+zalo-tool/.env
+zalo-tool/node_modules/
+zalo-tool/outreach/
+zalo-tool/.claude/

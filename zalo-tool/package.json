@@ -1,0 +1,19 @@
+{
+  "name": "zalo-tool",
+  "version": "1.0.0",
+  "description": "Quản lý nhiều tài khoản Zalo cá nhân & kịch bản gửi tin tự động (nội bộ)",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js",
+    "dev": "node --watch --env-file-if-exists=.env --disable-warning=ExperimentalWarning src/server.js"
+  },
+  "type": "module",
+  "dependencies": {
+    "express": "^5.3.0",
+    "zca-js": "^2.2.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  }
+}

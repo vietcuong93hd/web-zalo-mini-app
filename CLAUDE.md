@@ -15,6 +15,8 @@ python app.py
 gunicorn app:app --bind 0.0.0.0:$PORT
 ```
 
+`python app.py` (or `start.cmd`) also starts the Zalo tool in `zalo-tool/` (Node, port 3005, own `.env` and `data/`, never committed, not served publicly). It is skipped on Railway (`DATABASE_URL` set) or with `ZALO_TOOL_AUTOSTART=0`. The old path `Desktop\zalo-tool` is a junction to this folder, so agent scripts keep working.
+
 The app runs at `http://localhost:5000`. Admin panel at `/admin` (login: admin / cnv@2025 by default, overridden by env vars `ADMIN_USERNAME` / `ADMIN_PASSWORD`).
 
 ## Architecture
