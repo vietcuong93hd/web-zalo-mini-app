@@ -3,7 +3,11 @@
 Lệnh gọi API: `python agent/agent_cli.py <lệnh>` (xem đầu file `agent_cli.py`).
 Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/private/` (tự tạo nếu chưa có).
 
-## Phân vai (từ 27/10/2026 — chi tiết ở `agent/PHAN-VIEC-CLAUDE-GPT.md`)
+## ƯU TIÊN HIỆN HÀNH (từ 05/11/2026): `agent/PHAN-VIEC-V3.md` — thắng mọi lịch giờ ở dưới
+- **Claude** chạy 09:00 và 16:00, mỗi lượt khoảng 30 phút, làm việc Facebook theo mục 3 của PHAN-VIEC-V3: đăng thẻ Facebook đã duyệt, săn lead tối thiểu 5 từ khoá/lượt (mỗi từ khoá đọc ≥ 20 bài gần đây, thêm feed 2–3 group), ghi lead vào `hang-doi/fb-YYYY-MM-DD.md`, mục tiêu ≥ 3 lead/lượt. Bắt buộc `desk-tasks`, `run-start`, `run-end` có số thật và khoá `dang-chay.lock`. Không kết thúc lượt sau 2 phút chỉ vì một từ khoá ra 0.
+- **GPT**: 07:30 chuẩn bị 50 thẻ, 09:00/12:00/15:00/18:00 gửi thẻ đã duyệt (≤ 15 tin/lượt, cách ≥ 180 giây), 20:30 review. Không tự `approved` thẻ.
+
+## Phân vai (cũ, từ 27/10/2026 — chi tiết ở `agent/PHAN-VIEC-CLAUDE-GPT.md`)
 - **Claude** (10:00, 16:00): chỉ việc cần trình duyệt Facebook. Làm Bước 0, Bước 1 **chỉ thẻ kênh facebook**, Bước 5 **chỉ tìm khách trên Facebook** (lead ghi 1 dòng vào `agent/private/hang-doi/fb-YYYY-MM-DD.md`, không research sâu, không soạn tin), Bước 6. Bỏ qua lead web, danh sách Odoo, gửi Zalo, viết bài, code. Tối đa ~30 phút.
 - **GPT** (08:30, 14:00, 20:30): mọi việc còn lại — gửi thẻ Zalo đã duyệt bằng zalo-tool, lead web, danh sách Odoo, research + soạn tin cho lead Facebook trong hàng đợi, soạn bài Fanpage, báo cáo 20:30. Không mở Facebook.
 - Khoá `agent/private/dang-chay.lock` ghi `claude HH:MM` hoặc `gpt HH:MM`.
