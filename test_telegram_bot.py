@@ -1,0 +1,68 @@
+"""Thử cầu nối Telegram trên DB local (không gọi mạng thật). Chạy: python test_telegram_bot.py"""
+import os, sys
+os.environ['TELEGRAM_BOT_TOKEN'] = 'test-token'
+os.environ['TELEGRAM_CHAT_ID'] = '111'
+sys.stdout.reconfigure(encoding='utf-8')
+
+import app as zapp
+import telegram_bot as tg
+
+sent = []
+tg._send = lambda chat, text: sent.append((chat, text))
+client = zapp.app.test_client()
+H = {'X-Telegram-Bot-Api-Secret-Token': tg._secret()}
+
+def say(chat, text, headers=H):
+    return client.post('/api/telegram/webhook', json={'message': {'chat': {'id': chat}, 'text': text}}, headers=headers)
+
+conn = zapp.get_db()
+ids = []
+for n in ('Khách A', 'Khách B', 'Khách C'):
+    cur = conn.execute("INSERT INTO agent_approvals (kind, channel, target_name, content, status, created_at) VALUES (?,?,?,?,?,?)",
+                       ('message', 'zalo', '[TEST] ' + n, 'Nội dung thử ' + n, 'pending', zapp._vn_iso()))
+    ids.append(cur.lastrowid)
+conn.commit(); conn.close()
+a, b, c = ids
+
+def status(i):
+    cn = zapp.get_db()
+    try:
+        return cn.execute("SELECT status FROM agent_approvals WHERE id=?", (i,)).fetchone()['status']
+    finally:
+        cn.close()
+
+errors = []
+def check(name, cond):
+    print(('OK  ' if cond else 'LỖI'), name)
+    if not cond:
+        errors.append(name)
+
+try:
+    check('sai secret bị từ chối', say(111, '/cho', headers={}).status_code == 401)
+    sent.clear(); say(222, '/duyet %d' % a)
+    check('chat lạ không duyệt được và không được trả lời', status(a) == 'pending' and not sent)
+    sent.clear(); say(222, '/id')
+    check('chat lạ dùng được /id', sent and '222' in sent[0][1])
+    sent.clear(); say(111, '/duyet %d' % a)
+    check('/duyet đổi trạng thái', status(a) == 'approved')
+    say(111, '/bo %d' % b)
+    check('/bo từ chối thẻ', status(b) == 'rejected')
+    sent.clear(); say(111, '/duyet %d' % a)
+    check('duyệt lại thẻ đã duyệt bị bỏ qua', 'Bỏ qua' in sent[0][1])
+    sent.clear(); say(111, '/xem %d' % c)
+    check('/xem hiện nội dung', 'Nội dung thử Khách C' in sent[0][1])
+    sent.clear(); say(111, '/viec [TEST] tìm 3 khách thử')
+    cn = zapp.get_db(); t = cn.execute("SELECT * FROM agent_tasks WHERE title LIKE '[TEST]%'").fetchone(); cn.close()
+    check('/viec tạo việc ưu tiên cao của admin', t and t['priority'] == 90 and t['created_by'] == 'admin')
+    sent.clear(); say(111, '/xac_nhan_duyet_tat_ca')
+    check('duyệt tất cả', status(c) == 'approved')
+    sent.clear(); tg.notify_new_approval(a); tg._flush()
+    check('báo thẻ mới không báo thẻ đã duyệt', not sent)
+finally:
+    cn = zapp.get_db()
+    cn.execute("DELETE FROM agent_approvals WHERE target_name LIKE '[TEST]%'")
+    cn.execute("DELETE FROM agent_tasks WHERE title LIKE '[TEST]%'")
+    cn.commit(); cn.close()
+
+print('\n%d lỗi' % len(errors))
+sys.exit(1 if errors else 0)

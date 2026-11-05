@@ -2533,6 +2533,7 @@ def agent_add_approval():
         new_id = cur.lastrowid
     finally:
         conn.close()
+    _tg.notify_new_approval(new_id)
     return jsonify({'ok': True, 'id': new_id}), 201
 
 
@@ -2932,6 +2933,9 @@ init_db()
 from repository_posts import sync_repository_posts
 _repository_post_sync = sync_repository_posts(get_db, app.root_path, pg_mode=PG_MODE)
 _init_agent()
+
+import telegram_bot as _tg
+_tg.init(app, get_db, _vn_iso)  # báo thẻ cần duyệt + nhận lệnh duyệt/giao việc qua Telegram (cần TELEGRAM_BOT_TOKEN)
 
 def _start_zalo_tool():
     """Chạy cục bộ: bật luôn zalo-tool (Node, thư mục zalo-tool/) cùng web, để bật một cái là chạy cả hai.
