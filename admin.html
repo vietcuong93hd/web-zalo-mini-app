@@ -2630,12 +2630,13 @@ function agentApprovalsHtml(list) {
     </div>`;
   };
   // Thứ tự: cần anh duyệt (trên cùng) → gửi lỗi → đã duyệt, đang chờ gửi
-  const group = (title, color, rows) => rows.length
-    ? `<div class="card-title" style="margin:8px 0 12px;color:${color}">${title} (${rows.length})</div>${rows.map(item).join('')}` : '';
+  const group = (title, color, rows, extra) => rows.length
+    ? `<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:8px 0 12px"><div class="card-title" style="margin:0;color:${color}">${title} (${rows.length})</div>${extra||''}</div>${rows.map(item).join('')}` : '';
+  window._pendingIds = pendingL.map(a => a.id);
   const hasOpen = pendingL.length || failedL.length || approvedL.length;
   return (hasOpen ? '' : '<div class="card" style="text-align:center;color:var(--text-s);padding:40px">🎉 Không có việc nào chờ duyệt</div>')
     + (pendingL.length ? '' : (hasOpen ? '<div class="card" style="text-align:center;color:var(--text-s);padding:16px;margin-bottom:12px">✅ Không có thẻ nào chờ anh duyệt</div>' : ''))
-    + group('🟠 Cần anh duyệt', 'var(--orange)', pendingL)
+    + group('🟠 Cần anh duyệt', 'var(--orange)', pendingL, pendingL.length > 1 ? `<button class="btn btn-success btn-sm" onclick="approveAllPending()">✅ Duyệt tất cả (${pendingL.length})</button>` : '')
     + group('🔴 Gửi lỗi, cần xử lý', 'var(--red)', failedL)
     + group('🔵 Đã duyệt, đang chờ gửi', 'var(--blue)', approvedL)
     + (closed.length ? `<div class="card-title" style="margin-top:24px">Lịch sử gần đây</div>${closed.map(item).join('')}` : '');
@@ -2661,6 +2662,22 @@ async function decideApproval(id, status) {
   if (n && n.value) body.admin_note = n.value;
   const r = await api(`/api/agent/approvals/${id}`, 'PUT', body);
   if (r) toast(status === 'approved' ? '✅ Đã duyệt — sẵn sàng gửi' : status === 'sent' ? 'Đã ghi nhận gửi thành công' : status === 'rejected' ? '✕ Đã bỏ' : 'Đã đưa về chờ duyệt');
+  renderAgent();
+}
+
+async function approveAllPending() {
+  const ids = window._pendingIds || [];
+  if (!ids.length) return;
+  if (!confirm(`Duyệt ${ids.length} thẻ đang chờ? Mỗi thẻ sẽ gửi đúng nội dung đang hiện trên thẻ (kể cả phần anh đã sửa). Chỉ bấm khi anh đã xem hết.`)) return;
+  let ok = 0;
+  for (const id of ids) {
+    const c = document.getElementById('appr-content-' + id);
+    const body = {status: 'approved'};
+    if (c) body.content = c.value;
+    const r = await api(`/api/agent/approvals/${id}`, 'PUT', body);
+    if (r) ok++;
+  }
+  toast(`✅ Đã duyệt ${ok}/${ids.length} thẻ — sẵn sàng gửi`);
   renderAgent();
 }
 
