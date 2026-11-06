@@ -115,6 +115,10 @@ def _ids(args):
         a = a.lstrip('#')
         if a.isdigit():
             out.append(int(a))
+        elif a.count('-') == 1 and all(p.isdigit() for p in a.split('-')):  # khoảng: 87-136
+            lo, hi = (int(p) for p in a.split('-'))
+            if lo <= hi and hi - lo < 200:
+                out.extend(range(lo, hi + 1))
     return out
 
 
