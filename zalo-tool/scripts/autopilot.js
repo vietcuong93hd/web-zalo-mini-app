@@ -10,7 +10,7 @@ if (!existsSync(FILE)) {
   console.error("Chưa có data/autopilot.json (cấu hình chiến dịch).");
   process.exit(1);
 }
-const cfg = JSON.parse(readFileSync(FILE, "utf8"));
+const cfg = JSON.parse(readFileSync(FILE, "utf8").replace(/^﻿/, ""));
 
 if (cmd === "on" || cmd === "off") {
   cfg.enabled = cmd === "on";

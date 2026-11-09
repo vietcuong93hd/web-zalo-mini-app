@@ -32,7 +32,7 @@ const setState = (k, v) => db.prepare("INSERT INTO autopilot_state (key, value) 
 export function loadConfig() {
   if (!existsSync(CONFIG_FILE)) return null;
   try {
-    return JSON.parse(readFileSync(CONFIG_FILE, "utf8"));
+    return JSON.parse(readFileSync(CONFIG_FILE, "utf8").replace(/^﻿/, ""));
   } catch {
     return null;
   }
