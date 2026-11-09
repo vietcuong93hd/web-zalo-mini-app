@@ -9,6 +9,7 @@ import * as friends from "./friends.js";
 import * as templates from "./templates.js";
 import * as direct from "./direct.js";
 import * as inbox from "./inbox.js";
+import * as autopilot from "./autopilot.js";
 
 const PORT = Number(process.env.PORT || 3000);
 const USER = process.env.APP_USER || "admin";
@@ -171,4 +172,5 @@ app.listen(PORT, async () => {
   await accounts.restoreAll();
   campaigns.startWorker();
   friends.startFriendWorker();
+  autopilot.startAutopilot();
 });

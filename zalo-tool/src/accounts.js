@@ -4,7 +4,7 @@ import { imageMetadataGetter } from "./image-meta.js";
 import { randomUUID } from "node:crypto";
 import { db, now, normalizePhone } from "./db.js";
 import { encrypt, decrypt } from "./crypto.js";
-import { broadcast } from "./events.js";
+import { broadcast, bus } from "./events.js";
 import { onFriendAdded } from "./friends.js";
 
 // Replies that mean "do not message me again" (compared after lowercasing and removing Vietnamese diacritics).
@@ -179,6 +179,7 @@ function onIncoming(accountId, msg) {
   db.prepare(
     "INSERT INTO message_logs (account_id, user_id, direction, content, status, created_at) VALUES (?, ?, 'in', ?, 'ok', ?)"
   ).run(accountId, userId, text, ts);
+  bus.emit("reply", { accountId, userId, name: msg.data.dName, text });
 
   if (OPT_OUT_KEYWORDS.has(normalize(text))) {
     db.prepare("INSERT OR IGNORE INTO opt_outs (account_id, user_id, reason, created_at) VALUES (?, ?, ?, ?)").run(

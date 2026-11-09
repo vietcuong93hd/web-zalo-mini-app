@@ -351,12 +351,25 @@ def _register_webhook():
         print('Telegram: dang ky webhook loi', type(e).__name__)
 
 
-def init(app, get_db, vn_iso, register=None):
+def _notify_route():
+    """Máy của anh (autopilot Zalo tool) gửi báo cáo/cảnh báo về Telegram qua đây; xác thực bằng X-Agent-Token."""
+    from flask import request, jsonify
+    text = str((request.get_json(silent=True) or {}).get('text') or '').strip()
+    if not text:
+        return jsonify({'error': 'Thiếu text'}), 400
+    if _token() and _chat_id():
+        _send(_chat_id(), text[:3800])
+    return jsonify({'ok': True})
+
+
+def init(app, get_db, vn_iso, register=None, require_agent=None):
     """Đăng ký route webhook. Chỉ tự đăng ký webhook với Telegram khi chạy production (có DATABASE_URL),
     để máy dev không giành webhook của bản thật."""
     global _get_db, _vn_iso
     _get_db, _vn_iso = get_db, vn_iso
     app.add_url_rule('/api/telegram/webhook', 'telegram_webhook', _webhook, methods=['POST'])
+    if require_agent:
+        app.add_url_rule('/api/agent/notify', 'agent_notify', require_agent(_notify_route), methods=['POST'])
     if register is None:
         register = bool(os.environ.get('DATABASE_URL'))
     if register and _token():

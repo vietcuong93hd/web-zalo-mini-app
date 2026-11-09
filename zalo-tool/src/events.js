@@ -1,4 +1,7 @@
 // Server-sent events hub: pushes realtime updates (QR codes, account status, campaign progress) to the dashboard.
+import { EventEmitter } from "node:events";
+
+export const bus = new EventEmitter(); // sự kiện nội bộ (khách trả lời...)
 const clients = new Set();
 
 export function addClient(res) {
