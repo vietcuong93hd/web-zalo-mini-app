@@ -96,10 +96,28 @@ export function cleanName(raw) {
   return n;
 }
 
-function renderMessage(cfg, industry, name, idx) {
-  const hooks = cfg.templates[industry];
-  const hook = hooks[idx % hooks.length].replaceAll("{n}", name);
-  return `${cfg.greeting}\n\n${hook}\n\n${cfg.audit_line}\n\n${cfg.closing}`;
+const rnd = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+// Ảnh minh hoạ bắt buộc: chọn ảnh theo ngành, ưu tiên ảnh lâu chưa dùng để các tin liên tiếp không trùng ảnh.
+function pickImage(cfg, industry) {
+  const pool = (cfg.images?.[industry] || []).filter((i) => existsSync(path.join(cfg.images_dir, i.file)));
+  if (!pool.length) return null;
+  pool.sort((a, b) => Number(getState(`img:${a.file}`, 0)) - Number(getState(`img:${b.file}`, 0)));
+  const img = pool[0];
+  return { ...img, path: path.join(cfg.images_dir, img.file) };
+}
+
+function compose(cfg, industry, name, img) {
+  const c = cfg.compose;
+  const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc);
+  const parts = [fill(rnd(c.greetings)), fill(rnd(c.openers[industry])) + " " + fill(rnd(c.image_lines))];
+  if (Math.random() < c.audit_prob) parts.push(rnd(c.audit_lines));
+  parts.push(rnd(c.closings));
+  return parts.join("\n\n");
+}
+
+function composeFriendNote(cfg, name) {
+  return rnd(cfg.compose.friend_notes).replaceAll("{n}", name.length > 40 ? "doanh nghiệp mình" : name);
 }
 
 const todayLog = (where = "", ...args) =>
@@ -174,12 +192,22 @@ async function tick() {
   const name = cleanName(cand.r.ten);
   const code = "OD-" + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
   const ref = `${code} · ${name}`.slice(0, 90);
-  const message = renderMessage(cfg, cand.industry, name, Number(getState("tpl_idx", 0)));
-  setState("tpl_idx", Number(getState("tpl_idx", 0)) + 1);
+  const img = pickImage(cfg, cand.industry);
+  if (!img) {
+    // Bắt buộc có ảnh: không có ảnh phù hợp thì không gửi.
+    if (getState("noimg_notified") !== new Date().toDateString()) {
+      setState("noimg_notified", new Date().toDateString());
+      await notify(`⚠️ Autopilot: ngành ${cand.industry} chưa có ảnh minh hoạ nên không gửi. Cần bổ sung ảnh.`);
+    }
+    setState("next_at", t + 15 * 60_000);
+    return;
+  }
+  const message = compose(cfg, cand.industry, name, img);
+  const friend_note = composeFriendNote(cfg, name);
 
   let res;
   try {
-    res = await sendOne({ phone: cand.phone, message, ref });
+    res = await sendOne({ phone: cand.phone, message, friend_note, images: [img.path], ref });
   } catch (err) {
     const msg = String(err?.message || err);
     if (/Đã đủ/.test(msg)) { await dailySummary(cfg); return; }
@@ -191,6 +219,7 @@ async function tick() {
   db.prepare("INSERT INTO autopilot_log (phone, ref, industry, status, error, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(
     cand.phone, ref, cand.industry, st, res.error || null, now()
   );
+  if (["message", "friend_request+message", "friend_request"].includes(st)) setState(`img:${img.file}`, now());
   console.log(`[autopilot] ${ref} → ${st}${res.error ? " (" + String(res.error).slice(0, 60) + ")" : ""}`);
 
   if (st === "error") {
@@ -245,10 +274,12 @@ export function startAutopilot() {
 }
 
 // Xem trước khách và tin kế tiếp, không gửi gì (dùng để kiểm tra).
-export function preview() {
+export function preview(industry = null) {
   const cfg = loadConfig();
-  const cand = pickCandidate(cfg);
+  const cand = industry ? { industry, r: { ten: "Tên Doanh Nghiệp" } } : pickCandidate(cfg);
   if (!cand) return null;
-  const name = cleanName(cand.r.ten);
-  return { industry: cand.industry, score: cand.score, name, message: renderMessage(cfg, cand.industry, name, Number(getState("tpl_idx", 0))) };
+  const name = industry ? "Tên Doanh Nghiệp" : cleanName(cand.r.ten);
+  const img = pickImage(cfg, cand.industry);
+  if (!img) return { industry: cand.industry, error: "chưa có ảnh" };
+  return { industry: cand.industry, image: img.file, friend_note: composeFriendNote(cfg, name), message: compose(cfg, cand.industry, name, img) };
 }
