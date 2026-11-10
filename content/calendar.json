@@ -386,6 +386,20 @@
       "cta": "Tư vấn kế hoạch Mini App theo giai đoạn",
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+    },
+    {
+      "target_date": "2026-11-25",
+      "slug": "tu-van-ke-hoach-mini-app-ket-noi-cdp",
+      "working_title": "Tư vấn kế hoạch Mini App kết nối CDP và Zalo OA trước khi đầu tư",
+      "focus_keyword": "tư vấn mini app kết nối cdp",
+      "status": "planned",
+      "service_id": "miniapp_plan",
+      "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp muốn biết cần kết nối dữ liệu nào giữa CDP, OA và Mini App, ai quản lý định danh và cách nghiệm thu",
+      "cta": "Tư vấn kế hoạch Mini App kết nối CDP",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người duyệt dự án xác định phạm vi tư vấn, dữ liệu cần đối chiếu và tiêu chí nghiệm thu. Phân biệt tư vấn trước đầu tư với phạm vi xây dựng CDP. Không dùng vị trí và impressions đơn lẻ làm dự báo traffic."
     }
   ],
   "strategy_updated_on": "2026-10-30",
@@ -404,6 +418,17 @@
       "id": "miniapp_plan",
       "name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
       "url": "/#services"
+    }
+  ],
+  "refresh_backlog": [
+    {
+      "slug": "chi-phi-lam-zalo-mini-app",
+      "status": "review_needed",
+      "keywords": [
+        "zalo mini app giá",
+        "zalo mini app có mất phí không"
+      ],
+      "reason": "Tiêu đề và nội dung công khai dùng lẫn mốc 2025 và 2026. Ưu tiên đối chiếu nguồn hiện hành, phân biệt chi phí nền tảng, triển khai và vận hành, rồi cập nhật bài gốc trong CMS qua quyền biên tập đã xác minh."
     }
   ]
 }
