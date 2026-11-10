@@ -157,3 +157,20 @@ nav .count { background: var(--err); color: #fff; border-radius: 99px; padding: 
 .ap-parts summary { cursor: pointer; color: var(--primary); margin-top: 10px; }
 .ap-parts ul { margin: 6px 0 0; padding-left: 18px; font-size: 13px; }
 .ap-parts li { margin-bottom: 4px; }
+
+/* Autopilot: chỉnh sửa */
+.ap-edit-list { display: grid; gap: 6px; margin-top: 6px; }
+.ap-row { display: flex; gap: 6px; align-items: flex-start; }
+.ap-row textarea { flex: 1; min-height: 52px; resize: vertical; font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text); }
+.ap-row button { padding: 2px 8px; }
+.ap-settings { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px 16px; margin-top: 12px; }
+.ap-settings label { font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
+.ap-settings input, .ap-quota input, .ap-thumb input { font: inherit; font-size: 13px; padding: 5px 8px; border: 1px solid var(--border); border-radius: 8px; background: var(--panel); color: var(--text); width: 100%; }
+.ap-quota { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; }
+.ap-quota input { width: 64px; }
+.ap-thumb { position: relative; }
+.ap-thumb input { font-size: 11px; padding: 2px 4px; margin-top: 2px; }
+.ap-thumb .x { position: absolute; top: 2px; right: 2px; padding: 0 6px; line-height: 20px; border-radius: 50%; background: rgba(0,0,0,.6); color: #fff; border: 0; }
+.ap-add { width: 92px; height: 188px; border: 2px dashed var(--border); border-radius: 10px; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--primary); cursor: pointer; font-size: 12px; padding: 6px; background: none; }
+.ap-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 10px 14px; margin-top: 12px; box-shadow: 0 -4px 16px rgba(0,0,0,.08); }
+.ap-dirty { color: var(--warn); font-weight: 600; }

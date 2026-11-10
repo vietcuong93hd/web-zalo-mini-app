@@ -326,3 +326,80 @@ export function setEnabled(enabled) {
   saveConfig(cfg);
   return { enabled: cfg.enabled };
 }
+
+// ── Anh Cường chỉnh sửa kịch bản ngay trên tool ──
+const cleanList = (arr, label, max = 700) => {
+  if (!Array.isArray(arr)) throw new Error(`${label}: dữ liệu không hợp lệ`);
+  const out = arr.map((s) => String(s ?? "").trim()).filter(Boolean);
+  if (!out.length) throw new Error(`${label}: cần ít nhất 1 câu`);
+  if (out.some((s) => s.length > max)) throw new Error(`${label}: mỗi câu tối đa ${max} ký tự`);
+  return out;
+};
+const num = (v, label, min, max) => {
+  const n = Number(v);
+  if (!Number.isFinite(n) || n < min || n > max) throw new Error(`${label}: nhập số từ ${min} đến ${max}`);
+  return n;
+};
+
+export function saveEditable(p) {
+  const cfg = loadConfig();
+  if (!cfg) throw new Error("Chưa có cấu hình chiến dịch");
+  const c = p.compose || {};
+  const next = { ...cfg, compose: { ...cfg.compose, openers: { ...cfg.compose.openers } } };
+
+  next.compose.greetings = cleanList(c.greetings, "Lời chào");
+  next.compose.image_lines = cleanList(c.image_lines, "Câu giới thiệu ảnh");
+  next.compose.audit_lines = cleanList(c.audit_lines, "Dòng mời kiểm tra OA");
+  next.compose.closings = cleanList(c.closings, "Câu kết");
+  next.compose.friend_notes = cleanList(c.friend_notes, "Ghi chú kết bạn", 130); // Zalo giới hạn lời mời ~150 ký tự
+  for (const industry of Object.keys(cfg.mix)) next.compose.openers[industry] = cleanList(c.openers?.[industry], `Câu mở đầu ${industry}`);
+  next.compose.audit_prob = num(p.audit_prob, "Tỉ lệ chèn link kiểm tra OA", 0, 1);
+
+  next.mix = {};
+  for (const industry of Object.keys(cfg.mix)) next.mix[industry] = Math.round(num(p.mix?.[industry], `Số tin ngành ${industry}`, 0, 50));
+  if (!Object.values(next.mix).some((v) => v > 0)) throw new Error("Cần ít nhất một ngành có số tin lớn hơn 0");
+
+  next.daily_cap = Math.round(num(p.daily_cap, "Trần tin mỗi ngày", 1, 50));
+  next.start_hour = num(p.start_hour, "Giờ bắt đầu", 0, 23.99);
+  next.end_hour = num(p.end_hour, "Giờ kết thúc", 0.5, 24);
+  if (next.end_hour <= next.start_hour) throw new Error("Giờ kết thúc phải sau giờ bắt đầu");
+  next.gap_min_sec = Math.round(num(p.gap_min_sec, "Giãn tin tối thiểu (giây)", 90, 7200)); // sàn an toàn 90 giây
+  next.gap_max_sec = Math.round(num(p.gap_max_sec, "Giãn tin tối đa (giây)", 90, 7200));
+  if (next.gap_max_sec < next.gap_min_sec) throw new Error("Giãn tin tối đa phải lớn hơn hoặc bằng tối thiểu");
+  next.long_pause_every = Math.round(num(p.long_pause_every, "Nghỉ dài sau mỗi N tin", 1, 50));
+  next.long_pause_min_sec = Math.round(num(p.long_pause_min_sec, "Nghỉ dài tối thiểu (giây)", 0, 7200));
+  next.long_pause_max_sec = Math.round(num(p.long_pause_max_sec, "Nghỉ dài tối đa (giây)", 0, 7200));
+  if (next.long_pause_max_sec < next.long_pause_min_sec) throw new Error("Nghỉ dài tối đa phải lớn hơn hoặc bằng tối thiểu");
+
+  next.images = {};
+  for (const industry of Object.keys(cfg.images)) {
+    const old = new Map(cfg.images[industry].map((i) => [i.file, i]));
+    const list = (p.images?.[industry] || [])
+      .filter((i) => old.has(i.file))
+      .map((i) => ({ file: i.file, desc: String(i.desc || old.get(i.file).desc).trim().slice(0, 120) }));
+    if (next.mix[industry] > 0 && !list.length) throw new Error(`Ngành ${industry} cần ít nhất 1 ảnh (mọi tin bắt buộc có ảnh)`);
+    next.images[industry] = list;
+  }
+  next.approved_note = `Anh Cường tự chỉnh sửa trên tool lúc ${new Date().toLocaleString("vi-VN")}. Nội dung hiện tại là bản anh đã duyệt.`;
+  saveConfig(next);
+  return { ok: true };
+}
+
+export function addImage({ industry, desc, name, data }) {
+  const cfg = loadConfig();
+  if (!cfg?.images?.[industry]) throw new Error("Ngành không hợp lệ");
+  const m = String(name || "").toLowerCase().match(/\.(jpe?g|png)$/);
+  if (!m) throw new Error("Chỉ nhận ảnh .jpg hoặc .png");
+  const buf = Buffer.from(String(data || "").replace(/^data:[^,]*,/, ""), "base64");
+  if (!buf.length || buf.length > 6 * 1024 * 1024) throw new Error("Ảnh trống hoặc lớn hơn 6MB");
+  const isJpg = buf[0] === 0xff && buf[1] === 0xd8;
+  const isPng = buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  if (!isJpg && !isPng) throw new Error("File không phải ảnh jpg/png hợp lệ");
+  const label = String(desc || "").trim().slice(0, 120);
+  if (!label) throw new Error("Nhập mô tả ngắn cho ảnh (ví dụ: đặt bàn trực tiếp trên Zalo)");
+  const file = `up-${Date.now()}.${isPng ? "png" : "jpg"}`;
+  writeFileSync(path.join(cfg.images_dir, file), buf);
+  cfg.images[industry].push({ file, desc: label });
+  saveConfig(cfg);
+  return { ok: true, file, desc: label };
+}
