@@ -2673,6 +2673,8 @@ PAY_PRODUCTS = {
     # Dịch vụ không cần làm bài kiểm tra trước: khách tự điền tên + SĐT + công ty
     'oa_setup': {'name': 'Khởi tạo Zalo OA', 'amount': 2000000, 'lead_note': '', 'needs_audit': False},
     'miniapp_plan': {'name': 'Tư vấn kế hoạch triển khai Mini App', 'amount': 5000000, 'lead_note': '', 'needs_audit': False},
+    'care_5tr': {'name': 'Gói Vận hành Mini App Cơ bản 5 triệu/tháng', 'amount': 5000000, 'lead_note': '', 'needs_audit': False},
+    'care_10tr': {'name': 'Gói Vận hành Mini App Nâng cao 10 triệu/tháng', 'amount': 10000000, 'lead_note': '', 'needs_audit': False},
 }
 _CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'  # bỏ O/0/I/1 cho khỏi gõ nhầm
 _CODE_RE = re.compile(r'CNV[A-HJ-NP-Z2-9]{6}')

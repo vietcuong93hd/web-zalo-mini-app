@@ -2352,6 +2352,8 @@ const SVC_LABELS = {
   audit_report_299k  : {name:'Báo cáo Audit chi tiết', amount:'299.000đ', icon:'📄'},
   svc_oa_setup       : {name:'Khởi Tạo Zalo OA', amount:'2.000.000đ', icon:'📣'},
   svc_miniapp        : {name:'Xây Zalo Mini App', amount:'5.000.000đ', icon:'📱'},
+  svc_care_5         : {name:'Vận hành Mini App Cơ bản 5tr/tháng', amount:'5.000.000đ', icon:'🛠️'},
+  svc_care_10        : {name:'Vận hành Mini App Nâng cao 10tr/tháng', amount:'10.000.000đ', icon:'🚀'},
 };
 
 async function renderPayments() {
@@ -2473,7 +2475,7 @@ const PAY_RESULT = {paid:'✅ Khớp đơn', underpaid:'⚠️ Chuyển thiếu'
 function payOrdersHtml(pay) {
   if (!pay) return '';
   const orders = pay.orders || [], events = (pay.events || []).filter(e => e.result !== 'paid');
-  const productName = {report:'📄 Báo cáo 299k', audit_pro:'🔍 Audit Pro', oa_setup:'📣 Khởi tạo OA', miniapp_plan:'📱 Tư vấn Mini App'};
+  const productName = {report:'📄 Báo cáo 299k', audit_pro:'🔍 Audit Pro', oa_setup:'📣 Khởi tạo OA', miniapp_plan:'📱 Tư vấn Mini App', care_5tr:'🛠️ Vận hành 5tr/tháng', care_10tr:'🚀 Vận hành 10tr/tháng'};
   return `<div class="card" style="margin-bottom:20px">
     <div class="card-title">⚡ Đơn thanh toán QR</div>
     <div style="font-size:12px;color:var(--text-s);margin:-8px 0 12px">Chưa bật SePay: kiểm tra tài khoản Techcombank, thấy đúng số tiền + mã đơn trong nội dung CK thì bấm <b>Xác nhận tay</b>. Báo cáo sẽ tự mở trên máy khách.</div>

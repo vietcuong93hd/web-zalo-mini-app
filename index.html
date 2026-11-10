@@ -590,6 +590,56 @@ ul{list-style:none}
         <button class="svc-btn" onclick="openPayModal('svc_miniapp','Tư Vấn Kế Hoạch Triển Khai Mini App','5000000')">💳 Đặt dịch vụ & Thanh toán →</button>
       </div>
 
+      <!-- Service 4: Vận hành Mini App Cơ bản 5tr -->
+      <div class="svc-card">
+        <span class="svc-num">04</span>
+        <span class="svc-icon">🛠️</span>
+        <h3>Vận Hành <em>Mini App</em> · Gói Cơ Bản</h3>
+        <div class="svc-tagline">Giao việc quản trị hằng tháng · 5 triệu/tháng</div>
+
+        <p>Mini App cần người cập nhật đều đặn: dữ liệu, banner, ưu đãi, tin nhắn. Anh/chị giao phần quản trị hằng tháng, tôi lo vận hành theo kế hoạch đã thống nhất.</p>
+        <div class="svc-points">
+          <div class="svc-point">Cấu hình hệ thống quản trị; thiết lập chiến dịch tin chào và ZNS theo sự kiện trên CDP (theo dõi OA, kích hoạt thành viên, hành trình đơn hàng)</div>
+          <div class="svc-point">Import dữ liệu sản phẩm và dữ liệu khách hàng: 2 lần/tháng mỗi loại</div>
+          <div class="svc-point">Thiết lập banner, quy tắc tích điểm và hạng thành viên; thay banner theo campaign 1 lần/tháng</div>
+          <div class="svc-point">Thiết lập chương trình ưu đãi theo tháng và chiến dịch marketing tự động ưu đãi đặc biệt: 1 lần/tháng</div>
+          <div class="svc-point">Viết nội dung ZNS cơ bản và theo yêu cầu; viết 2 bài follow OA/tháng; gửi 4 tin follow OA/tháng đến đúng tệp khách</div>
+          <div class="svc-point">Sao lưu dữ liệu 2 tuần/lần, đảm bảo app vận hành ổn định, nhắc gia hạn và cập nhật khi cần</div>
+          <div class="svc-point">Báo cáo công việc đã thực hiện 1 lần/tháng; họp định kỳ 1 lần/tháng để thống nhất kế hoạch mới</div>
+        </div>
+
+        <div class="svc-price">
+          <span class="svc-price-label">Chi phí</span>
+          <span class="svc-price-val">5.000.000đ / tháng</span>
+        </div>
+        <button class="svc-btn" onclick="openPayModal('svc_care_5','Gói Vận hành Mini App Cơ bản 5 triệu/tháng','5000000')">💳 Đăng ký &amp; thanh toán tháng đầu →</button>
+      </div>
+
+      <!-- Service 5: Vận hành Mini App Nâng cao 10tr -->
+      <div class="svc-card">
+        <span class="svc-num">05</span>
+        <span class="svc-icon">🚀</span>
+        <h3>Vận Hành <em>Mini App</em> · Gói Nâng Cao</h3>
+        <div class="svc-tagline">Vận hành sâu hơn, có báo cáo Mini App · 10 triệu/tháng</div>
+
+        <p>Dành cho doanh nghiệp muốn chạy nhiều chương trình hơn mỗi tháng, có phân nhóm khách để gửi đúng đối tượng và tự xem được báo cáo Mini App.</p>
+        <div class="svc-points">
+          <div class="svc-point">Gồm các hạng mục của gói Cơ bản, với tần suất cao hơn</div>
+          <div class="svc-point">Import dữ liệu sản phẩm và dữ liệu khách hàng: 3 lần/tháng mỗi loại</div>
+          <div class="svc-point">Thay banner theo campaign 2 lần/tháng; chương trình ưu đãi theo tháng và chiến dịch marketing tự động ưu đãi đặc biệt: 2 lần/tháng</div>
+          <div class="svc-point">Nhóm và phân loại khách hàng theo yêu cầu để marketing đúng đối tượng</div>
+          <div class="svc-point">Viết 2 bài follow OA/tháng; gửi 4 tin follow OA/tháng đến đúng tệp khách</div>
+          <div class="svc-point">Cấp tài khoản quản trị để xem báo cáo Zalo Mini App: tổng quan, lưu lượng truy cập theo ngày/tuần/tháng, thông tin người dùng, đánh giá review</div>
+          <div class="svc-point">Sao lưu dữ liệu 1 tuần/lần; báo cáo công việc 2 lần/tháng; họp định kỳ 1 lần/tháng</div>
+        </div>
+
+        <div class="svc-price">
+          <span class="svc-price-label">Chi phí</span>
+          <span class="svc-price-val">10.000.000đ / tháng</span>
+        </div>
+        <button class="svc-btn" onclick="openPayModal('svc_care_10','Gói Vận hành Mini App Nâng cao 10 triệu/tháng','10000000')">💳 Đăng ký &amp; thanh toán tháng đầu →</button>
+      </div>
+
     </div>
     <div style="text-align:center;margin-top:24px;font-size:13.5px;color:var(--text-m)">
       Chưa rõ cần dịch vụ nào? <a href="#form-lead" style="color:var(--blue);font-weight:700">Đặt lịch 30 phút miễn phí</a> — tôi sẽ giúp anh/chị xác định đúng vấn đề trước.
@@ -1919,7 +1969,7 @@ function closePayModal() {
 }
 
 // Nút dịch vụ → mã sản phẩm trong hệ thống đơn (/api/pay): có mã đơn CNV, thẻ đối soát, sổ tiền
-const PM_PRODUCTS = {svc_oa_setup: 'oa_setup', svc_miniapp: 'miniapp_plan'};
+const PM_PRODUCTS = {svc_oa_setup: 'oa_setup', svc_miniapp: 'miniapp_plan', svc_care_5: 'care_5tr', svc_care_10: 'care_10tr'};
 let _pmOrder = null, _pmTimer = null;
 
 function _pmClientKey() {
