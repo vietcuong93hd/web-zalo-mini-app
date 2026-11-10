@@ -940,6 +940,9 @@ async function renderKeywords() {
   if (!kws) return;
   const posClass = p => p<=3?'pos-good':p<=10?'pos-ok':'pos-bad';
   const hasRealData = kws.some(k => k.clicks > 0 || k.impressions > 0);
+  const html = value => String(value).replace(/[&<>"']/g, char =>
+    ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'})[char]);
+  const targetsCount = kws.filter(k => k.target_post_url).length;
 
   document.getElementById('content').innerHTML = `
     ${!gscOk ? `
@@ -964,12 +967,16 @@ async function renderKeywords() {
           <div class="card-title" style="margin:0">🏆 Từ khóa đang theo dõi (${kws.length})</div>
           ${gscOk ? '<span style="font-size:11px;font-weight:600;color:#10b981;background:#f0fdf4;padding:3px 10px;border-radius:20px">📡 Data thật từ GSC</span>' : '<span style="font-size:11px;font-weight:600;color:#f59e0b;background:#fffbeb;padding:3px 10px;border-radius:20px">Demo data</span>'}
         </div>
+        <p style="font-size:12px;color:var(--text-s);margin-bottom:12px">
+          ${targetsCount}/${kws.length} từ khóa có bài SEO mục tiêu. Đây là bài được chọn để tối ưu cho từ khóa.
+          Báo cáo Trang của Search Console cho biết URL đã xuất hiện trên Google.
+        </p>
         <div class="table-wrap">
           <table>
             <thead><tr>
               <th>Từ khóa</th><th>Vị trí</th><th>Thay đổi</th>
               ${hasRealData ? '<th>Clicks</th><th>Impressions</th><th>CTR</th>' : '<th>Volume/tháng</th><th>Độ khó</th>'}
-              <th>Bài viết</th><th></th>
+              <th>Bài SEO mục tiêu</th><th></th>
             </tr></thead>
             <tbody>
               ${kws.map(k => {
@@ -983,11 +990,13 @@ async function renderKeywords() {
                   : `<td>${k.search_volume?.toLocaleString()||'—'}</td>
                      <td><span class="badge badge-${k.difficulty}">${k.difficulty}</span></td>`;
                 return `<tr>
-                  <td style="font-weight:600">${k.keyword}</td>
+                  <td style="font-weight:600">${html(k.keyword)}</td>
                   <td><span class="pos ${posClass(k.position)}">${k.position||'?'}</span></td>
                   <td>${changeHtml}</td>
                   ${realCols}
-                  <td style="font-size:12px;color:var(--text-s)">${k.post_title||'—'}</td>
+                  <td style="font-size:12px;color:var(--text-s)">${k.target_post_url
+                    ? `<a href="${html(k.target_post_url)}" target="_blank" rel="noopener">${html(k.target_post_title)}</a>`
+                    : 'Chưa có bài mục tiêu'}</td>
                   <td><button class="btn btn-danger btn-sm" onclick="deleteKeyword(${k.id})">🗑</button></td>
                 </tr>`;
               }).join('')}

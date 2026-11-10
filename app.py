@@ -7,6 +7,8 @@ from flask import Flask, request, jsonify, send_from_directory, render_template,
 from seo import SITE_URL, page_context, post_context, post_path, iso_date
 import json, os, re, functools
 from datetime import datetime, timedelta
+from pathlib import Path
+from unicodedata import normalize
 import random  # dùng cho mock data SEO (trước khi tích hợp GSC thật)
 from werkzeug.utils import secure_filename
 from werkzeug.security import generate_password_hash, check_password_hash
@@ -1207,20 +1209,52 @@ def bulk_delete_audit_leads():
 # API — KEYWORDS / SEO
 # ──────────────────────────────────────────
 
-@require_admin
-@app.route('/api/keywords', methods=['GET'])
-def get_keywords():
-    conn = get_db()
-    kws = conn.execute("""
-        SELECT k.*, p.title as post_title FROM keywords k
-        LEFT JOIN posts p ON k.post_id = p.id
-        ORDER BY k.position ASC
-    """).fetchall()
-    conn.close()
-    return jsonify([dict(k) for k in kws])
+KEYWORD_TARGETS_FILE = Path(__file__).resolve().parent / 'content' / 'keyword-targets.json'
 
+
+def _keyword_key(value):
+    return ' '.join(normalize('NFC', value or '').casefold().split())
+
+
+@app.route('/api/keywords', methods=['GET'])
 @require_admin
+def get_keywords():
+    targets = json.loads(KEYWORD_TARGETS_FILE.read_text(encoding='utf-8'))
+    conn = get_db()
+    try:
+        keywords = conn.execute("""
+            SELECT k.*, p.title as post_title FROM keywords k
+            LEFT JOIN posts p ON k.post_id = p.id
+            ORDER BY k.position ASC
+        """).fetchall()
+        posts = [dict(row) for row in conn.execute("""
+            SELECT id, title, slug, post_type, focus_keyword FROM posts WHERE status=?
+        """, ('published',)).fetchall()]
+    finally:
+        conn.close()
+    by_slug = {post['slug']: post for post in posts}
+    by_id = {post['id']: post for post in posts}
+    by_focus = {}
+    for post in posts:
+        focus = _keyword_key(post['focus_keyword'])
+        if focus:
+            by_focus.setdefault(focus, []).append(post)
+
+    results = []
+    for row in keywords:
+        keyword = dict(row)
+        key = _keyword_key(keyword['keyword'])
+        target = by_slug.get(targets.get(key)) or by_id.get(keyword['post_id'])
+        matches = by_focus.get(key, [])
+        if target is None and len(matches) == 1:
+            target = matches[0]
+        keyword['target_post_title'] = target['title'] if target else None
+        keyword['target_post_url'] = post_path(target) if target else None
+        results.append(keyword)
+    return jsonify(results)
+
 @app.route('/api/keywords', methods=['POST'])
+@require_admin
 def add_keyword():
     d = request.json
     conn = get_db()
@@ -1230,8 +1264,8 @@ def add_keyword():
     conn.close()
     return jsonify({'id': c.lastrowid}), 201
 
-@require_admin
 @app.route('/api/keywords/<int:kw_id>', methods=['DELETE'])
+@require_admin
 def delete_keyword(kw_id):
     conn = get_db()
     conn.execute("DELETE FROM keywords WHERE id=?", (kw_id,))
