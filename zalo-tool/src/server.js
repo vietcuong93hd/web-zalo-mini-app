@@ -165,6 +165,16 @@ app.get(
   )
 );
 
+// ---- autopilot (kịch bản tự gửi hằng ngày)
+app.get("/api/autopilot", route(() => autopilot.overview()));
+app.get("/api/autopilot/preview", route((req) => autopilot.previewFor(String(req.query.industry || ""), req.query.image ? String(req.query.image) : null)));
+app.post("/api/autopilot/toggle", route((req) => autopilot.setEnabled(req.body?.enabled)));
+app.get("/api/autopilot/image/:file", (req, res) => {
+  const p = autopilot.imagePath(req.params.file);
+  if (!p) return res.status(404).json({ error: "Không có ảnh" });
+  res.sendFile(p);
+});
+
 templates.seedTemplates();
 
 app.listen(PORT, async () => {

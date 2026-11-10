@@ -283,3 +283,46 @@ export function preview(industry = null) {
   if (!img) return { industry: cand.industry, error: "chưa có ảnh" };
   return { industry: cand.industry, image: img.file, friend_note: composeFriendNote(cfg, name), message: compose(cfg, cand.industry, name, img) };
 }
+
+// ── Dữ liệu cho tab "Kịch bản gửi tin" của tool ──
+export function overview() {
+  const cfg = loadConfig();
+  if (!cfg) return null;
+  const images = Object.fromEntries(
+    Object.entries(cfg.images || {}).map(([ind, list]) => [ind, list.map((i) => ({ file: i.file, desc: i.desc, ok: existsSync(path.join(cfg.images_dir, i.file)) }))])
+  );
+  return {
+    status: status(),
+    start_hour: cfg.start_hour, end_hour: cfg.end_hour, daily_cap: cfg.daily_cap,
+    gap_min_sec: cfg.gap_min_sec, gap_max_sec: cfg.gap_max_sec,
+    long_pause_every: cfg.long_pause_every, long_pause_min_sec: cfg.long_pause_min_sec, long_pause_max_sec: cfg.long_pause_max_sec,
+    audit_prob: cfg.compose.audit_prob, approved_note: cfg.approved_note,
+    mix: cfg.mix, images, compose: cfg.compose,
+  };
+}
+
+export function previewFor(industry, file) {
+  const cfg = loadConfig();
+  const pool = (cfg?.images?.[industry] || []).filter((i) => existsSync(path.join(cfg.images_dir, i.file)));
+  if (!pool.length) throw new Error("Ngành này chưa có ảnh");
+  const img = (file && pool.find((i) => i.file === file)) || rnd(pool);
+  const name = "Tên Doanh Nghiệp";
+  return { industry, image: img.file, desc: img.desc, friend_note: composeFriendNote(cfg, name), message: compose(cfg, industry, name, img) };
+}
+
+// Chỉ phục vụ ảnh nằm trong danh sách của chiến dịch.
+export function imagePath(file) {
+  const cfg = loadConfig();
+  if (!cfg) return null;
+  const ok = Object.values(cfg.images || {}).some((list) => list.some((i) => i.file === file));
+  const p = ok ? path.join(cfg.images_dir, file) : null;
+  return p && existsSync(p) ? p : null;
+}
+
+export function setEnabled(enabled) {
+  const cfg = loadConfig();
+  if (!cfg) throw new Error("Chưa có cấu hình chiến dịch");
+  cfg.enabled = !!enabled;
+  saveConfig(cfg);
+  return { enabled: cfg.enabled };
+}

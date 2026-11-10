@@ -479,6 +479,7 @@ fjForm.addEventListener(
 
 // ------------------------------------------------------------- campaigns
 async function loadCampaigns() {
+  run(loadAutopilot)();
   const list = await api("GET", "/api/campaigns");
   const el = $("#campaign-list");
   if (!list.length) {
@@ -746,3 +747,86 @@ events.addEventListener("incoming", (e) => {
 
 run(loadAccounts)();
 run(updateUnread)();
+
+// ------------------------------------------------------------- autopilot: kịch bản có ảnh
+const apSel = {}; // ngành -> ảnh đang chọn
+const apImg = (f) => `/api/autopilot/image/${encodeURIComponent(f)}`;
+const apHour = (h) => `${Math.floor(h)}h${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+
+async function loadAutopilot() {
+  const el = $("#autopilot-panel");
+  const d = await api("GET", "/api/autopilot");
+  if (!d) { el.innerHTML = ""; return; }
+  const s = d.status;
+  el.innerHTML = `
+    <div class="card" style="margin-bottom:16px">
+      <div class="ap-head">
+        <div>
+          <div style="font-size:18px;font-weight:700">Autopilot — tự gửi tin mỗi ngày
+            <span class="badge ${s.enabled ? "ok" : "failed"}">${s.enabled ? "Đang BẬT" : "Đang TẮT"}</span></div>
+          <div class="ap-stats" style="margin-top:6px">
+            <span>Hôm nay: <b>${s.sent_today}/${s.cap}</b> tin</span>
+            <span>Khung giờ: <b>${apHour(d.start_hour)} – ${apHour(d.end_hour)}</b></span>
+            <span>Giãn tin: <b>${Math.round(d.gap_min_sec / 60 * 10) / 10}–${Math.round(d.gap_max_sec / 60 * 10) / 10} phút</b>, nghỉ thêm ${Math.round(d.long_pause_min_sec / 60)}–${Math.round(d.long_pause_max_sec / 60)} phút sau mỗi ${d.long_pause_every} tin</span>
+            <span>Mỗi tin: <b>1 ảnh bắt buộc</b>${d.audit_prob ? `, ${Math.round(d.audit_prob * 100)}% có link kiểm tra OA` : ""}</span>
+          </div>
+        </div>
+        <button class="${s.enabled ? "danger" : "primary"}" id="ap-toggle">${s.enabled ? "Tắt autopilot" : "Bật autopilot"}</button>
+      </div>
+      <p class="muted" style="margin:6px 0 0">${esc(d.approved_note || "")}</p>
+      <p class="muted" style="margin:4px 0 0">Mỗi tin được ghép ngẫu nhiên từ các mảnh bên dưới nên gần như không trùng nhau; ảnh được chọn theo ngành và đổi vòng tròn. Bấm vào ảnh để xem tin đi kèm ảnh đó.</p>
+    </div>
+    <div class="ap-section">Kịch bản theo ngành (tỉ lệ mỗi ngày: ${Object.entries(d.mix).map(([k, v]) => `${esc(k)} ${v}`).join(", ")})</div>
+    <div id="ap-industries"></div>`;
+  $("#ap-toggle").onclick = run(async () => {
+    await api("POST", "/api/autopilot/toggle", { enabled: !s.enabled });
+    toast(s.enabled ? "Đã tắt autopilot" : "Đã bật autopilot");
+    loadAutopilot();
+  });
+  const wrap = $("#ap-industries");
+  for (const [industry, quota] of Object.entries(d.mix)) {
+    const imgs = d.images[industry] || [];
+    const box = document.createElement("div");
+    box.className = "card ap-industry";
+    const c = d.compose;
+    box.innerHTML = `
+      <div>
+        <h3>${esc(industry)} <span class="muted">· ~${quota} tin/ngày · ${imgs.length} ảnh</span></h3>
+        <div class="muted">${(c.openers[industry] || []).length} câu mở đầu riêng cho ngành này</div>
+        <div class="ap-gallery">${imgs.map((i) => `
+          <div class="ap-thumb ${i.ok ? "" : "missing"}" data-file="${esc(i.file)}" title="${esc(i.desc)}">
+            ${i.ok ? `<img loading="lazy" src="${apImg(i.file)}" alt="">` : `<div style="height:130px;display:flex;align-items:center;justify-content:center;color:var(--err)">Thiếu ảnh</div>`}
+            ${esc(i.desc)}
+          </div>`).join("")}</div>
+        <details class="ap-parts">
+          <summary>Xem các mảnh nội dung được ghép</summary>
+          <div class="ap-label">Câu mở đầu của ngành (${(c.openers[industry] || []).length})</div>
+          <ul>${(c.openers[industry] || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div class="ap-label">Lời chào (${c.greetings.length})</div><ul>${c.greetings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div class="ap-label">Câu giới thiệu ảnh (${c.image_lines.length})</div><ul>${c.image_lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div class="ap-label">Dòng mời kiểm tra OA, chèn ngẫu nhiên (${c.audit_lines.length})</div><ul>${c.audit_lines.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div class="ap-label">Câu kết (${c.closings.length})</div><ul>${c.closings.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+          <div class="ap-label">Ghi chú lời mời kết bạn (${c.friend_notes.length})</div><ul>${c.friend_notes.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
+        </details>
+      </div>
+      <div>
+        <div class="ap-chat" data-preview></div>
+        <button class="small" data-more style="margin-top:8px">Tạo mẫu khác</button>
+      </div>`;
+    wrap.appendChild(box);
+    const show = run(async (file) => {
+      const p = await api("GET", `/api/autopilot/preview?industry=${encodeURIComponent(industry)}${file ? `&image=${encodeURIComponent(file)}` : ""}`);
+      apSel[industry] = p.image;
+      box.querySelectorAll(".ap-thumb").forEach((t) => t.classList.toggle("sel", t.dataset.file === p.image));
+      box.querySelector("[data-preview]").innerHTML = `
+        <div class="ap-label">Lời mời kết bạn (gửi trước, ≤150 ký tự)</div>
+        <div class="ap-bubble note">${esc(p.friend_note)}</div>
+        <div class="ap-label">Tin nhắn kèm ảnh</div>
+        <div class="ap-bubble"><img src="${apImg(p.image)}" alt="">${esc(p.message)}</div>
+        <div class="muted">“Tên Doanh Nghiệp” sẽ được thay bằng tên khách thật.</div>`;
+    });
+    box.querySelectorAll(".ap-thumb").forEach((t) => (t.onclick = () => show(t.dataset.file)));
+    box.querySelector("[data-more]").onclick = () => show(null);
+    show(imgs.find((i) => i.ok)?.file ?? null);
+  }
+}
