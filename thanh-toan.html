@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Thanh toán phí vận hành | Nguyễn Viết Cường</title>
+<style>
+:root{--bg:#f4f6fb;--card:#fff;--text:#1b2433;--muted:#667085;--line:#e3e7ef;--blue:#1a56db;--ok:#12803c;--okbg:#e8f6ee}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10141c;--card:#181e29;--text:#e8ebf2;--muted:#98a2b3;--line:#2a3342;--okbg:#12301f}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:460px;margin:0 auto;padding:20px 16px 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;text-align:center}
+h1{font-size:19px;margin:0 0 4px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 16px}
+.amount{font-size:30px;font-weight:800;margin:6px 0 14px}
+.qr{width:100%;max-width:300px;border-radius:12px;border:1px solid var(--line);background:#fff}
+.row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);text-align:left;font-size:14.5px}
+.row:last-child{border-bottom:0}
+.row span:first-child{color:var(--muted)}
+.row b{word-break:break-all;text-align:right}
+.code{font-size:20px;letter-spacing:.08em;color:var(--blue)}
+button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:13px 18px;width:100%;cursor:pointer;margin-top:14px;background:var(--blue);color:#fff}
+button.ghost{background:transparent;color:var(--blue);border:1.5px solid var(--blue);margin-top:8px}
+button:disabled{opacity:.6;cursor:default}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.ok{background:var(--okbg);color:var(--ok);border-radius:12px;padding:14px;font-weight:600;margin-top:14px}
+.err{color:#b42318}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="box"><p class="sub">Đang tải đơn thanh toán…</p></div>
+  <p class="note" style="text-align:center">Mọi thắc mắc nhắn Zalo 0826.990.868</p>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const token = new URLSearchParams(location.search).get('t') || '';
+let timer = null;
+
+async function load() {
+  const box = $('#box');
+  if (!token) { box.innerHTML = '<p class="err">Link thanh toán không hợp lệ.</p>'; return; }
+  let o;
+  try {
+    const r = await fetch('/api/pay/status/' + encodeURIComponent(token));
+    if (!r.ok) throw 0;
+    o = await r.json();
+  } catch (e) { box.innerHTML = '<p class="err">Không tìm thấy đơn thanh toán. Vui lòng nhắn Zalo 0826.990.868.</p>'; return; }
+  const money = Number(o.amount).toLocaleString('vi-VN') + 'đ';
+  if (o.status === 'paid') {
+    clearInterval(timer);
+    box.innerHTML = `<h1>${esc(o.product_name)}</h1><div class="ok">✅ Đã nhận thanh toán ${esc(money)}. Cảm ơn anh/chị!</div>`;
+    return;
+  }
+  if (o.status === 'cancelled') { clearInterval(timer); box.innerHTML = '<p class="err">Đơn này đã được huỷ.</p>'; return; }
+  box.innerHTML = `
+    <h1>${esc(o.product_name)}</h1>
+    <p class="sub">Phí vận hành kỳ này</p>
+    <div class="amount">${esc(money)}</div>
+    <img class="qr" src="${esc(o.qr_url)}" alt="Mã QR chuyển khoản">
+    <div style="margin-top:14px">
+      <div class="row"><span>Ngân hàng</span><b>${esc(o.bank.bank_id)}</b></div>
+      <div class="row"><span>Số tài khoản</span><b>${esc(o.bank.account)}</b></div>
+      <div class="row"><span>Chủ tài khoản</span><b>${esc(o.bank.name)}</b></div>
+      <div class="row"><span>Nội dung chuyển khoản</span><b class="code">${esc(o.code)}</b></div>
+    </div>
+    ${o.claimed_at ? '<div class="ok">Đã ghi nhận anh/chị đã chuyển khoản. Anh Cường sẽ xác nhận sớm.</div>'
+      : '<button id="claim">Tôi đã chuyển khoản</button>'}
+    <button class="ghost" id="copy">Sao chép nội dung chuyển khoản</button>
+    <p class="note">Vui lòng giữ nguyên nội dung chuyển khoản <b>${esc(o.code)}</b> để hệ thống đối soát đúng đơn.</p>`;
+  $('#copy').onclick = async () => { try { await navigator.clipboard.writeText(o.code); $('#copy').textContent = 'Đã sao chép'; } catch (e) {} };
+  const c = $('#claim');
+  if (c) c.onclick = async () => {
+    c.disabled = true;
+    try { await fetch('/api/pay/claim/' + encodeURIComponent(token), {method:'POST'}); } catch (e) {}
+    load();
+  };
+  clearInterval(timer);
+  timer = setInterval(load, 8000);
+}
+load();
+</script>
+</body>
+</html>

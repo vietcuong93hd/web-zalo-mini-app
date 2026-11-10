@@ -781,7 +781,7 @@ async function apSave() {
   const d = apState;
   const body = {
     compose: d.compose, mix: d.mix, images: d.images,
-    audit_prob: d.audit_prob, daily_cap: d.daily_cap, start_hour: d.start_hour, end_hour: d.end_hour,
+    audit_prob: d.audit_prob, service_prob: d.service_prob, daily_cap: d.daily_cap, start_hour: d.start_hour, end_hour: d.end_hour,
     gap_min_sec: d.gap_min_sec, gap_max_sec: d.gap_max_sec,
     long_pause_every: d.long_pause_every, long_pause_min_sec: d.long_pause_min_sec, long_pause_max_sec: d.long_pause_max_sec,
   };
@@ -799,6 +799,7 @@ async function loadAutopilot() {
   apDirty = false;
   const s = d.status;
   const c = apState.compose;
+  c.service_lines = c.service_lines || [];
   el.innerHTML = `
     <div class="card" style="margin-bottom:16px">
       <div class="ap-head">
@@ -853,6 +854,10 @@ async function loadAutopilot() {
   lab.innerHTML = `Tỉ lệ tin có link kiểm tra OA (%)<input type="number" step="5" min="0" max="100" value="${Math.round(apState.audit_prob * 100)}">`;
   lab.querySelector("input").addEventListener("input", (e) => { apState.audit_prob = Number(e.target.value) / 100; apMarkDirty(); });
   st.appendChild(lab);
+  const lab2 = document.createElement("label");
+  lab2.innerHTML = `Tỉ lệ tin có dòng giới thiệu gói vận hành (%)<input type="number" step="5" min="0" max="100" value="${Math.round((apState.service_prob || 0) * 100)}">`;
+  lab2.querySelector("input").addEventListener("input", (e) => { apState.service_prob = Number(e.target.value) / 100; apMarkDirty(); });
+  st.appendChild(lab2);
 
   // Từng ngành
   const wrap = $("#ap-industries");
@@ -924,7 +929,7 @@ async function loadAutopilot() {
 
   // Câu dùng chung
   const shared = $("#ap-shared");
-  for (const [key, label] of [["greetings", "Lời chào"], ["image_lines", "Câu giới thiệu ảnh"], ["audit_lines", "Dòng mời kiểm tra Zalo OA (chèn ngẫu nhiên)"], ["closings", "Câu kết"], ["friend_notes", "Ghi chú lời mời kết bạn (tối đa 130 ký tự mỗi câu)"]]) {
+  for (const [key, label] of [["greetings", "Lời chào"], ["image_lines", "Câu giới thiệu ảnh"], ["audit_lines", "Dòng mời kiểm tra Zalo OA (chèn ngẫu nhiên)"], ["service_lines", "Dòng giới thiệu gói Vận hành Mini App 5tr/10tr (chèn ngẫu nhiên)"], ["closings", "Câu kết"], ["friend_notes", "Ghi chú lời mời kết bạn (tối đa 130 ký tự mỗi câu)"]]) {
     const h = document.createElement("div");
     h.className = "ap-label";
     h.style.marginTop = "16px";

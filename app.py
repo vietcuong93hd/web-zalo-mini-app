@@ -2842,6 +2842,7 @@ def _mark_order_paid(conn, order, paid_amount, sepay_id, source):
                      ('other', 'phone', o['name'] or o['phone'],
                       f"BÀN GIAO: khách đã thanh toán {p['name']} {money} — gọi {o['phone']} để {todo}.",
                       f"Đơn {o['code']} · {o['company'] or ''}" + (f" · lead #{o['audit_lead_id']}" if o['audit_lead_id'] else ''), 'pending', now))
+    billing.on_paid(conn, o)  # gói Vận hành: tạo/lùi kỳ thu hằng tháng
 
 
 @app.route('/api/pay/sepay', methods=['POST'])
@@ -2971,7 +2972,10 @@ _repository_post_sync = sync_repository_posts(get_db, app.root_path, pg_mode=PG_
 _init_agent()
 
 import telegram_bot as _tg
-_tg.init(app, get_db, _vn_iso, require_agent=require_agent)  # báo thẻ cần duyệt + nhận lệnh duyệt/giao việc qua Telegram (cần TELEGRAM_BOT_TOKEN)
+_tg.init(app, get_db, _vn_iso, require_agent=require_agent)
+
+import billing
+billing.init(app, get_db, _vn_now, _vn_iso, PAY_PRODUCTS, _new_order_code, _tg.notify_text, PG_MODE)  # thu phí hằng tháng gói Vận hành  # báo thẻ cần duyệt + nhận lệnh duyệt/giao việc qua Telegram (cần TELEGRAM_BOT_TOKEN)
 
 def _start_zalo_tool():
     """Chạy cục bộ: bật luôn zalo-tool (Node, thư mục zalo-tool/) cùng web, để bật một cái là chạy cả hai.

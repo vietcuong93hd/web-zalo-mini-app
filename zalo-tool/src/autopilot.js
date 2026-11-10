@@ -112,6 +112,7 @@ function compose(cfg, industry, name, img) {
   const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc);
   const parts = [fill(rnd(c.greetings)), fill(rnd(c.openers[industry])) + " " + fill(rnd(c.image_lines))];
   if (Math.random() < c.audit_prob) parts.push(rnd(c.audit_lines));
+  if (c.service_lines?.length && Math.random() < (c.service_prob ?? 0)) parts.push(rnd(c.service_lines));
   parts.push(rnd(c.closings));
   return parts.join("\n\n");
 }
@@ -296,7 +297,7 @@ export function overview() {
     start_hour: cfg.start_hour, end_hour: cfg.end_hour, daily_cap: cfg.daily_cap,
     gap_min_sec: cfg.gap_min_sec, gap_max_sec: cfg.gap_max_sec,
     long_pause_every: cfg.long_pause_every, long_pause_min_sec: cfg.long_pause_min_sec, long_pause_max_sec: cfg.long_pause_max_sec,
-    audit_prob: cfg.compose.audit_prob, approved_note: cfg.approved_note,
+    audit_prob: cfg.compose.audit_prob, service_prob: cfg.compose.service_prob ?? 0, approved_note: cfg.approved_note,
     mix: cfg.mix, images, compose: cfg.compose,
   };
 }
@@ -354,6 +355,8 @@ export function saveEditable(p) {
   next.compose.friend_notes = cleanList(c.friend_notes, "Ghi chú kết bạn", 130); // Zalo giới hạn lời mời ~150 ký tự
   for (const industry of Object.keys(cfg.mix)) next.compose.openers[industry] = cleanList(c.openers?.[industry], `Câu mở đầu ${industry}`);
   next.compose.audit_prob = num(p.audit_prob, "Tỉ lệ chèn link kiểm tra OA", 0, 1);
+  next.compose.service_lines = Array.isArray(c.service_lines) && c.service_lines.some((s) => String(s).trim()) ? cleanList(c.service_lines, "Dòng giới thiệu gói vận hành") : [];
+  next.compose.service_prob = num(p.service_prob ?? 0, "Tỉ lệ chèn dòng giới thiệu gói vận hành", 0, 1);
 
   next.mix = {};
   for (const industry of Object.keys(cfg.mix)) next.mix[industry] = Math.round(num(p.mix?.[industry], `Số tin ngành ${industry}`, 0, 50));

@@ -24,6 +24,7 @@ HELP = (
     "/bo 12 — bỏ thẻ\n"
     "/viec nội dung — giao việc cho agent (ưu tiên cao)\n"
     "/trangthai — tình hình hiện tại\n"
+    "/dinhky — các gói thu phí hằng tháng; /dung 3 để dừng một gói\n"
     "/id — xem chat id của bạn\n\n"
     "Nhắn tin thường (không có /) để chat với agent Đề xuất Mini App."
 )
@@ -219,6 +220,17 @@ def handle_command(text):
             conn.close()
         return f"📋 Đã giao việc #{tid}: {_short(title, 120)}\nAgent nhận ở lượt chạy tới."
 
+    if cmd == '/dinhky':
+        import billing
+        return billing.list_text()
+
+    if cmd == '/dung':
+        import billing
+        ids = _ids(args)
+        if not ids:
+            return 'Cú pháp: /dung 3 (số gói xem ở /dinhky)'
+        return f'⏹ Đã dừng thu gói #{ids[0]}.' if billing.stop(ids[0]) else f'Không có gói #{ids[0]}.'
+
     if cmd == '/trangthai':
         conn = _get_db()
         try:
@@ -349,6 +361,12 @@ def _register_webhook():
         print('Telegram: da dang ky webhook')
     except Exception as e:
         print('Telegram: dang ky webhook loi', type(e).__name__)
+
+
+def notify_text(text):
+    """Báo anh Cường một tin (dùng cho thu phí định kỳ). Không làm gì nếu chưa cấu hình bot."""
+    if _token() and _chat_id():
+        _send(_chat_id(), text)
 
 
 def _notify_route():
