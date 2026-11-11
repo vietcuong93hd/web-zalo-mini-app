@@ -4,9 +4,6 @@ import { timingSafeEqual } from "node:crypto";
 import { db, parseJSON, ROOT_DIR } from "./db.js";
 import { addClient } from "./events.js";
 import * as accounts from "./accounts.js";
-import * as campaigns from "./campaigns.js";
-import * as friends from "./friends.js";
-import * as templates from "./templates.js";
 import * as direct from "./direct.js";
 import * as inbox from "./inbox.js";
 import * as autopilot from "./autopilot.js";
@@ -53,16 +50,6 @@ app.post("/api/accounts/login-qr/:loginId/cancel", route((req) => accounts.cance
 app.post("/api/accounts/:id/reconnect", route((req) => accounts.connectAccount(id(req))));
 app.post("/api/accounts/:id/sync", route(async (req) => ({ count: await accounts.syncContacts(id(req)) })));
 app.post("/api/accounts/:id/logout", route((req) => accounts.logoutAccount(id(req))));
-app.patch(
-  "/api/accounts/:id",
-  route((req) => {
-    const { daily_limit, friend_daily_limit, note } = req.body;
-    if (daily_limit != null) db.prepare("UPDATE accounts SET daily_limit = ? WHERE id = ?").run(Math.max(0, Number(daily_limit)), id(req));
-    if (friend_daily_limit != null)
-      db.prepare("UPDATE accounts SET friend_daily_limit = ? WHERE id = ?").run(Math.max(0, Number(friend_daily_limit)), id(req));
-    if (note != null) db.prepare("UPDATE accounts SET note = ? WHERE id = ?").run(String(note), id(req));
-  })
-);
 app.delete("/api/accounts/:id", route((req) => accounts.deleteAccount(id(req))));
 
 // ---- contacts
@@ -91,52 +78,11 @@ app.post(
     const { account_id, user_id, opted_out } = req.body;
     if (opted_out) {
       db.prepare("INSERT OR IGNORE INTO opt_outs (account_id, user_id, reason, created_at) VALUES (?, ?, 'thủ công', ?)").run(account_id, user_id, Date.now());
-      db.prepare("UPDATE campaign_targets SET status = 'opted_out' WHERE account_id = ? AND user_id = ? AND status = 'pending'").run(account_id, user_id);
     } else {
       db.prepare("DELETE FROM opt_outs WHERE account_id = ? AND user_id = ?").run(account_id, user_id);
     }
   })
 );
-
-const SAMPLE_CONTACT = { name: "Nguyễn Văn An", zalo_name: "An Nguyễn", brand: "Brand ABC", event: "Vietbaby Fair 2027", industry: "Mẹ & bé" };
-
-// ---- templates
-app.get("/api/templates", route((req) => templates.listTemplates(req.query.kind)));
-app.post("/api/templates", route((req) => templates.saveTemplate(req.body)));
-app.delete("/api/templates/:id", route((req) => templates.deleteTemplate(id(req))));
-
-// ---- campaigns
-app.get("/api/campaigns", route(() => campaigns.listCampaigns()));
-app.post("/api/campaigns/preview", route((req) => {
-  const audience = campaigns.findAudience(req.body);
-  const sample = audience[0] || SAMPLE_CONTACT;
-  const sender = db.prepare("SELECT name FROM accounts WHERE id = ?").get(req.body.account_ids?.[0])?.name;
-  return {
-    count: audience.length,
-    samples: (req.body.steps || []).map((s) => campaigns.renderTemplate(s.content || "", sample, sender)),
-  };
-}));
-app.post("/api/campaigns", route((req) => ({ id: campaigns.createCampaign(req.body) })));
-app.get("/api/campaigns/:id/targets", route((req) => campaigns.getCampaignTargets(id(req))));
-app.post("/api/campaigns/:id/status", route((req) => campaigns.setCampaignStatus(id(req), req.body.status)));
-app.delete("/api/campaigns/:id", route((req) => campaigns.deleteCampaign(id(req))));
-
-// ---- phone lists & auto add-friend
-app.get("/api/phone-lists", route(() => friends.listPhoneLists()));
-app.post("/api/phone-lists", route((req) => friends.createPhoneList(req.body.name, req.body.rows)));
-app.get("/api/phone-lists/:id/leads", route((req) => friends.getLeads(id(req))));
-app.delete("/api/phone-lists/:id", route((req) => friends.deletePhoneList(id(req))));
-app.get("/api/friend-jobs", route(() => friends.listFriendJobs()));
-app.post("/api/friend-jobs/preview", route((req) => {
-  const lead = db.prepare("SELECT name, brand, event, industry FROM leads WHERE list_id = ? ORDER BY id LIMIT 1").get(req.body.list_id);
-  const sender = db.prepare("SELECT name FROM accounts WHERE id = ?").get(req.body.account_ids?.[0])?.name;
-  const text = campaigns.renderTemplate(req.body.message || "", lead || SAMPLE_CONTACT, sender);
-  return { text: campaigns.fitFriendMessage(text), length: text.length };
-}));
-app.post("/api/friend-jobs", route((req) => friends.createFriendJob(req.body)));
-app.get("/api/friend-jobs/:id/requests", route((req) => friends.getFriendRequests(id(req))));
-app.post("/api/friend-jobs/:id/status", route((req) => friends.setFriendJobStatus(id(req), req.body.status)));
-app.delete("/api/friend-jobs/:id", route((req) => friends.deleteFriendJob(id(req))));
 
 // ---- gửi lẻ 1 khách (agent, sau khi đã duyệt)
 app.get("/api/direct/status", route((req) => direct.directStatus(req.query.account_id)));
@@ -177,12 +123,8 @@ app.get("/api/autopilot/image/:file", (req, res) => {
   res.sendFile(p);
 });
 
-templates.seedTemplates();
-
 app.listen(PORT, async () => {
   console.log(`Zalo Tool: http://localhost:${PORT}`);
   await accounts.restoreAll();
-  campaigns.startWorker();
-  friends.startFriendWorker();
   autopilot.startAutopilot();
 });

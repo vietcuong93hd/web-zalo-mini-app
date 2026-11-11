@@ -1,11 +1,10 @@
-import { Zalo, LoginQRCallbackEventType, ThreadType, FriendEventType } from "zca-js";
+import { Zalo, LoginQRCallbackEventType, ThreadType } from "zca-js";
 import { rememberThread } from "./inbox.js";
 import { imageMetadataGetter } from "./image-meta.js";
 import { randomUUID } from "node:crypto";
 import { db, now, normalizePhone } from "./db.js";
 import { encrypt, decrypt } from "./crypto.js";
 import { broadcast, bus } from "./events.js";
-import { onFriendAdded } from "./friends.js";
 
 // Replies that mean "do not message me again" (compared after lowercasing and removing Vietnamese diacritics).
 const OPT_OUT_KEYWORDS = new Set(["stop", "huy", "huy tin", "huy dang ky", "tu choi", "khong nhan tin"]);
@@ -35,15 +34,13 @@ export function getApi(accountId) {
 export function listAccounts() {
   return db
     .prepare(
-      `SELECT a.id, a.zalo_uid, a.name, a.avatar, a.phone, a.status, a.daily_limit, a.friend_daily_limit, a.note, a.created_at,
+      `SELECT a.id, a.zalo_uid, a.name, a.avatar, a.phone, a.status, a.created_at,
         (SELECT COUNT(*) FROM contacts c WHERE c.account_id = a.id) AS contact_count,
         (SELECT COUNT(*) FROM message_logs l WHERE l.account_id = a.id AND l.direction = 'out'
-           AND l.status = 'ok' AND l.created_at >= ?) AS sent_today,
-        (SELECT COUNT(*) FROM friend_requests r WHERE r.account_id = a.id AND r.status != 'pending'
-           AND r.processed_at >= ?) AS friends_today
+           AND l.status = 'ok' AND l.created_at >= ?) AS sent_today
        FROM accounts a ORDER BY a.id`
     )
-    .all(startOfToday(), startOfToday());
+    .all(startOfToday());
 }
 
 export function startOfToday() {
@@ -144,9 +141,6 @@ function attach(accountId, api) {
 
   const { listener } = api;
   listener.on("message", (msg) => onIncoming(accountId, msg));
-  listener.on("friend_event", (ev) => {
-    if (ev.type === FriendEventType.ADD && typeof ev.data === "string") onFriendAdded(accountId, ev.data);
-  });
   listener.on("connected", () => setStatus(accountId, "online")); // retryOnClose nối lại được thì online trở lại
   listener.on("closed", (code, reason) => {
     // 3000 = the account was opened on Zalo Web elsewhere, 3003 = kicked by Zalo.
@@ -185,16 +179,6 @@ function onIncoming(accountId, msg) {
     db.prepare("INSERT OR IGNORE INTO opt_outs (account_id, user_id, reason, created_at) VALUES (?, ?, ?, ?)").run(
       accountId, userId, text, ts
     );
-    db.prepare(
-      "UPDATE campaign_targets SET status = 'opted_out' WHERE account_id = ? AND user_id = ? AND status = 'pending'"
-    ).run(accountId, userId);
-  } else {
-    // A reply stops follow-up steps for campaigns with stop_on_reply (a human should take over the chat).
-    db.prepare(
-      `UPDATE campaign_targets SET status = 'replied'
-       WHERE account_id = ? AND user_id = ? AND status = 'pending' AND step > 0
-         AND campaign_id IN (SELECT id FROM campaigns WHERE json_extract(settings, '$.stop_on_reply') = 1)`
-    ).run(accountId, userId);
   }
   broadcast("incoming", { accountId, userId, text, ts });
 }
@@ -219,9 +203,7 @@ export async function syncContacts(accountId) {
      ON CONFLICT (account_id, user_id) DO UPDATE SET name = excluded.name, zalo_name = excluded.zalo_name,
        phone = CASE WHEN excluded.phone != '' THEN excluded.phone ELSE contacts.phone END,
        gender = excluded.gender, avatar = excluded.avatar,
-       labels = (SELECT json_group_array(value) FROM (
-         SELECT value FROM json_each(excluded.labels)
-         UNION SELECT value FROM json_each(contacts.labels) WHERE value LIKE 'DS: %')),
+       labels = excluded.labels,
        updated_at = excluded.updated_at`
   );
   db.exec("BEGIN");

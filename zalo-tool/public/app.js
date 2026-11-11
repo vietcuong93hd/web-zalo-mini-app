@@ -5,11 +5,7 @@ const fmtTime = (ts) => (ts ? new Date(ts).toLocaleString("vi-VN") : "");
 const STATUS_TEXT = {
   online: "Online", connecting: "Đang kết nối", offline: "Mất kết nối", expired: "Hết phiên – cần quét lại QR",
   kicked: "Đang mở Zalo Web nơi khác", logged_out: "Đã đăng xuất",
-  draft: "Nháp", running: "Đang chạy", paused: "Tạm dừng", completed: "Hoàn thành",
-  pending: "Chờ gửi", done: "Đã gửi hết", replied: "Đã trả lời", opted_out: "Từ chối nhận", failed: "Lỗi",
-  ok: "Thành công", error: "Lỗi",
-  sent: "Đã gửi lời mời", accepted: "Đã đồng ý", already_friend: "Đã là bạn", requested: "Đã mời trước đó",
-  no_zalo: "Không dùng Zalo", blocked: "Bị chặn",
+  opted_out: "Từ chối nhận", ok: "Thành công", error: "Lỗi", phone: "Từ điện thoại",
 };
 const badge = (status) => `<span class="badge ${esc(status)}">${esc(STATUS_TEXT[status] || status)}</span>`;
 
@@ -42,7 +38,7 @@ const run = (fn) => async (...args) => {
 
 // ------------------------------------------------------------- tabs
 let currentTab = "accounts";
-const loaders = { inbox: loadInbox, accounts: loadAccounts, contacts: loadContacts, friends: loadFriends, campaigns: loadCampaigns, logs: loadLogs };
+const loaders = { inbox: loadInbox, accounts: loadAccounts, contacts: loadContacts, campaigns: () => loadAutopilot(), logs: loadLogs };
 document.querySelectorAll("nav button").forEach((btn) =>
   btn.addEventListener("click", () => {
     document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("active", b === btn));
@@ -72,12 +68,7 @@ async function loadAccounts() {
       </div>
       <div class="stats">
         <div><b>${a.contact_count}</b>bạn bè</div>
-        <div><b>${a.sent_today}/${a.daily_limit}</b>tin hôm nay</div>
-        <div><b>${a.friends_today}/${a.friend_daily_limit}</b>kết bạn hôm nay</div>
-      </div>
-      <div class="row">
-        <label>Giới hạn tin/ngày <input type="number" min="0" value="${a.daily_limit}" data-act="limit" data-field="daily_limit"></label>
-        <label>Kết bạn/ngày <input type="number" min="0" value="${a.friend_daily_limit}" data-act="limit" data-field="friend_daily_limit"></label>
+        <div><b>${a.sent_today}</b>tin đã gửi hôm nay</div>
       </div>
       <div class="actions">
         <button class="small" data-act="sync">Đồng bộ bạn bè</button>
@@ -95,7 +86,7 @@ $("#account-list").addEventListener(
   run(async (e) => {
     const act = e.target.dataset.act;
     const id = e.target.closest(".card")?.dataset.id;
-    if (!id || !act || act === "limit") return;
+    if (!id || !act) return;
     if (act === "sync") {
       e.target.disabled = true;
       const { count } = await api("POST", `/api/accounts/${id}/sync`).finally(() => (e.target.disabled = false));
@@ -107,16 +98,6 @@ $("#account-list").addEventListener(
     loadAccounts();
   })
 );
-$("#account-list").addEventListener(
-  "change",
-  run(async (e) => {
-    if (e.target.dataset.act !== "limit") return;
-    await api("PATCH", `/api/accounts/${e.target.closest(".card").dataset.id}`, { [e.target.dataset.field]: Number(e.target.value) });
-    toast("Đã lưu giới hạn");
-    loadAccounts();
-  })
-);
-
 // QR login
 let qrLoginId = null;
 $("#btn-add-account").addEventListener(
@@ -192,443 +173,6 @@ $("#contact-rows").addEventListener(
     const { account, user } = e.target.dataset;
     await api("POST", "/api/opt-outs", { account_id: Number(account), user_id: user, opted_out: !e.target.checked });
     toast(e.target.checked ? "Đã cho phép nhận tin" : "Đã chặn gửi tin cho người này");
-  })
-);
-
-// ------------------------------------------------------------- phone lists & add-friend
-function showDetail(title, headers, rows) {
-  $("#detail-title").textContent = title;
-  $("#detail-head").innerHTML = `<tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr>`;
-  $("#detail-rows").innerHTML = rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("");
-  $("#detail-dialog").showModal();
-}
-$("#detail-close").addEventListener("click", () => $("#detail-dialog").close());
-
-// Trade-fair calendar (static data in events.json).
-let fairEvents = null;
-async function renderCalendar() {
-  if (!fairEvents) fairEvents = await fetch(new URL("/events.json", location.origin)).then((r) => r.json()).catch(() => []);
-  const DAY = 86400000;
-  const today = new Date().setHours(0, 0, 0, 0);
-  const fmt = (d) => new Date(d).toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-  const rows = fairEvents.map((ev) => {
-    const start = new Date(ev.start).getTime();
-    const end = new Date(ev.end || ev.start).getTime();
-    const weeks = Math.floor((start - today) / (7 * DAY));
-    let phase;
-    if (end < today) phase = end > today - 30 * DAY ? ["window", "Chăm sóc sau hội chợ"] : ["", "Đã qua"];
-    else if (start <= today) phase = ["late", "Đang diễn ra – đi booth"];
-    else if (weeks < 3) phase = ["late", `Còn ${Math.ceil((start - today) / DAY)} ngày – đi booth`];
-    else if (weeks <= 8) phase = ["window", `Chạm ngay (còn ${weeks} tuần)`];
-    else phase = ["early", `Chạm từ ${fmt(start - 56 * DAY)}`];
-    return { ev, end, phase };
-  });
-  $("#event-calendar").innerHTML = `<table><thead><tr><th>Sự kiện</th><th>Ngày</th><th>Nơi</th><th>Ngành</th><th>Ưu tiên</th><th>Nên làm</th><th>Ghi chú</th></tr></thead><tbody>${rows
-    .map(
-      ({ ev, end, phase }) => `<tr class="${end < today - 30 * DAY ? "past" : ""}">
-      <td><b>${esc(ev.name)}</b></td><td>${fmt(ev.start)}${ev.end && ev.end !== ev.start ? ` – ${fmt(ev.end)}` : ""}</td>
-      <td>${esc(ev.venue)}</td><td>${esc(ev.industry)}</td><td>${"⭐".repeat(ev.priority || 1)}</td>
-      <td><span class="badge ${phase[0]}">${esc(phase[1])}</span></td><td class="muted">${esc(ev.note)}</td></tr>`
-    )
-    .join("")}</tbody></table>`;
-}
-
-// Template library (built-in trade-fair scripts + saved templates).
-const templateCache = {};
-async function fillTemplateSelect(select, kind) {
-  templateCache[kind] = await api("GET", `/api/templates?kind=${kind}`);
-  select.innerHTML =
-    `<option value="">— Tự soạn —</option>` + templateCache[kind].map((t) => `<option value="${t.id}">${esc(t.name)}</option>`).join("");
-}
-
-async function loadFriends() {
-  renderCalendar();
-  const [lists, jobs] = await Promise.all([api("GET", "/api/phone-lists"), api("GET", "/api/friend-jobs")]);
-  $("#phone-lists").innerHTML = lists.length
-    ? `<table><thead><tr><th>Danh sách</th><th>Số SĐT</th><th>Ngày tải lên</th><th></th></tr></thead><tbody>${lists
-        .map(
-          (l) => `<tr data-id="${l.id}"><td>${esc(l.name)}</td><td>${l.lead_count}</td><td>${fmtTime(l.created_at)}</td>
-          <td><button class="small" data-act="view">Xem</button> <button class="small danger" data-act="delete">Xoá</button></td></tr>`
-        )
-        .join("")}</tbody></table>`
-    : `<div class="empty">Chưa có danh sách nào. Tải lên file Excel/CSV có cột SĐT.</div>`;
-
-  $("#friend-jobs").innerHTML = jobs.length
-    ? jobs
-        .map((j) => {
-          const pct = j.total ? Math.round(((j.total - j.pending) / j.total) * 100) : 0;
-          const toggle =
-            j.status === "running"
-              ? `<button class="small" data-act="paused">Tạm dừng</button>`
-              : j.status !== "completed"
-                ? `<button class="small primary" data-act="running">${j.status === "draft" ? "Bắt đầu" : "Tiếp tục"}</button>`
-                : "";
-          return `<div class="campaign" data-id="${j.id}">
-          <div class="campaign-head">
-            <div><h3>${esc(j.name)}</h3><span class="muted">Danh sách: ${esc(j.list_name || "(đã xoá)")} · chạy ${j.settings.hour_start}h–${j.settings.hour_end}h</span></div>
-            <div>${badge(j.status)}</div>
-          </div>
-          <div class="progress"><div style="width:${pct}%"></div></div>
-          <div class="muted">${j.total} SĐT · chờ ${j.pending} · đã gửi lời mời ${j.sent} · <b>đồng ý ${j.accepted}</b> · đã là bạn/đã mời ${j.existing} · không dùng Zalo ${j.no_zalo} · lỗi ${j.failed}</div>
-          <div class="actions">${toggle}
-            <button class="small" data-act="detail">Chi tiết</button>
-            <button class="small danger" data-act="delete">Xoá</button>
-          </div>
-        </div>`;
-        })
-        .join("")
-    : `<div class="empty">Chưa có chiến dịch kết bạn.</div>`;
-}
-
-$("#phone-lists").addEventListener(
-  "click",
-  run(async (e) => {
-    const act = e.target.dataset.act;
-    const row = e.target.closest("tr[data-id]");
-    if (!act || !row) return;
-    if (act === "view") {
-      const leads = await api("GET", `/api/phone-lists/${row.dataset.id}/leads`);
-      return showDetail(
-        row.cells[0].textContent,
-        ["SĐT", "Tên", "Brand", "Sự kiện", "Ngành", "Ghi chú", "Trạng thái kết bạn"],
-        leads.map((l) => [esc(l.phone), esc(l.name), esc(l.brand), esc(l.event), esc(l.industry), esc(l.note), l.status ? badge(l.status) : ""])
-      );
-    }
-    if (act === "delete" && confirm("Xoá danh sách này?")) await api("DELETE", `/api/phone-lists/${row.dataset.id}`);
-    loadFriends();
-  })
-);
-
-$("#friend-jobs").addEventListener(
-  "click",
-  run(async (e) => {
-    const act = e.target.dataset.act;
-    const card = e.target.closest(".campaign");
-    if (!act || !card) return;
-    const id = card.dataset.id;
-    if (act === "running" || act === "paused") await api("POST", `/api/friend-jobs/${id}/status`, { status: act });
-    if (act === "delete" && confirm("Xoá chiến dịch kết bạn này?")) await api("DELETE", `/api/friend-jobs/${id}`);
-    if (act === "detail") {
-      const rows = await api("GET", `/api/friend-jobs/${id}/requests`);
-      return showDetail(
-        card.querySelector("h3").textContent,
-        ["SĐT", "Tên", "Tài khoản", "Trạng thái", "Thời gian", "Lỗi"],
-        rows.map((r) => [esc(r.phone), esc(r.name), esc(r.account_name), badge(r.status), fmtTime(r.processed_at), `<span class="muted">${esc(r.error)}</span>`])
-      );
-    }
-    loadFriends();
-  })
-);
-
-// Upload: parse Excel/CSV in the browser with SheetJS (loaded on first use).
-let uploadRows = [];
-function loadSheetJS() {
-  if (window.XLSX) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js";
-    script.onload = resolve;
-    script.onerror = () => reject(new Error("Không tải được thư viện đọc Excel (cần Internet)"));
-    document.head.appendChild(script);
-  });
-}
-
-const stripMarks = (t) => String(t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/gi, "d").toLowerCase().trim();
-const looksLikePhone = (v) => /^\+?\d[\d\s.\-]{7,13}$/.test(String(v ?? "").trim());
-
-/** Turns a 2D array (rows of cells) into [{phone, name, note}], detecting the header row and columns. */
-function rowsFromTable(table) {
-  table = table.filter((r) => r.some((c) => String(c ?? "").trim()));
-  if (!table.length) return [];
-  const header = table[0].map(stripMarks);
-  let phoneCol = header.findIndex((h) => /(sdt|so dien thoai|dien thoai|phone|mobile|so dt)/.test(h));
-  let brandCol = header.findIndex((h) => /(brand|thuong hieu|cong ty|doanh nghiep|nhan hang)/.test(h));
-  let eventCol = header.findIndex((h) => /(su kien|hoi cho|trien lam|event)/.test(h));
-  let industryCol = header.findIndex((h) => /(nganh|industry)/.test(h));
-  let nameCol = header.findIndex(
-    (h, i) => ![brandCol, eventCol, industryCol].includes(i) && /(ho ten|ho va ten|^ten|name|lien he|khach hang)/.test(h)
-  );
-  let noteCol = header.findIndex((h) => /(ghi chu|note)/.test(h));
-  const hasHeader = phoneCol >= 0;
-  const body = hasHeader ? table.slice(1) : table;
-  if (!hasHeader) {
-    const width = Math.max(...body.map((r) => r.length));
-    const cols = [...Array(width).keys()];
-    const score = (i) => body.filter((r) => looksLikePhone(r[i])).length;
-    phoneCol = cols.sort((a, b) => score(b) - score(a))[0];
-    nameCol = cols.find((i) => i !== phoneCol && body.some((r) => /[a-zA-ZÀ-ỹ]/.test(String(r[i] ?? "")))) ?? -1;
-    noteCol = brandCol = eventCol = industryCol = -1;
-  }
-  const cell = (r, i) => (i >= 0 ? String(r[i] ?? "").trim() : "");
-  return body.map((r) => ({
-    phone: String(r[phoneCol] ?? "").trim(),
-    name: nameCol >= 0 ? String(r[nameCol] ?? "").trim() : "",
-    note: noteCol >= 0 ? String(r[noteCol] ?? "").trim() : "",
-    brand: cell(r, brandCol),
-    event: cell(r, eventCol),
-    industry: cell(r, industryCol),
-  }));
-}
-
-function showUploadPreview() {
-  const valid = uploadRows.filter((r) => looksLikePhone(r.phone));
-  $("#upload-summary").textContent = uploadRows.length
-    ? `Đọc được ${uploadRows.length} dòng, ${valid.length} dòng có SĐT hợp lệ. Xem trước 20 dòng đầu:`
-    : "";
-  $("#upload-preview").innerHTML = uploadRows.length
-    ? `<table><thead><tr><th>SĐT</th><th>Tên</th><th>Brand</th><th>Sự kiện</th><th>Ngành</th><th>Ghi chú</th></tr></thead><tbody>${uploadRows
-        .slice(0, 20)
-        .map((r) => `<tr><td>${esc(r.phone)}${looksLikePhone(r.phone) ? "" : " ⚠️"}</td><td>${esc(r.name)}</td><td>${esc(r.brand)}</td><td>${esc(r.event)}</td><td>${esc(r.industry)}</td><td>${esc(r.note)}</td></tr>`)
-        .join("")}</tbody></table>`
-    : "";
-}
-
-$("#btn-upload-list").addEventListener("click", () => {
-  $("#upload-form").reset();
-  uploadRows = [];
-  showUploadPreview();
-  $("#upload-dialog").showModal();
-});
-$("#upload-cancel").addEventListener("click", () => $("#upload-dialog").close());
-$("#upload-file").addEventListener(
-  "change",
-  run(async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
-    await loadSheetJS();
-    // raw: false keeps cells as displayed text (Excel may store phone numbers as numbers).
-    const wb = XLSX.read(await file.arrayBuffer());
-    const table = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: "" });
-    uploadRows = rowsFromTable(table);
-    const nameInput = $("#upload-form").elements.name;
-    if (!nameInput.value) nameInput.value = file.name.replace(/\.[^.]+$/, "");
-    showUploadPreview();
-  })
-);
-$("#upload-paste").addEventListener("input", (e) => {
-  uploadRows = rowsFromTable(e.target.value.split(/\r?\n/).map((line) => line.split(/\t|,|;/)));
-  showUploadPreview();
-});
-$("#upload-form").addEventListener(
-  "submit",
-  run(async (e) => {
-    e.preventDefault();
-    if (!uploadRows.length) throw new Error("Chưa có dữ liệu. Chọn file hoặc dán danh sách.");
-    const res = await api("POST", "/api/phone-lists", { name: $("#upload-form").elements.name.value, rows: uploadRows });
-    $("#upload-dialog").close();
-    toast(`Đã lưu ${res.added} SĐT (${res.duplicates} trùng, ${res.invalid} không hợp lệ)`);
-    loadFriends();
-  })
-);
-
-// Friend job editor
-const fjForm = $("#friend-job-form");
-$("#btn-new-friend-job").addEventListener(
-  "click",
-  run(async () => {
-    const [lists, accs] = await Promise.all([api("GET", "/api/phone-lists"), api("GET", "/api/accounts")]);
-    if (!lists.length) throw new Error("Hãy tải lên một danh sách SĐT trước");
-    fjForm.reset();
-    $("#fj-preview").textContent = "";
-    await fillTemplateSelect($("#fj-template"), "friend");
-    fjForm.elements.list_id.innerHTML = lists.map((l) => `<option value="${l.id}">${esc(l.name)} (${l.lead_count} SĐT)</option>`).join("");
-    $("#fj-accounts").innerHTML =
-      accs.map((a) => `<label><input type="checkbox" value="${a.id}" ${a.status === "online" ? "checked" : ""}> ${esc(a.name)} ${badge(a.status)}</label>`).join("") ||
-      `<span class="muted">Chưa có tài khoản.</span>`;
-    $("#friend-job-dialog").showModal();
-  })
-);
-$("#fj-cancel").addEventListener("click", () => $("#friend-job-dialog").close());
-$("#fj-template").addEventListener("change", (e) => {
-  const t = templateCache.friend?.find((x) => String(x.id) === e.target.value);
-  if (t) fjForm.elements.message.value = t.content;
-});
-$("#fj-preview-btn").addEventListener(
-  "click",
-  run(async () => {
-    const { text, length } = await api("POST", "/api/friend-jobs/preview", {
-      list_id: Number(fjForm.elements.list_id.value),
-      account_ids: [...fjForm.querySelectorAll("#fj-accounts input:checked")].map((i) => Number(i.value)),
-      message: fjForm.elements.message.value,
-    });
-    $("#fj-preview").textContent = `Ví dụ với người đầu tiên trong danh sách (${length}/150 ký tự${length > 150 ? " – quá dài, phần cuối sẽ bị cắt, nên rút gọn" : ""}):\n\n${text}`;
-  })
-);
-fjForm.addEventListener(
-  "submit",
-  run(async (e) => {
-    e.preventDefault();
-    const f = new FormData(fjForm);
-    const res = await api("POST", "/api/friend-jobs", {
-      name: f.get("name"),
-      list_id: Number(f.get("list_id")),
-      account_ids: [...fjForm.querySelectorAll("#fj-accounts input:checked")].map((i) => Number(i.value)),
-      message: f.get("message"),
-      settings: {
-        delay_min: Number(f.get("delay_min")),
-        delay_max: Number(f.get("delay_max")),
-        hour_start: Number(f.get("hour_start")),
-        hour_end: Number(f.get("hour_end")),
-      },
-    });
-    $("#friend-job-dialog").close();
-    toast(`Đã tạo: ${res.queued} SĐT chờ kết bạn${res.skipped ? `, bỏ qua ${res.skipped} số đã là bạn` : ""}. Bấm "Bắt đầu" để chạy.`);
-    loadFriends();
-  })
-);
-
-// ------------------------------------------------------------- campaigns
-async function loadCampaigns() {
-  run(loadAutopilot)();
-  const list = await api("GET", "/api/campaigns");
-  const el = $("#campaign-list");
-  if (!list.length) {
-    el.innerHTML = `<div class="empty">Chưa có kịch bản nào.</div>`;
-    return;
-  }
-  el.innerHTML = list
-    .map((c) => {
-      const finished = c.total - c.pending;
-      const pct = c.total ? Math.round((finished / c.total) * 100) : 0;
-      const toggle =
-        c.status === "running"
-          ? `<button class="small" data-act="paused">Tạm dừng</button>`
-          : c.status !== "completed"
-            ? `<button class="small primary" data-act="running">${c.status === "draft" ? "Bắt đầu" : "Tiếp tục"}</button>`
-            : "";
-      return `<div class="campaign" data-id="${c.id}">
-        <div class="campaign-head">
-          <div><h3>${esc(c.name)}</h3><span class="muted">${c.steps.length} bước · bắt đầu ${fmtTime(c.start_at)} · gửi ${c.settings.hour_start}h–${c.settings.hour_end}h</span></div>
-          <div>${badge(c.status)}</div>
-        </div>
-        <div class="progress"><div style="width:${pct}%"></div></div>
-        <div class="muted">${c.total} người nhận · ${c.sent} tin đã gửi · chờ ${c.pending} · xong ${c.done} · trả lời ${c.replied} · từ chối ${c.opted_out} · lỗi ${c.failed}</div>
-        <div class="actions">${toggle}
-          <button class="small" data-act="targets">Chi tiết</button>
-          <button class="small danger" data-act="delete">Xoá</button>
-        </div>
-      </div>`;
-    })
-    .join("");
-}
-
-$("#campaign-list").addEventListener(
-  "click",
-  run(async (e) => {
-    const act = e.target.dataset.act;
-    const card = e.target.closest(".campaign");
-    if (!act || !card) return;
-    const id = card.dataset.id;
-    if (act === "running" || act === "paused") await api("POST", `/api/campaigns/${id}/status`, { status: act });
-    if (act === "delete" && confirm("Xoá chiến dịch này?")) await api("DELETE", `/api/campaigns/${id}`);
-    if (act === "targets") return showTargets(id, card.querySelector("h3").textContent);
-    loadCampaigns();
-  })
-);
-
-async function showTargets(id, name) {
-  const rows = await api("GET", `/api/campaigns/${id}/targets`);
-  $("#targets-title").textContent = name;
-  $("#target-rows").innerHTML = rows
-    .map(
-      (t) => `<tr><td>${esc(t.name)}</td><td>${esc(t.account_name)}</td><td>${t.step}</td><td>${badge(t.status)}</td>
-      <td>${t.status === "pending" ? fmtTime(t.due_at) : ""}</td><td class="muted">${esc(t.last_error)}</td></tr>`
-    )
-    .join("");
-  $("#targets-dialog").showModal();
-}
-$("#targets-close").addEventListener("click", () => $("#targets-dialog").close());
-
-// Campaign editor
-const form = $("#campaign-form");
-
-function addStep(content = "", delay = 24) {
-  const wrap = $("#cf-steps");
-  const index = wrap.children.length;
-  const div = document.createElement("div");
-  div.className = "step";
-  div.innerHTML = `
-    <div class="step-head">
-      <strong>${index === 0 ? "Tin đầu tiên" : `Follow-up ${index}`}</strong>
-      ${index === 0 ? "" : `<span class="muted">gửi sau <input type="number" min="1" value="${delay}" class="delay"> giờ nếu chưa trả lời</span>
-        <button type="button" class="small danger remove">Xoá</button>`}
-    </div>
-    <textarea class="content" placeholder="{Chào|Xin chào} {ten}, ...">${esc(content)}</textarea>`;
-  div.querySelector(".remove")?.addEventListener("click", () => {
-    div.remove();
-    [...wrap.children].forEach((s, i) => (s.querySelector("strong").textContent = i === 0 ? "Tin đầu tiên" : `Follow-up ${i}`));
-  });
-  wrap.appendChild(div);
-}
-$("#cf-add-step").addEventListener("click", () => addStep());
-$("#cf-template").addEventListener("change", (e) => {
-  const t = templateCache.campaign?.find((x) => String(x.id) === e.target.value);
-  if (!t) return;
-  $("#cf-steps").innerHTML = "";
-  t.content.forEach((step) => addStep(step.content, step.delay_hours || 24));
-  $("#cf-template-desc").textContent = t.description || "";
-  if (!form.elements.name.value) form.elements.name.value = t.name;
-});
-
-function readForm() {
-  const f = new FormData(form);
-  const startAt = f.get("start_at") ? new Date(f.get("start_at")).getTime() : null;
-  return {
-    name: f.get("name"),
-    account_ids: [...form.querySelectorAll("#cf-accounts input:checked")].map((i) => Number(i.value)),
-    label: f.get("label") || null,
-    gender: f.get("gender") === "" ? null : Number(f.get("gender")),
-    steps: [...form.querySelectorAll(".step")].map((s) => ({
-      content: s.querySelector(".content").value,
-      delay_hours: Number(s.querySelector(".delay")?.value || 0),
-    })),
-    settings: {
-      delay_min: Number(f.get("delay_min")),
-      delay_max: Number(f.get("delay_max")),
-      hour_start: Number(f.get("hour_start")),
-      hour_end: Number(f.get("hour_end")),
-      stop_on_reply: f.get("stop_on_reply") ? 1 : 0,
-    },
-    start_at: startAt,
-  };
-}
-
-$("#btn-new-campaign").addEventListener(
-  "click",
-  run(async () => {
-    form.reset();
-    $("#cf-steps").innerHTML = "";
-    $("#cf-preview").textContent = "";
-    addStep();
-    $("#cf-template-desc").textContent = "";
-    await fillTemplateSelect($("#cf-template"), "campaign");
-    accounts = await api("GET", "/api/accounts");
-    $("#cf-accounts").innerHTML =
-      accounts.map((a) => `<label><input type="checkbox" value="${a.id}" ${a.status === "online" ? "checked" : ""}> ${esc(a.name)} ${badge(a.status)}</label>`).join("") ||
-      `<span class="muted">Chưa có tài khoản.</span>`;
-    const labelOptions = await fillFilters();
-    form.querySelector("[name=label]").innerHTML = `<option value="">Tất cả bạn bè</option>` + labelOptions;
-    $("#campaign-dialog").showModal();
-  })
-);
-$("#cf-cancel").addEventListener("click", () => $("#campaign-dialog").close());
-$("#cf-preview-btn").addEventListener(
-  "click",
-  run(async () => {
-    const body = readForm();
-    if (!body.account_ids.length) throw new Error("Chọn ít nhất 1 tài khoản");
-    const { count, samples } = await api("POST", "/api/campaigns/preview", body);
-    $("#cf-preview").textContent = `Sẽ gửi tới ${count} người.\n\n` + samples.map((s, i) => `— Bước ${i + 1}:\n${s}`).join("\n\n");
-  })
-);
-form.addEventListener(
-  "submit",
-  run(async (e) => {
-    e.preventDefault();
-    await api("POST", "/api/campaigns", readForm());
-    $("#campaign-dialog").close();
-    toast('Đã lưu kịch bản. Bấm "Bắt đầu" để chạy.');
-    loadCampaigns();
   })
 );
 
@@ -737,7 +281,7 @@ const refreshCurrent = () => {
   clearTimeout(refreshTimer);
   refreshTimer = setTimeout(run(() => loaders[currentTab]()), 500);
 };
-["account", "contacts", "campaign", "progress", "incoming", "friend_job"].forEach((type) => events.addEventListener(type, refreshCurrent));
+["account", "contacts", "incoming"].forEach((type) => events.addEventListener(type, refreshCurrent));
 
 events.addEventListener("incoming", (e) => {
   const m = JSON.parse(e.data);

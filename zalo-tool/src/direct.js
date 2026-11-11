@@ -2,7 +2,6 @@ import { existsSync } from "node:fs";
 import { ThreadType } from "zca-js";
 import { db, now, normalizePhone, displayPhone } from "./db.js";
 import { getApi, startOfToday } from "./accounts.js";
-import { fitFriendMessage } from "./campaigns.js";
 import { broadcast } from "./events.js";
 import { rememberThread } from "./inbox.js";
 
@@ -29,6 +28,13 @@ CREATE INDEX IF NOT EXISTS idx_direct_time ON direct_sends (account_id, created_
 // Gắn mã lead cho các cuộc chat đã gửi lẻ trước khi có hộp thư.
 db.exec(`INSERT OR IGNORE INTO thread_info (account_id, user_id, ref)
   SELECT account_id, uid, ref FROM direct_sends WHERE uid IS NOT NULL AND ref IS NOT NULL GROUP BY account_id, uid`);
+
+/** Zalo giới hạn lời nhắn kèm lời mời kết bạn 150 ký tự: cắt ở ranh giới từ, không cắt giữa chữ. */
+function fitFriendMessage(text, max = 150) {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max - 1);
+  return cut.slice(0, cut.lastIndexOf(" ") > 0 ? cut.lastIndexOf(" ") : cut.length).trimEnd() + "…";
+}
 
 const maskPhone = (p) => {
   const d = displayPhone(p);

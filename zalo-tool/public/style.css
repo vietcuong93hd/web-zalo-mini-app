@@ -65,12 +65,6 @@ th, td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--bor
 th { font-size: 12px; color: var(--muted); font-weight: 600; background: var(--bg); }
 td.content { max-width: 420px; white-space: pre-wrap; }
 
-.campaign { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
-.campaign-head { display: flex; justify-content: space-between; gap: 12px; align-items: center; flex-wrap: wrap; }
-.campaign-head h3 { margin: 0; font-size: 16px; }
-.progress { height: 8px; background: var(--bg); border-radius: 99px; overflow: hidden; margin: 12px 0 8px; }
-.progress > div { height: 100%; background: var(--primary); }
-
 dialog { border: 1px solid var(--border); border-radius: 14px; padding: 24px; background: var(--panel); color: var(--text); width: min(420px, 94vw); }
 dialog.wide { width: min(860px, 96vw); }
 dialog::backdrop { background: #0008; }
@@ -81,9 +75,6 @@ legend { font-weight: 600; padding: 0 6px; }
 .checks { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-bottom: 10px; }
 .checks label { display: flex; gap: 6px; align-items: center; margin: 0; color: var(--text); }
 .checks input { width: auto; }
-.step { border: 1px solid var(--border); border-radius: 8px; padding: 10px; margin-bottom: 10px; }
-.step-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; gap: 8px; }
-.step-head input { width: 80px; display: inline-block; }
 .actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 .qr-box { display: grid; place-items: center; min-height: 260px; text-align: center; }
 .qr-box img { width: 240px; height: 240px; }
@@ -97,20 +88,6 @@ legend { font-weight: 600; padding: 0 6px; }
   header, main { padding-left: 16px; padding-right: 16px; }
   table { display: block; overflow-x: auto; }
 }
-.badge.sent, .badge.requested { background: #0068ff22; color: var(--primary); }
-.badge.accepted, .badge.already_friend { background: #12a15022; color: var(--ok); }
-.badge.no_zalo, .badge.blocked { background: #d63b3b22; color: var(--err); }
-
-details.calendar { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 8px; }
-details.calendar summary { cursor: pointer; list-style: revert; }
-details.calendar summary h2 { display: inline; font-size: 18px; }
-details.calendar table { margin-top: 8px; }
-tr.past td { opacity: .5; }
-.badge.window { background: #12a15022; color: var(--ok); }
-.badge.late { background: #d98a0022; color: var(--warn); }
-.badge.early { background: #0068ff22; color: var(--primary); }
-
-/* inbox */
 nav .count { background: var(--err); color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
 .inbox { display: grid; grid-template-columns: 320px 1fr; gap: 16px; height: calc(100vh - 210px); min-height: 420px; }
 .thread-list { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: auto; }

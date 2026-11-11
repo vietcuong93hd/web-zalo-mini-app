@@ -1,6 +1,6 @@
 # Zalo Tool (nội bộ)
 
-Quản lý nhiều tài khoản Zalo cá nhân và chạy kịch bản gửi tin tự động cho **bạn bè / khách đã có quan hệ**.
+Tool nội bộ chạy nick Zalo cá nhân của anh Cường: gửi tin chào khách theo kịch bản đã duyệt (autopilot), hộp thư trả lời khách.
 
 > Dùng thư viện không chính thức [`zca-js`](https://github.com/RFS-ADRENO/zca-js) (API Zalo Web). Tự động hoá nick cá nhân trái điều khoản Zalo — nick có thể bị hạn chế/khoá nếu gửi dồn dập. Giữ giới hạn tin/ngày thấp và chỉ nhắn người đã đồng ý nhận tin (Nghị định 91/2020).
 
@@ -16,22 +16,12 @@ Yêu cầu Node.js ≥ 22.13 (dùng SQLite có sẵn của Node). Dữ liệu n�
 
 ## Tính năng
 
-- **Tài khoản:** thêm nick bằng quét QR, session lưu mã hoá AES-256-GCM, tự kết nối lại khi khởi động server, giới hạn tin/ngày theo nick, trạng thái realtime (online / hết phiên / đang mở Zalo Web nơi khác).
+- **Tài khoản:** thêm nick bằng quét QR, session lưu mã hoá AES-256-GCM, tự kết nối lại khi khởi động, trạng thái realtime (online / hết phiên / đang mở Zalo Web nơi khác).
   - Lưu ý: mỗi nick chỉ giữ được 1 kết nối Zalo Web. Mở `chat.zalo.me` bằng nick đó ở nơi khác sẽ đá tool ra.
-- **Danh bạ:** đồng bộ bạn bè + nhãn (label) từ Zalo, tìm kiếm, bật/tắt cho phép nhận tin từng người.
-- **Kịch bản gửi tin:**
-  - Nhiều bước (tin đầu + follow-up sau X giờ).
-  - Biến `{ten}`, `{ten_day_du}`, `{ten_zalo}` và spin `{a|b|c}`.
-  - Lọc người nhận theo nhãn / giới tính.
-  - Delay ngẫu nhiên giữa 2 tin của cùng một nick, chỉ gửi trong khung giờ cho phép, hẹn giờ bắt đầu.
-  - Tự dừng follow-up khi khách trả lời.
-  - Khách nhắn `STOP` / `hủy` / `từ chối` sẽ bị đưa vào danh sách không nhận tin.
-- **Kết bạn theo SĐT:**
-  - Tải lên Excel/CSV hoặc dán danh sách; tool tự nhận cột SĐT / Tên và chuẩn hoá số (kể cả số bị Excel làm mất số 0).
-  - Chiến dịch kết bạn chia đều danh sách cho nhiều nick, kèm lời nhắn có `{ten}` và spin.
-  - Có delay ngẫu nhiên, khung giờ chạy và giới hạn lượt/ngày theo nick (mặc định 20).
-  - Bỏ qua số đã là bạn, đánh dấu số không dùng Zalo.
-  - Khi khách đồng ý, họ được thêm vào Danh bạ với nhãn `DS: <tên danh sách>` để nhắm trong Kịch bản gửi tin.
+- **Kịch bản gửi tin (autopilot):** đường gửi tin chủ động duy nhất. Lấy khách từ danh sách Odoo, ghép tin đa dạng + 1 ảnh theo ngành, giãn tin, trần tin/ngày, khung giờ. Xem và sửa câu chữ, ảnh, tỉ lệ ngành ngay trên tab này. Cấu hình ở `data/autopilot.json`.
+- **Gửi lẻ** (`POST /api/direct/send`, `scripts/send-one.js`): 1 khách/lệnh, chặn gửi trùng 7 ngày, người lạ thì kèm lời mời kết bạn.
+- **Hộp thư:** khách trả lời hiện ở đây và báo về Telegram; trả lời ngay trên tool.
+- **Danh bạ:** đồng bộ bạn bè + nhãn, bật/tắt cho phép nhận tin từng người. Khách nhắn `STOP` / `hủy` / `từ chối` tự vào danh sách không nhận tin.
 - **Nhật ký:** mọi tin gửi/nhận và lỗi.
 
 ## Cấu trúc
@@ -39,7 +29,9 @@ Yêu cầu Node.js ≥ 22.13 (dùng SQLite có sẵn của Node). Dữ liệu n�
 ```
 src/server.js     Express API + Basic auth + SSE
 src/accounts.js   Đăng nhập QR, session, listener tin đến, đồng bộ danh bạ
-src/campaigns.js  Tạo chiến dịch, render template, worker gửi tin (tick 5s)
+src/autopilot.js  Chọn khách, ghép tin + ảnh, lịch gửi, tổng kết ngày
+src/direct.js     Gửi 1 khách (giới hạn/ngày, chặn trùng, kết bạn kèm lời nhắn)
+src/inbox.js      Hộp thư
 src/db.js         Schema SQLite
 src/crypto.js     Mã hoá session
 public/           Dashboard (HTML/JS thuần)
