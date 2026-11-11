@@ -17,3 +17,7 @@ zalo-tool/.env
 zalo-tool/node_modules/
 zalo-tool/outreach/
 zalo-tool/.claude/
+
+# Thư mục ảnh/tài liệu riêng của anh (từng chứa file client_secret Google): không đưa lên git
+HÌnh ảnh bài viết/
+client_secret*.json

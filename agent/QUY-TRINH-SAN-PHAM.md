@@ -19,7 +19,7 @@ Việc nhỏ (sửa chữ, một dòng) có thể bỏ bước 1–3, nhưng **b
 | Trang | File | Ghi chú rủi ro |
 |---|---|---|
 | Trang chủ | `index.html` | SEO, Schema.org; nút sang hệ thống đơn CNV |
-| Blog | `blog.html`, `blog-post.html`, `content/posts/` | Đi theo `content/EDITORIAL.md` và `calendar.json`; chạy `check_seo.py` |
+| Blog | `blog.html`, `blog-post.html`, `content/posts/` | Đi theo `content/EDITORIAL.md` và `calendar.json`; chạy `python test_public_seo.py` và `python check_site.py` |
 | Audit | `audit.html`, `audit-report.html` | Dữ liệu ngành lặp ở 3 file (xem mục 4) |
 | Case study | `casestudy.html` (render qua bài blog) | Không bịa case |
 | AI nhật ký | `ai-nhat-ky.html`, `pet-room.js/css` | Không có dữ liệu khách |

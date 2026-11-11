@@ -69,4 +69,4 @@ Images uploaded via `/api/upload` are stored in `uploads/` (local) or `/data/upl
 - **SQL parameterization**: Always use `?` placeholders (never f-strings in SQL). The `_Cur.execute()` wrapper translates to `%s` for PostgreSQL automatically.
 - **Adding a new API endpoint**: Follow the pattern — use `get_db()` to open a connection, close it in a `finally` block or explicitly, `conn.commit()` after writes.
 - **Vietnamese content**: The site is in Vietnamese (`lang="vi"`). UI strings, database content, and comments in `app.py` are in Vietnamese.
-- `upload_posts.js` is a browser console script, not a Node.js file — paste it in the browser console on `/admin` to bulk-insert draft blog posts.
+- **Static files are allowlisted**: the catch-all route only serves `images/*` (image extensions) and `pet-room.js/css`. Any new public asset must go in `images/` or be added to `_PUBLIC_ROOT_FILES`; `test_static_exposure.py` fails if any other tracked file becomes downloadable.
