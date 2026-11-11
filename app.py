@@ -735,8 +735,8 @@ def static_files(filename):
 # API — IMAGE UPLOAD
 # ──────────────────────────────────────────
 
-@require_admin
 @app.route('/api/upload', methods=['POST'])
+@require_admin
 def upload_image():
     if 'file' not in request.files:
         return jsonify({'error': 'Không tìm thấy file'}), 400
@@ -764,8 +764,8 @@ def upload_image():
     return jsonify({'ok': True, 'url': url, 'filename': safe_name}), 201
 
 
-@require_admin
 @app.route('/api/images', methods=['GET'])
+@require_admin
 def list_images():
     """Trả về danh sách toàn bộ ảnh đã upload"""
     files = []
@@ -783,8 +783,8 @@ def list_images():
     return jsonify(files)
 
 
-@require_admin
 @app.route('/api/images/<path:filename>', methods=['DELETE'])
+@require_admin
 def delete_image(filename):
     """Xóa ảnh khỏi thư mục uploads"""
     safe = secure_filename(filename)
@@ -795,8 +795,8 @@ def delete_image(filename):
     return jsonify({'ok': True})
 
 
-@require_admin
 @app.route('/api/posts/<int:post_id>/image', methods=['PUT'])
+@require_admin
 def update_post_image(post_id):
     """Gán image_url cho bài viết sau khi upload"""
     d = request.json or {}
@@ -853,8 +853,8 @@ def get_post(post_id):
     if not post: return jsonify({'error': 'Not found'}), 404
     return jsonify(dict(post))
 
-@require_admin
 @app.route('/api/posts', methods=['POST'])
+@require_admin
 def create_post():
     d = request.json
     title = d.get('title', '').strip()
@@ -886,8 +886,8 @@ def create_post():
         conn.close()
     return jsonify({'id': post_id, 'slug': slug, 'seo_score': seo_score}), 201
 
-@require_admin
 @app.route('/api/posts/<int:post_id>', methods=['PUT'])
+@require_admin
 def update_post(post_id):
     d = request.json
     content = d.get('content', '')
@@ -923,8 +923,8 @@ def update_post(post_id):
     conn.close()
     return jsonify({'ok': True, 'seo_score': seo_score})
 
-@require_admin
 @app.route('/api/posts/<int:post_id>', methods=['DELETE'])
+@require_admin
 def delete_post(post_id):
     conn = get_db()
     conn.execute("DELETE FROM posts WHERE id=?", (post_id,))
@@ -937,8 +937,8 @@ def delete_post(post_id):
 # API — AI ANALYSIS
 # ──────────────────────────────────────────
 
-@require_admin
 @app.route('/api/posts/<int:post_id>/analyze', methods=['POST'])
+@require_admin
 def analyze_post(post_id):
     conn = get_db()
     post = conn.execute("SELECT * FROM posts WHERE id=?", (post_id,)).fetchone()
@@ -960,8 +960,8 @@ def analyze_post(post_id):
 # API — LEADS
 # ──────────────────────────────────────────
 
-@require_admin
 @app.route('/api/leads', methods=['GET'])
+@require_admin
 def get_leads():
     status = request.args.get('status', '')
     conn = get_db()
@@ -994,8 +994,8 @@ def create_lead():
     conn.close()
     return jsonify({'id': lead_id}), 201
 
-@require_admin
 @app.route('/api/leads/<int:lead_id>', methods=['PUT'])
+@require_admin
 def update_lead(lead_id):
     d = request.json
     conn = get_db()
@@ -1623,8 +1623,8 @@ def ga4_sync():
         return jsonify({'error': str(e)}), 500
 
 
-@require_admin
 @app.route('/api/traffic', methods=['GET'])
+@require_admin
 def get_traffic():
     days = int(request.args.get('days', 30))
     conn = get_db()
@@ -1634,8 +1634,8 @@ def get_traffic():
     conn.close()
     return jsonify([dict(r) for r in reversed(rows)])
 
-@require_admin
 @app.route('/api/dashboard/stats', methods=['GET'])
+@require_admin
 def dashboard_stats():
     conn = get_db()
     total_posts = conn.execute("SELECT COUNT(*) FROM posts").fetchone()[0]
