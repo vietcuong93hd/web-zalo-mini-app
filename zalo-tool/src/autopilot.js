@@ -25,6 +25,13 @@ CREATE TABLE IF NOT EXISTS autopilot_log (
 );
 CREATE TABLE IF NOT EXISTS autopilot_state (key TEXT PRIMARY KEY, value TEXT);
 `);
+// Nick đã gửi (null = các dòng trước khi có nhiều nick, đều là nick chính).
+if (!db.prepare("PRAGMA table_info(autopilot_log)").all().some((c) => c.name === "account_id"))
+  db.exec("ALTER TABLE autopilot_log ADD COLUMN account_id INTEGER");
+
+// Nick chính (DIRECT_ACCOUNT_ID). Nick phụ khai trong autopilot.json → extra_senders, có lộ trình làm ấm riêng.
+const PRIMARY_ID = Number(process.env.DIRECT_ACCOUNT_ID || 0) || null;
+const SENT_STATUSES = "('message','friend_request+message','friend_request')";
 
 const getState = (k, d = null) => db.prepare("SELECT value FROM autopilot_state WHERE key = ?").get(k)?.value ?? d;
 const setState = (k, v) => db.prepare("INSERT INTO autopilot_state (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").run(k, String(v));
@@ -107,22 +114,50 @@ function pickImage(cfg, industry) {
   return { ...img, path: path.join(cfg.images_dir, img.file) };
 }
 
-function compose(cfg, industry, name, img) {
+function compose(cfg, industry, name, img, sender = null) {
   const c = cfg.compose;
   const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc);
-  const parts = [fill(rnd(c.greetings)), fill(rnd(c.openers[industry])) + " " + fill(rnd(c.image_lines))];
+  const parts = [fill(rnd(sender?.greetings?.length ? sender.greetings : c.greetings)), fill(rnd(c.openers[industry])) + " " + fill(rnd(c.image_lines))];
   if (Math.random() < c.audit_prob) parts.push(rnd(c.audit_lines));
   if (c.service_lines?.length && Math.random() < (c.service_prob ?? 0)) parts.push(rnd(c.service_lines));
   parts.push(rnd(c.closings));
   return parts.join("\n\n");
 }
 
-function composeFriendNote(cfg, name) {
-  return rnd(cfg.compose.friend_notes).replaceAll("{n}", name.length > 40 ? "doanh nghiệp mình" : name);
+function composeFriendNote(cfg, name, sender = null) {
+  return rnd(sender?.friend_notes?.length ? sender.friend_notes : cfg.compose.friend_notes).replaceAll("{n}", name.length > 40 ? "doanh nghiệp mình" : name);
 }
 
 const todayLog = (where = "", ...args) =>
   db.prepare(`SELECT COUNT(*) AS n FROM autopilot_log WHERE created_at >= ? ${where}`).get(startOfToday(), ...args).n;
+// Số tin của một nick hôm nay (nick chính gồm cả các dòng cũ chưa ghi nick).
+const sentTodayBy = (s, extra = `AND status IN ${SENT_STATUSES}`) =>
+  s.primary
+    ? todayLog(`AND (account_id IS NULL OR account_id = ?) ${extra}`, PRIMARY_ID ?? -1)
+    : todayLog(`AND account_id = ? ${extra}`, s.account_id);
+
+const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+
+// Danh sách nick gửi: nick chính theo cấu hình chung, nick phụ theo lộ trình làm ấm (ramp: [{from:"YYYY-MM-DD", cap}]).
+export function senders(cfg) {
+  const list = [{
+    primary: true, key: "", account_id: PRIMARY_ID, name: "nick chính", cap: Math.min(cfg.daily_cap, DIRECT_DAILY_LIMIT),
+    start_hour: cfg.start_hour, end_hour: cfg.end_hour, gap_min_sec: cfg.gap_min_sec, gap_max_sec: cfg.gap_max_sec,
+    long_pause_every: cfg.long_pause_every, long_pause_min_sec: cfg.long_pause_min_sec, long_pause_max_sec: cfg.long_pause_max_sec,
+  }];
+  for (const x of cfg.extra_senders || []) {
+    if (!x.account_id) continue;
+    const today = ymd();
+    const step = [...(x.ramp || [])].sort((a, b) => a.from.localeCompare(b.from)).filter((r) => r.from <= today).pop();
+    const offDay = (x.skip_weekdays || []).includes(new Date().getDay());
+    list.push({
+      ...x, primary: false, key: `acc${x.account_id}:`,
+      cap: x.enabled === false || offDay ? 0 : Math.min(step?.cap ?? 0, x.max_cap ?? 10, DIRECT_DAILY_LIMIT),
+      long_pause_every: 1000, long_pause_min_sec: 0, long_pause_max_sec: 0,
+    });
+  }
+  return list;
+}
 
 function pickCandidate(cfg) {
   const rows = loadCustomers(cfg.audience_csv);
@@ -150,12 +185,12 @@ function pickCandidate(cfg) {
   return null;
 }
 
-function nextGapMs(cfg, ok) {
+function nextGapMs(s, ok) {
   if (!ok) return (20 + Math.random() * 20) * 1000; // số không có Zalo/chặn: không cần giãn lâu
-  let s = cfg.gap_min_sec + Math.random() * (cfg.gap_max_sec - cfg.gap_min_sec);
-  const sentToday = todayLog("AND status IN ('message','friend_request+message','friend_request')");
-  if (sentToday && sentToday % cfg.long_pause_every === 0) s += cfg.long_pause_min_sec + Math.random() * (cfg.long_pause_max_sec - cfg.long_pause_min_sec);
-  return s * 1000;
+  let sec = s.gap_min_sec + Math.random() * (s.gap_max_sec - s.gap_min_sec);
+  const sentToday = sentTodayBy(s);
+  if (sentToday && sentToday % s.long_pause_every === 0) sec += s.long_pause_min_sec + Math.random() * (s.long_pause_max_sec - s.long_pause_min_sec);
+  return sec * 1000;
 }
 
 const hourNow = () => {
@@ -163,22 +198,29 @@ const hourNow = () => {
   return d.getHours() + d.getMinutes() / 60;
 };
 
+let busy = false;
 async function tick() {
-  const cfg = loadConfig();
-  if (!cfg?.enabled) return;
+  if (busy) return; // một lượt gửi có thể lâu hơn 30 giây: không chạy chồng
+  busy = true;
+  try {
+    const cfg = loadConfig();
+    if (!cfg?.enabled) return;
+    if (hourNow() >= cfg.summary_hour) await dailySummary(cfg);
+    for (const s of senders(cfg)) await tickSender(cfg, s);
+  } finally {
+    busy = false;
+  }
+}
+
+async function tickSender(cfg, s) {
+  const st = (k, d) => getState(s.key + k, d);
+  const set = (k, v) => setState(s.key + k, v);
   const t = now();
   const h = hourNow();
-  if (h < cfg.start_hour || h >= cfg.end_hour) {
-    if (h >= cfg.summary_hour) await dailySummary(cfg);
-    return;
-  }
-  if (t < Number(getState("next_at", 0)) || t < Number(getState("paused_until", 0))) return;
-
-  const cap = Math.min(cfg.daily_cap, DIRECT_DAILY_LIMIT);
-  if (todayLog("AND status IN ('message','friend_request+message','friend_request')") >= cap) {
-    await dailySummary(cfg);
-    return;
-  }
+  if (h < s.start_hour || h >= s.end_hour) return;
+  if (!s.primary && st("stopped")) return; // nick phụ đã dừng vì an toàn: chờ anh Cường bật lại
+  if (t < Number(st("next_at", 0)) || t < Number(st("paused_until", 0))) return;
+  if (sentTodayBy(s) >= s.cap) return;
 
   const cand = pickCandidate(cfg);
   if (!cand) {
@@ -186,7 +228,7 @@ async function tick() {
       setState("empty_notified", new Date().toDateString());
       await notify("⚠️ Autopilot: hết khách phù hợp trong danh sách, cần bổ sung danh sách.");
     }
-    setState("next_at", t + 3600_000);
+    set("next_at", t + 3600_000);
     return;
   }
 
@@ -200,42 +242,50 @@ async function tick() {
       setState("noimg_notified", new Date().toDateString());
       await notify(`⚠️ Autopilot: ngành ${cand.industry} chưa có ảnh minh hoạ nên không gửi. Cần bổ sung ảnh.`);
     }
-    setState("next_at", t + 15 * 60_000);
+    set("next_at", t + 15 * 60_000);
     return;
   }
-  const message = compose(cfg, cand.industry, name, img);
-  const friend_note = composeFriendNote(cfg, name);
+  const message = compose(cfg, cand.industry, name, img, s.primary ? null : s);
+  const friend_note = composeFriendNote(cfg, name, s.primary ? null : s);
 
   let res;
   try {
-    res = await sendOne({ phone: cand.phone, message, friend_note, images: [img.path], ref });
+    res = await sendOne({ phone: cand.phone, message, friend_note, images: [img.path], ref, account_id: s.account_id ?? undefined });
   } catch (err) {
     const msg = String(err?.message || err);
-    if (/Đã đủ/.test(msg)) { await dailySummary(cfg); return; }
-    if (/online|Ngoài khung giờ/.test(msg)) { setState("next_at", t + 5 * 60_000); return; }
+    if (/Đã đủ/.test(msg)) { set("next_at", t + 3600_000); return; }
+    if (/online|Ngoài khung giờ/.test(msg)) { set("next_at", t + 5 * 60_000); return; }
     res = { status: "error", error: msg };
   }
 
-  const st = res.status;
-  db.prepare("INSERT INTO autopilot_log (phone, ref, industry, status, error, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(
-    cand.phone, ref, cand.industry, st, res.error || null, now()
+  const status = res.status;
+  db.prepare("INSERT INTO autopilot_log (phone, ref, industry, status, error, created_at, account_id) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
+    cand.phone, ref, cand.industry, status, res.error || null, now(), s.account_id ?? null
   );
-  if (["message", "friend_request+message", "friend_request"].includes(st)) setState(`img:${img.file}`, now());
-  console.log(`[autopilot] ${ref} → ${st}${res.error ? " (" + String(res.error).slice(0, 60) + ")" : ""}`);
+  const sentLike = ["message", "friend_request+message", "friend_request"].includes(status);
+  if (sentLike) setState(`img:${img.file}`, now());
+  console.log(`[autopilot${s.primary ? "" : " " + s.name}] ${ref} → ${status}${res.error ? " (" + String(res.error).slice(0, 60) + ")" : ""}`);
 
-  if (st === "error") {
-    const errs = Number(getState("consecutive_errors", 0)) + 1;
-    setState("consecutive_errors", errs);
+  if (!s.primary) {
+    // Nick mới: bị chặn 1 lần hoặc 2 lỗi trong ngày là dừng hẳn, chờ anh Cường xem.
+    const errsToday = sentTodayBy(s, "AND status = 'error'");
+    if (status === "blocked" || errsToday >= 2) {
+      set("stopped", new Date().toLocaleString("vi-VN"));
+      await notify(`⛔ Autopilot dừng hẳn nick ${s.name}: ${status === "blocked" ? "bị Zalo chặn" : "2 lỗi gửi trong ngày"} (${String(res.error || "").slice(0, 120)}). Xem lại nick rồi bật lại: node scripts/autopilot.js resume ${s.account_id}`);
+      return;
+    }
+  } else if (status === "error") {
+    const errs = Number(st("consecutive_errors", 0)) + 1;
+    set("consecutive_errors", errs);
     if (errs >= 3) {
-      setState("paused_until", now() + 3600_000);
-      setState("consecutive_errors", 0);
+      set("paused_until", now() + 3600_000);
+      set("consecutive_errors", 0);
       await notify(`⚠️ Autopilot tạm dừng 1 giờ: 3 lần gửi lỗi liên tiếp (${String(res.error || "").slice(0, 120)}).`);
     }
   } else {
-    setState("consecutive_errors", 0);
+    set("consecutive_errors", 0);
   }
-  const sentLike = ["message", "friend_request+message", "friend_request"].includes(st);
-  setState("next_at", now() + nextGapMs(cfg, sentLike));
+  set("next_at", now() + nextGapMs(s, sentLike));
 }
 
 async function dailySummary(cfg) {
@@ -244,22 +294,30 @@ async function dailySummary(cfg) {
   setState("summary_sent", day);
   const c = (st) => todayLog("AND status = ?", st);
   const replies = db.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM message_logs WHERE direction = 'in' AND created_at >= ?").get(startOfToday()).n;
+  const extra = senders(cfg).filter((s) => !s.primary)
+    .map((s) => `\nNick ${s.name}: ${sentTodayBy(s)}/${s.cap} tin${getState(s.key + "stopped") ? " — ĐÃ DỪNG, cần anh xem" : ""}`).join("");
   await notify(
     `📊 Autopilot hôm nay\nĐã gửi tin tới nơi: ${c("message") + c("friend_request+message")}\n` +
       `Chỉ gửi được lời mời kết bạn (tin chưa tới): ${c("friend_request")}\nKhông dùng Zalo / chặn / từ chối: ${c("no_zalo") + c("blocked") + c("opted_out")}\n` +
-      `Lỗi kỹ thuật: ${c("error")}\nKhách trả lời trong ngày: ${replies}`
+      `Lỗi kỹ thuật: ${c("error")}\nKhách trả lời trong ngày: ${replies}` + extra
   );
 }
 
 export function status() {
   const cfg = loadConfig();
-  const sent = todayLog("AND status IN ('message','friend_request+message','friend_request')");
+  const list = cfg ? senders(cfg) : [];
+  const main = list[0];
   return {
     enabled: !!cfg?.enabled,
-    sent_today: sent,
-    cap: cfg ? Math.min(cfg.daily_cap, DIRECT_DAILY_LIMIT) : null,
+    sent_today: main ? sentTodayBy(main) : 0,
+    cap: main ? main.cap : null,
     next_at: Number(getState("next_at", 0)) || null,
     paused_until: Number(getState("paused_until", 0)) || null,
+    senders: list.filter((s) => !s.primary).map((s) => ({
+      account_id: s.account_id, name: s.name, sent_today: sentTodayBy(s), cap: s.cap,
+      hours: `${s.start_hour}h–${s.end_hour}h`, stopped: getState(s.key + "stopped") || null,
+      next_at: Number(getState(s.key + "next_at", 0)) || null,
+    })),
   };
 }
 
@@ -283,6 +341,11 @@ export function preview(industry = null) {
   const img = pickImage(cfg, cand.industry);
   if (!img) return { industry: cand.industry, error: "chưa có ảnh" };
   return { industry: cand.industry, image: img.file, friend_note: composeFriendNote(cfg, name), message: compose(cfg, cand.industry, name, img) };
+}
+
+// Ghép tin cho một nick cụ thể (dùng trong scripts/test-autopilot-senders.js), không gửi gì.
+export function composeForTest(cfg, industry, name, img, sender) {
+  return { message: compose(cfg, industry, name, img, sender), friend_note: composeFriendNote(cfg, name, sender) };
 }
 
 // ── Dữ liệu cho tab "Kịch bản gửi tin" của tool ──

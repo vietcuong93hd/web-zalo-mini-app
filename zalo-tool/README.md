@@ -19,6 +19,7 @@ Yêu cầu Node.js ≥ 22.13 (dùng SQLite có sẵn của Node). Dữ liệu n�
 - **Tài khoản:** thêm nick bằng quét QR, session lưu mã hoá AES-256-GCM, tự kết nối lại khi khởi động, trạng thái realtime (online / hết phiên / đang mở Zalo Web nơi khác).
   - Lưu ý: mỗi nick chỉ giữ được 1 kết nối Zalo Web. Mở `chat.zalo.me` bằng nick đó ở nơi khác sẽ đá tool ra.
 - **Kịch bản gửi tin (autopilot):** đường gửi tin chủ động duy nhất. Lấy khách từ danh sách Odoo, ghép tin đa dạng + 1 ảnh theo ngành, giãn tin, trần tin/ngày, khung giờ. Xem và sửa câu chữ, ảnh, tỉ lệ ngành ngay trên tab này. Cấu hình ở `data/autopilot.json`.
+  - Nhiều nick: nick chính đặt bằng `DIRECT_ACCOUNT_ID` trong `.env` (bắt buộc khi có từ 2 nick online). Nick phụ khai trong `extra_senders` của autopilot.json: lộ trình làm ấm `ramp` (số tin/ngày theo ngày bắt đầu), giờ gửi, giãn tin, ngày nghỉ, lời chào riêng. Nick phụ bị chặn hoặc 2 lỗi/ngày thì tự dừng hẳn, bật lại bằng `node scripts/autopilot.js resume <id>`. Kiểm thử không gửi tin: `node scripts/test-autopilot-senders.js`.
 - **Gửi lẻ** (`POST /api/direct/send`, `scripts/send-one.js`): 1 khách/lệnh, chặn gửi trùng 7 ngày, người lạ thì kèm lời mời kết bạn.
 - **Hộp thư:** khách trả lời hiện ở đây và báo về Telegram; trả lời ngay trên tool.
 - **Danh bạ:** đồng bộ bạn bè + nhãn, bật/tắt cho phép nhận tin từng người. Khách nhắn `STOP` / `hủy` / `từ chối` tự vào danh sách không nhận tin.
