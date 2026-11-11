@@ -82,6 +82,18 @@ class PublicSEOTests(unittest.TestCase):
         self.assertNotEqual(re.search(r'<title>(.*?)</title>', first)[1], re.search(r'<title>(.*?)</title>', second)[1])
         self.assertNotIn('href="https://www.zalominiapp.com/blog"', second)
 
+    def test_blog_guides_link_only_published_articles(self):
+        conn = self.module.get_db()
+        conn.execute("UPDATE posts SET slug=? WHERE slug=?", ('dich-vu-khoi-tao-zalo-oa-ban-giao', 'tich-diem'))
+        conn.execute("UPDATE posts SET slug=? WHERE slug=?", ('review-proposal-mini-app-truoc-khi-ky', 'ban-nhap'))
+        conn.commit()
+        conn.close()
+        html = self.html('/blog')
+        guides = html.split('<div class="topic-guides">', 1)[1].split('<h2 style=', 1)[0]
+        self.assertIn('href="/blog/dich-vu-khoi-tao-zalo-oa-ban-giao"', guides)
+        self.assertNotIn('/blog/review-proposal-mini-app-truoc-khi-ky', guides)
+        self.assertIn('href="/#form-lead"', html)
+
     def test_structured_data_has_real_dates_and_consistent_author(self):
         html = self.html('/blog/chi-phi-mini-app')
         schemas = [json.loads(item) for item in re.findall(r'<script type="application/ld\+json">(.*?)</script>', html, re.S)]

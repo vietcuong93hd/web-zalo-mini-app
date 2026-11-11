@@ -64,6 +64,12 @@ img{max-width:100%;display:block}
 .filter-btn:hover,.filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
 /* GRID */
 .blog-section{padding:60px 0}
+.topic-guides{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin:24px 0 36px}
+.topic-guide{padding:22px;border:1px solid var(--border);border-radius:14px;background:#fff}
+.topic-guide h3{font-size:17px;color:var(--navy);margin-bottom:10px}
+.topic-guide ul{padding-left:18px}
+.topic-guide li{margin:10px 0;font-size:14px}
+.topic-guide a{color:var(--blue);text-decoration:underline;text-underline-offset:3px}
 .container{max-width:1160px;margin:0 auto;padding:0 24px}
 .blog-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:28px}
 /* CARD */
@@ -145,8 +151,8 @@ footer a{color:rgba(255,255,255,.8)}
 <div class="blog-hero">
   <div class="inner">
     <div class="blog-hero-badge">✍️ Kiến thức thực chiến</div>
-    <h1>Blog Zalo Marketing</h1>
-    <p>Phân tích chuyên sâu về Zalo OA, Mini App, ZNS và CDP từ góc nhìn thực chiến — không lý thuyết, có số liệu thực tế.</p>
+    <h1>Zalo OA, Mini App và loyalty cho doanh nghiệp</h1>
+    <p>Chọn phạm vi setup OA, chuẩn bị kế hoạch Mini App và kiểm tra điểm nghẽn trước khi đầu tư. Bài viết có checklist, tình huống minh họa và nguồn đối chiếu.</p>
   </div>
 </div>
 
@@ -165,6 +171,26 @@ footer a{color:rgba(255,255,255,.8)}
 <div class="blog-section">
   <div class="container">
 
+    <h2>Chọn bài theo nhu cầu triển khai</h2>
+    <div class="topic-guides">
+      {% for heading, slugs in [
+        ('Thiết lập và vận hành Zalo OA', ['dich-vu-khoi-tao-zalo-oa-ban-giao', 'setup-zalo-oa-menu-tag-auto-reply', 'khoi-tao-zalo-oa-chuoi-fnb']),
+        ('Chuẩn bị đầu tư Mini App', ['ke-hoach-trien-khai-zalo-mini-app-90-ngay', 'checklist-yeu-cau-truoc-khi-lam-mini-app', 'review-proposal-mini-app-truoc-khi-ky']),
+        ('Rà hiệu quả OA và loyalty', ['dich-vu-soi-kham-zalo-oa', 'soi-kham-zalo-loyalty-chua-hieu-qua', 'audit-zalo-oa-truoc-ngan-sach-marketing'])
+      ] %}
+      <section class="topic-guide">
+        <h3>{{ heading }}</h3>
+        <ul>
+          {% for slug in slugs %}
+          {% for item in posts if item.slug == slug %}
+          <li><a href="{{ item.public_path }}">{{ item.title }}</a></li>
+          {% endfor %}
+          {% endfor %}
+        </ul>
+      </section>
+      {% endfor %}
+    </div>
+    <h2 style="margin-bottom:24px">Tất cả bài viết</h2>
     <div id="blog-grid" class="blog-grid">{% include 'post-cards.html' %}</div>
     <div id="blog-empty" class="blog-empty" style="display:none">
       <div class="icon">📝</div>
@@ -178,7 +204,7 @@ footer a{color:rgba(255,255,255,.8)}
   <div class="container">
     <h2>Cần tư vấn cụ thể cho doanh nghiệp của bạn?</h2>
     <p>30 phút 1:1 với chuyên gia — phân tích bài toán thực tế, đề xuất giải pháp phù hợp ngành.</p>
-    <button class="btn-gold" onclick="window.location.href='/'">Đặt lịch tư vấn miễn phí →</button>
+    <a class="btn-gold" href="/#form-lead">Đặt lịch tư vấn miễn phí →</a>
   </div>
 </div>
 
