@@ -12,15 +12,17 @@ def check(name, cond):
 
 # Mọi file đang được git theo dõi (trừ các file công khai hợp lệ) đều không được tải về qua web.
 tracked = subprocess.run(['git', '-c', 'core.quotepath=off', 'ls-files'], capture_output=True, text=True, encoding='utf-8').stdout.splitlines()
+check('đọc được danh sách file git (chạy trong repo)', len(tracked) > 50)
 allowed_prefix = ('images/',)
 allowed_files = {'pet-room.js', 'pet-room.css'}
 leaks = []
 for f in tracked:
     if f in allowed_files or f.startswith(allowed_prefix):
         continue
-    r = c.get('/' + urllib.parse.quote(f))
-    if r.status_code == 200:
-        leaks.append(f)
+    for prefix in ('/', '/./', '/static/'):  # /./ là route tĩnh mặc định của Flask khi static_folder='.'
+        r = c.get(prefix + urllib.parse.quote(f))
+        if r.status_code == 200:
+            leaks.append(prefix + f)
 check('không file nào ngoài danh sách cho phép tải về được (%d file đã kiểm)' % len(tracked), not leaks)
 for f in leaks[:10]:
     print('   LỘ:', f)

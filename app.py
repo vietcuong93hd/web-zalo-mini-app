@@ -33,7 +33,9 @@ GA4_REFRESH_TOKEN = os.environ.get('GA4_REFRESH_TOKEN', '')
 GA4_REDIRECT_URI  = os.environ.get('GA4_REDIRECT_URI', 'https://www.zalominiapp.com/admin/ga4/callback')
 GA4_SCOPE         = 'https://www.googleapis.com/auth/analytics.readonly'
 
-app = Flask(__name__, static_folder='.', template_folder='.')
+# static_folder=None: không để Flask tự tạo route /./<file> phục vụ cả thư mục dự án (từng lộ app.py).
+# File công khai chỉ đi qua static_files() bên dưới (danh sách cho phép).
+app = Flask(__name__, static_folder=None, template_folder='.')
 app.secret_key = os.environ.get('SECRET_KEY', 'zma-dev-key-change-in-prod-2025')
 
 @app.before_request
