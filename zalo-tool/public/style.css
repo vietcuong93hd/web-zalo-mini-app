@@ -89,6 +89,9 @@ legend { font-weight: 600; padding: 0 6px; }
   table { display: block; overflow-x: auto; }
 }
 nav .count { background: var(--err); color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
+.acc-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.acc-tabs button.active { background: var(--primary); color: var(--primary-text); border-color: var(--primary); }
+.acc-tabs .count { background: var(--err); color: #fff; border-radius: 99px; padding: 0 7px; font-size: 12px; margin-left: 4px; }
 .inbox { display: grid; grid-template-columns: 320px 1fr; gap: 16px; height: calc(100vh - 210px); min-height: 420px; }
 .thread-list { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: auto; }
 .thread { display: flex; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border); cursor: pointer; }

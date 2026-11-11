@@ -191,9 +191,33 @@ $("#btn-refresh-logs").addEventListener("click", run(loadLogs));
 
 // ------------------------------------------------------------- inbox
 let openThread = null; // { account_id, user_id }
+let inboxAccount = null; // hộp thư đang xem của nick nào
+
+// Hàng tab: mỗi nick một hộp thư riêng, kèm số cuộc chat chưa đọc.
+async function renderInboxAccounts() {
+  accounts = await api("GET", "/api/accounts");
+  const replied = await api("GET", "/api/inbox?filter=replied");
+  if (!accounts.some((a) => a.id === inboxAccount)) inboxAccount = accounts[0]?.id ?? null;
+  $("#inbox-accounts").innerHTML = accounts
+    .map((a) => {
+      const n = replied.filter((t) => t.unread && t.account_id === a.id).length;
+      return `<button class="${a.id === inboxAccount ? "active" : ""}" data-id="${a.id}">${esc(a.name)}${n ? ` <span class="count">${n}</span>` : ""}</button>`;
+    })
+    .join("");
+}
 
 async function loadInbox() {
-  const threads = await api("GET", `/api/inbox?filter=${$("#inbox-filter").value}`);
+  await renderInboxAccounts();
+  if (openThread && openThread.account_id !== inboxAccount) {
+    openThread = null;
+    $("#chat-head").className = "chat-head muted";
+    $("#chat-head").textContent = "Chọn 1 cuộc chat bên trái";
+    $("#chat-body").innerHTML = "";
+    $("#chat-form").hidden = true;
+  }
+  const params = new URLSearchParams({ filter: $("#inbox-filter").value });
+  if (inboxAccount) params.set("account_id", inboxAccount);
+  const threads = await api("GET", `/api/inbox?${params}`);
   const isOpen = (t) => openThread?.user_id === t.user_id && openThread?.account_id === t.account_id;
   $("#thread-list").innerHTML =
     threads
@@ -222,7 +246,8 @@ async function loadChat() {
   const { account_id, user_id } = openThread;
   const t = await api("GET", `/api/inbox/${account_id}/${encodeURIComponent(user_id)}`);
   $("#chat-head").classList.remove("muted");
-  $("#chat-head").innerHTML = `<b>${esc(t.name || user_id)}</b> ${t.ref ? `<span class="badge">${esc(t.ref)}</span>` : ""}
+  const nick = accounts.find((a) => a.id === account_id)?.name;
+  $("#chat-head").innerHTML = `<b>${esc(t.name || user_id)}</b>${nick ? ` <span class="badge">trả lời bằng nick ${esc(nick)}</span>` : ""} ${t.ref ? `<span class="badge">${esc(t.ref)}</span>` : ""}
     ${t.opted_out ? `<span class="badge opted_out">Khách đã từ chối nhận tin</span>` : ""}`;
   const body = $("#chat-body");
   body.innerHTML = t.messages
@@ -248,6 +273,12 @@ $("#thread-list").addEventListener(
   })
 );
 $("#inbox-filter").addEventListener("change", run(loadInbox));
+$("#inbox-accounts").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-id]");
+  if (!b) return;
+  inboxAccount = Number(b.dataset.id);
+  run(loadInbox)();
+});
 $("#chat-input").addEventListener("keydown", (e) => {
   if (e.key === "Enter" && !e.shiftKey) {
     e.preventDefault();

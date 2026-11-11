@@ -114,9 +114,32 @@ function pickImage(cfg, industry) {
   return { ...img, path: path.join(cfg.images_dir, img.file) };
 }
 
-function compose(cfg, industry, name, img, sender = null) {
+// Nick có "tracks" (mạch nội dung riêng, ví dụ chỉ mời Audit / Khởi tạo OA / Vận hành): chọn mạch theo trọng số.
+function pickTrack(sender) {
+  const tracks = (sender?.tracks || []).filter((x) => (x.weight ?? 1) > 0);
+  if (!tracks.length) return null;
+  let r = Math.random() * tracks.reduce((a, x) => a + (x.weight ?? 1), 0);
+  for (const x of tracks) if ((r -= x.weight ?? 1) < 0) return x;
+  return tracks[tracks.length - 1];
+}
+
+function pickTrackImage(cfg, track) {
+  const pool = (track.images || []).filter((i) => existsSync(path.join(cfg.images_dir, i.file)));
+  if (!pool.length) return null;
+  pool.sort((a, b) => Number(getState(`img:${a.file}`, 0)) - Number(getState(`img:${b.file}`, 0)));
+  return { ...pool[0], path: path.join(cfg.images_dir, pool[0].file) };
+}
+
+function compose(cfg, industry, name, img, sender = null, track = null) {
   const c = cfg.compose;
   const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc);
+  if (track) {
+    // Tin theo mạch riêng: chào → mở đầu → lời mời → giới thiệu ảnh → câu kết. Không chèn câu theo ngành/giá.
+    return [
+      fill(rnd(sender.greetings)), fill(rnd(track.openers)), fill(rnd(track.offer_lines)),
+      fill(rnd(track.image_lines)), fill(rnd(track.closings?.length ? track.closings : c.closings)),
+    ].join("\n\n");
+  }
   const parts = [fill(rnd(sender?.greetings?.length ? sender.greetings : c.greetings)), fill(rnd(c.openers[industry])) + " " + fill(rnd(c.image_lines))];
   if (Math.random() < c.audit_prob) parts.push(rnd(c.audit_lines));
   if (c.service_lines?.length && Math.random() < (c.service_prob ?? 0)) parts.push(rnd(c.service_lines));
@@ -152,7 +175,7 @@ export function senders(cfg) {
     const offDay = (x.skip_weekdays || []).includes(new Date().getDay());
     list.push({
       ...x, primary: false, key: `acc${x.account_id}:`,
-      cap: x.enabled === false || offDay ? 0 : Math.min(step?.cap ?? 0, x.max_cap ?? 10, DIRECT_DAILY_LIMIT),
+      cap: x.enabled === false || x.approved !== true || offDay ? 0 : Math.min(step?.cap ?? 0, x.max_cap ?? 10, DIRECT_DAILY_LIMIT),
       long_pause_every: 1000, long_pause_min_sec: 0, long_pause_max_sec: 0,
     });
   }
@@ -235,17 +258,19 @@ async function tickSender(cfg, s) {
   const name = cleanName(cand.r.ten);
   const code = "OD-" + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
   const ref = `${code} · ${name}`.slice(0, 90);
-  const img = pickImage(cfg, cand.industry);
+  const track = s.primary ? null : pickTrack(s);
+  const img = track ? pickTrackImage(cfg, track) : pickImage(cfg, cand.industry);
   if (!img) {
     // Bắt buộc có ảnh: không có ảnh phù hợp thì không gửi.
+    const what = track ? `mạch ${track.key} của nick ${s.name}` : `ngành ${cand.industry}`;
     if (getState("noimg_notified") !== new Date().toDateString()) {
       setState("noimg_notified", new Date().toDateString());
-      await notify(`⚠️ Autopilot: ngành ${cand.industry} chưa có ảnh minh hoạ nên không gửi. Cần bổ sung ảnh.`);
+      await notify(`⚠️ Autopilot: ${what} chưa có ảnh minh hoạ nên không gửi. Cần bổ sung ảnh.`);
     }
     set("next_at", t + 15 * 60_000);
     return;
   }
-  const message = compose(cfg, cand.industry, name, img, s.primary ? null : s);
+  const message = compose(cfg, cand.industry, name, img, s.primary ? null : s, track);
   const friend_note = composeFriendNote(cfg, name, s.primary ? null : s);
 
   let res;
@@ -326,7 +351,8 @@ export function startAutopilot() {
   bus.on("reply", ({ accountId, userId, name, text }) => {
     const ref = db.prepare("SELECT ref FROM thread_info WHERE account_id = ? AND user_id = ?").get(accountId, userId)?.ref;
     const who = ref || name || "Khách";
-    notify(`💬 ${who} trả lời:\n"${String(text).slice(0, 400)}"\n(Mở http://localhost:3005 tab Hộp thư để trả lời)`);
+    const nick = db.prepare("SELECT name FROM accounts WHERE id = ?").get(accountId)?.name;
+    notify(`💬 ${who} trả lời${nick ? ` (nick ${nick})` : ""}:\n"${String(text).slice(0, 400)}"\n(Mở http://localhost:3005 tab Hộp thư → ${nick || "nick tương ứng"} để trả lời)`);
   });
   setInterval(() => tick().catch((e) => console.error("[autopilot] lỗi:", e?.message || e)), TICK_MS);
   console.log("[autopilot] sẵn sàng (bật/tắt: node scripts/autopilot.js on|off|status)");
@@ -344,9 +370,10 @@ export function preview(industry = null) {
 }
 
 // Ghép tin cho một nick cụ thể (dùng trong scripts/test-autopilot-senders.js), không gửi gì.
-export function composeForTest(cfg, industry, name, img, sender) {
-  return { message: compose(cfg, industry, name, img, sender), friend_note: composeFriendNote(cfg, name, sender) };
+export function composeForTest(cfg, industry, name, img, sender, track = null) {
+  return { message: compose(cfg, industry, name, img, sender, track), friend_note: composeFriendNote(cfg, name, sender) };
 }
+export { pickTrack };
 
 // ── Dữ liệu cho tab "Kịch bản gửi tin" của tool ──
 export function overview() {

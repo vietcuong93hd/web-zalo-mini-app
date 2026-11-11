@@ -23,7 +23,9 @@ const ap = await import("../src/autopilot.js");
 const cfg = ap.loadConfig();
 let errors = 0;
 const check = (name, ok) => { console.log((ok ? "OK   " : "LỖI  ") + name); if (!ok) errors++; };
-const capOn = (iso) => { fake = new RealDate(iso).getTime(); return ap.senders(cfg).find((s) => s.account_id === 3)?.cap; };
+check("chưa duyệt bộ mẫu: nick Hân 0 tin kể cả từ 18/11", (() => { fake = new RealDate("2026-11-18T10:00:00").getTime(); return ap.senders(cfg).find((s) => s.account_id === 3)?.cap === 0; })());
+const approved = { ...cfg, extra_senders: cfg.extra_senders.map((x) => ({ ...x, approved: true })) };
+const capOn = (iso) => { fake = new RealDate(iso).getTime(); return ap.senders(approved).find((s) => s.account_id === 3)?.cap; };
 
 check("nick chính vẫn 50 tin", ap.senders(cfg)[0].cap === 50 && ap.senders(cfg)[0].primary);
 check("17/11 (tuần 1): nick Hân 0 tin", capOn("2026-11-17T10:00:00") === 0);
@@ -53,6 +55,17 @@ for (let i = 0; i < 40; i++) {
   if (!/Hân/.test(m.friend_note) || m.friend_note.length > 150) hanOk = false;
 }
 check("nick Hân luôn chào 'em là Hân', lời mời kết bạn ≤150 ký tự", hanOk);
+// Mạch riêng: chỉ Audit / Khởi tạo OA / Vận hành, không nêu giá
+const seen = {};
+let tracksOk = true;
+for (let i = 0; i < 300; i++) {
+  const tr = ap.pickTrack(s);
+  seen[tr.key] = (seen[tr.key] || 0) + 1;
+  const m = ap.composeForTest(cfg, ind, "Tên Doanh Nghiệp", { desc: tr.images[0].desc, file: tr.images[0].file }, s, tr).message;
+  if (/\d[\d.]*\s*(đ|triệu|tr|k|000)/i.test(m) || !/zalominiapp\.com\/(audit|#services)/.test(m) || !m.includes("Hân")) { tracksOk = false; console.log(m); break; }
+}
+check(`nick Hân chỉ 3 mạch, có link, không có giá (${JSON.stringify(seen)})`, tracksOk && Object.keys(seen).sort().join() === "audit,setup_oa,van_hanh");
+for (const tr of s.tracks) for (const im of tr.images) check(`ảnh ${im.file} có trong thư mục`, existsSync(path.join(cfg.images_dir, im.file)));
 
 const st = ap.status();
 check("status có mục nick Hân", st.senders?.length === 1 && st.senders[0].account_id === 3);
