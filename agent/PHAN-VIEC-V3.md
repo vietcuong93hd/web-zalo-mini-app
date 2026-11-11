@@ -1,6 +1,8 @@
 # PHÂN VIỆC V3 — Claude + GPT chạy đủ công suất (05/11/2026)
 
-Thay cho bảng lịch ở `PHAN-VIEC-CLAUDE-GPT.md`. Luật cứng ở `LUAT.md` vẫn thắng mọi thứ.
+Luật cứng ở `LUAT.md` thắng mọi thứ.
+
+> **Từ 09/11/2026: tin Zalo do autopilot trong zalo-tool tự gửi (50 tin/ngày, chiến dịch anh Cường đã duyệt). Pha A (soạn 50 thẻ) và pha C (gửi bằng `send-one.js`) dưới đây đã DỪNG: không phiên nào soạn thẻ Zalo hàng loạt hay gửi Zalo. Claude chạy 5 lượt Facebook/ngày (09, 11, 13, 15, 17h). Mục 1–2 giữ lại làm bối cảnh vì sao đổi.**
 
 ## 1. Vì sao hiệu suất thấp (số thật, 26/10–05/11)
 
@@ -42,10 +44,8 @@ Chỉ làm việc **bắt buộc phải có Chrome Facebook**:
 
 ## 5. Lời nhắc dán vào Codex
 
-Làm việc trong `C:\Users\Admin\Desktop\zalominiapp-agent`. `git pull`. Đọc `agent/LUAT.md`, `agent/PHAN-VIEC-V3.md`, `agent/LUOT-CHAY.md`. Không mở Facebook và `chat.zalo.me`. Chạy `run-start` và `run-end` cho bàn của mình.
+Làm việc trong `C:\Users\Admin\Desktop\zalominiapp-agent`. `git pull`. Đọc `agent/LUAT.md`, `agent/PHAN-VIEC-V3.md`, `agent/LUOT-CHAY.md`. Không mở Facebook và `chat.zalo.me`. Không gửi Zalo, không chạy `send-one.js`, không soạn thẻ Zalo hàng loạt (autopilot lo phần này). Chạy `run-start` và `run-end` cho bàn của mình.
 
-- **07:30 Chuẩn bị:** tạo đủ 50 thẻ theo mục 2 (pha A), kiểm trùng bằng `approvals`, không tạo thẻ cho số đã loại. Không gửi gì.
-- **09:00 / 12:00 / 15:00 / 18:00 Gửi:** lấy thẻ `approved` kênh zalo; gửi tối đa 15 thẻ bằng `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js` nguyên văn, cách ≥ 180 giây; ghi `approval-sent` hoặc `approval-failed` theo `status` trả về (`no_zalo`, `stranger_messages_blocked`, `blocked`, `opted_out` là loại hẳn, không gửi lại). Dừng khi tool báo hết hạn mức ngày.
-- **20:30 Review:** đối soát số thật, đọc `hang-doi/` của Claude, soạn trước thẻ ngày mai, ghi `review-phien/`.
+- **20:30 Review:** đối soát số thật (autopilot: `node C:/Users/Admin/Desktop/zalo-tool/scripts/autopilot.js status`), đọc `hang-doi/` của Claude, research và soạn thẻ Facebook cho lead đủ điểm, ghi `review-phien/`.
 
 Không tự đổi trạng thái thẻ sang `approved`. Thẻ chưa duyệt thì chờ anh Cường.

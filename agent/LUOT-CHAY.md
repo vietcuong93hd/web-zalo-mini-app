@@ -7,9 +7,6 @@ Thư mục làm việc: gốc repo. Ghi chú riêng tư của khách: `agent/pri
 - **Claude** chạy 5 lượt/ngày (09:00, 11:00, 13:00, 15:00, 17:00), mỗi lượt khoảng 30 phút, chỉ làm việc Facebook theo mục 3 của PHAN-VIEC-V3: đăng thẻ Facebook đã duyệt, săn lead tối thiểu 5 từ khoá/lượt (mỗi từ khoá đọc ≥ 20 bài gần đây, thêm feed 2–3 group), ghi lead vào `hang-doi/fb-YYYY-MM-DD.md` (mỗi lượt ghi thêm, không ghi đè lượt trước), mục tiêu ≥ 3 lead/lượt. Bắt buộc `desk-tasks`, `run-start`, `run-end` có số thật và khoá `dang-chay.lock`. Không kết thúc lượt sau 2 phút chỉ vì một từ khoá ra 0.
 - **Tin Zalo (từ 09/11/2026): do autopilot trong zalo-tool tự gửi liên tục, 50 tin/ngày theo chiến dịch anh Cường đã duyệt. KHÔNG phiên nào (Claude hay GPT) được gửi Zalo, soạn thẻ Zalo hàng loạt hay chạy send-one.js.** Phiên chỉ báo cáo và săn lead Facebook. Không tự `approved` thẻ.
 
-## Phân vai (cũ, từ 27/10/2026 — chi tiết ở `agent/PHAN-VIEC-CLAUDE-GPT.md`)
-- **Claude** (10:00, 16:00): chỉ việc cần trình duyệt Facebook. Làm Bước 0, Bước 1 **chỉ thẻ kênh facebook**, Bước 5 **chỉ tìm khách trên Facebook** (lead ghi 1 dòng vào `agent/private/hang-doi/fb-YYYY-MM-DD.md`, không research sâu, không soạn tin), Bước 6. Bỏ qua lead web, danh sách Odoo, gửi Zalo, viết bài, code. Tối đa ~30 phút.
-- **GPT** (08:30, 14:00, 20:30): mọi việc còn lại — gửi thẻ Zalo đã duyệt bằng zalo-tool, lead web, danh sách Odoo, research + soạn tin cho lead Facebook trong hàng đợi, soạn bài Fanpage, báo cáo 20:30. Không mở Facebook.
 - Khoá `agent/private/dang-chay.lock` ghi `claude HH:MM` hoặc `gpt HH:MM`.
 
 ## Văn phòng AI — báo bàn làm việc và nhận việc được giao
@@ -17,8 +14,8 @@ Anh Cường theo dõi và giao việc ở `/admin/office`. Trạng thái bàn c
 
 | Bàn | Ai | Làm phần nào |
 |---|---|---|
-| `gpt-dieu-phoi` | GPT | Xếp việc, gửi thẻ Zalo đã duyệt, lead web, báo cáo 20:30 |
-| `gpt-research` | GPT (08:30, 14:00) | Research khách Odoo và lead Facebook, soạn thẻ |
+| `gpt-dieu-phoi` | GPT | Xếp việc, lead web, báo cáo 20:30 |
+| `gpt-research` | GPT (08:30, 14:00) | Research lead Facebook trong hàng đợi, soạn thẻ Facebook |
 | `gpt-noi-dung` | GPT (14:00) | Bài Fanpage, blog, phân tích tuần |
 | `claude-san-khach` | Claude | Toàn bộ lượt Facebook |
 
@@ -36,11 +33,11 @@ Anh Cường theo dõi và giao việc ở `/admin/office`. Trạng thái bàn c
    Sau khi website triển khai hồ sơ khách: đọc `agent/HUONG-DAN-HO-SO-KHACH.md`, dùng `customers` để xem phản hồi và việc tiếp theo. Gắn tin bằng `approval-add --customer-id`; không tự ghi nhận khách đã trả lời/đã mua. Kiểm tra lại hồ sơ trước khi gửi; khách từ chối hoặc thẻ bị thu hồi thì dừng.
 3. Đọc `agent/CO-HOI.md`, `agent/PHEU.md`, `agent/KE-HOACH-SAN-KHACH.md` và `agent/KICH-BAN-TUONG-TAC.md`. Mọi tin soạn cho khách (mở đầu, khám, gửi giá trị, đề xuất, chốt, follow-up, xử lý phản đối, bàn giao) làm theo kịch bản này, kể cả quy tắc gửi ảnh.
 4. `kv status_line "Đang làm việc"`.
-4b. Bật zalo-tool (cả Claude và GPT, mọi lượt): `node C:/Users/Admin/Desktop/zalo-tool/scripts/send-one.js status`. Tool chưa chạy thì lệnh tự bật chạy nền và chờ nick online, rồi in số tin đã gửi hôm nay / giới hạn. Báo lỗi (ví dụ "Hết phiên – cần quét lại QR") thì ghi vào báo cáo cho anh, không gửi Zalo lượt này.
+4b. Xem autopilot Zalo (chỉ đọc, để báo cáo): `node C:/Users/Admin/Desktop/zalo-tool/scripts/autopilot.js status` → số tin hôm nay theo kết quả. Không chạy `send-one.js`, không bật/tắt autopilot.
 5. Ghi giờ hiện tại vào `agent/private/dang-chay.lock` (khoá trình duyệt). Lượt kiểm tra tin nhắn 15 phút/lần thấy khoá này (dưới 60 phút) sẽ không mở trình duyệt, tránh hai phiên cùng điều khiển Chrome.
 
 ## Bước 1 — Việc đã được duyệt (ưu tiên số 1, vì gần tiền nhất)
-- Với mỗi approval `approved`: mở đúng `target_url` trên trình duyệt đã đăng nhập sẵn, gửi **nguyên văn** `content`.
+- Với mỗi approval `approved` **kênh facebook**: mở đúng `target_url` trên trình duyệt đã đăng nhập sẵn, gửi **nguyên văn** `content`. Thẻ kênh zalo: không gửi (Zalo chỉ đi qua autopilot).
 - Thành công → `approval-sent <id>`; lỗi → `approval-failed <id> "<lý do>"`.
 - Ghi 1 dòng nhật ký công khai, ẩn tên khách: "Gửi tin đã duyệt cho một chuỗi spa ở HN".
 
@@ -49,10 +46,10 @@ Anh Cường theo dõi và giao việc ở `/admin/office`. Trạng thái bàn c
 - Chỉ mở cuộc trò chuyện khi cần **gửi tin mở đầu / follow-up đã được duyệt** (Bước 1). Lúc đó không đọc, không xử lý tin cũ trong cuộc trò chuyện.
 - Follow-up +2 ngày theo kịch bản: chỉ soạn khi trong `agent/private/` chưa ghi nhận khách đã trả lời. Anh Cường ghi chú "khách đã trả lời" trong `admin_note` của thẻ thì dừng follow-up khách đó.
 
-**Trọng tâm mỗi lượt:** cào data khách tiềm năng (Bước 5, `KE-HOACH-SAN-KHACH.md` mục 1) và soạn tin mở đầu cho khách mới, gồm cả danh sách khách CNV (`KE-HOACH-SAN-KHACH.md` mục 7), để đạt chỉ tiêu ngày.
+**Trọng tâm mỗi lượt:** săn lead Facebook (Bước 5, `KE-HOACH-SAN-KHACH.md` mục 1). Danh sách khách CNV (mục 7) do autopilot gửi, phiên không soạn thẻ cho danh sách này.
 
 ## Bước 3 — Lead mới từ website
-- `leads` → lead audit/landing page chưa được chăm sóc (status `new`) → soạn tin chăm sóc riêng theo điểm audit và ngành → `approval-add` channel `zalo`.
+- `leads` → lead audit/landing page chưa được chăm sóc (status `new`) → soạn tin chăm sóc riêng theo điểm audit và ngành → `approval-add` channel `zalo` (bản nháp để anh Cường tự gửi; phiên không gửi Zalo).
 
 ## Bước 4 — Gợi ý của người xem
 - Mỗi gợi ý `new` → `suggest-reply <id> <doing|considering|done|rejected> "<trả lời ngắn, thật, có lý do>"`.

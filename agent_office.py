@@ -10,14 +10,15 @@ MAX_FILE_CHARS = 12_000_000
 STATE_LABELS = {'working': 'Đang làm', 'waiting': 'Chờ lượt', 'on_call': 'Chờ được gọi', 'ready': 'Sẵn sàng',
                 'off': 'Đang nghỉ', 'error': 'Lỗi', 'unknown': 'Không rõ'}
 CHAT_DESK = 'claude-de-xuat'
-# Lịch phải khớp agent/PHAN-VIEC-CLAUDE-GPT.md; đổi lịch thì sửa ở đây
+# Lịch phải khớp agent/LUOT-CHAY.md (mục Ưu tiên hiện hành) và task Claude ai-sales-agent; đổi lịch thì sửa ở đây.
+# Tin Zalo do autopilot trong zalo-tool gửi, không bàn nào gửi Zalo.
 DESKS = (
     {'id': 'gpt-dieu-phoi', 'name': 'Điều phối', 'engine': 'GPT', 'room': 'sales', 'mode': 'scheduled', 'assignable': True,
-     'slots': ('08:30', '14:00', '20:30'), 'mission': 'Xếp việc, xử lý lead web, gửi tin Zalo đã duyệt, báo cáo ngày'},
+     'slots': ('08:30', '14:00', '20:30'), 'mission': 'Xếp việc, xử lý lead web, báo cáo ngày'},
     {'id': 'gpt-research', 'name': 'Research khách', 'engine': 'GPT', 'room': 'sales', 'mode': 'scheduled', 'assignable': True,
-     'slots': ('08:30', '14:00'), 'mission': 'Nghiên cứu khách Odoo và lead Facebook, soạn thẻ chờ duyệt'},
+     'slots': ('08:30', '14:00'), 'mission': 'Nghiên cứu lead Facebook, soạn thẻ Facebook chờ duyệt'},
     {'id': 'claude-san-khach', 'name': 'Săn khách', 'engine': 'Claude', 'room': 'sales', 'mode': 'scheduled', 'assignable': True,
-     'slots': ('10:00', '16:00'), 'mission': 'Tìm khách trên Facebook, gửi và đăng nội dung đã duyệt'},
+     'slots': ('09:00', '11:00', '13:00', '15:00', '17:00'), 'mission': 'Tìm khách trên Facebook, đăng nội dung đã duyệt'},
     {'id': 'gpt-noi-dung', 'name': 'Nội dung', 'engine': 'GPT', 'room': 'content', 'mode': 'scheduled', 'assignable': True,
      'slots': ('14:00',), 'mission': 'Soạn bài Fanpage, blog SEO, phân tích tuần'},
     {'id': CHAT_DESK, 'name': 'Đề xuất Mini App', 'engine': 'Claude', 'room': 'content', 'mode': 'runner', 'assignable': False,

@@ -10,7 +10,8 @@ from agent_office import DESKS, desk_state, mask_phone, next_slot, prev_slot, re
 
 NOW = datetime(2026, 11, 2, 15, 0)
 ISO = '2026-11-02T15:00:00+07:00'
-DESK = next(d for d in DESKS if d['id'] == 'claude-san-khach')  # lịch 10:00, 16:00
+# Lịch cố định cho test (không phụ thuộc lịch thật đang chạy)
+DESK = {**next(d for d in DESKS if d['id'] == 'claude-san-khach'), 'slots': ('10:00', '16:00')}
 ON_CALL = next(d for d in DESKS if d['id'] == 'sp-lam')
 OFF = next(d for d in DESKS if d['id'] == 'truc-tin')
 
