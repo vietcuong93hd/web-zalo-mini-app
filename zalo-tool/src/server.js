@@ -120,6 +120,7 @@ app.post("/api/autopilot/toggle", route((req) => autopilot.setEnabled(req.body?.
 // Bật/tắt tự gửi và loại tin của từng nick (tab Tài khoản)
 app.get("/api/autopilot/accounts", route(() => autopilot.accountSettings()));
 app.post("/api/autopilot/accounts/:id", route((req) => autopilot.setAccountSending(id(req), req.body || {})));
+app.post("/api/autopilot/accounts/:id/setup", route((req) => autopilot.setupSender(id(req))));
 app.post("/api/autopilot/accounts/:id/resume", route((req) => autopilot.resumeSender(id(req))));
 app.get("/api/autopilot/image/:file", (req, res) => {
   const p = autopilot.imagePath(req.params.file);

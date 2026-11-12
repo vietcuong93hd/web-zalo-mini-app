@@ -98,7 +98,9 @@ async function loadAccounts() {
   // Khối tự gửi: nút bật/tắt + ô chọn loại tin của từng nick
   const autoBlock = (a) => {
     const s = ap.accounts?.[a.id];
-    if (!s) return `<div class="auto muted">Tự gửi: nick chưa có lộ trình làm ấm.</div>`;
+    if (!s)
+      return `<div class="auto" data-id="${a.id}"><div class="muted">Tự gửi: nick chưa có lộ trình làm ấm.</div>
+        <button class="small primary" data-auto="setup" style="margin-top:8px">Thiết lập tự gửi</button></div>`;
     const types = ap.types.filter((t) => !t.primary_only || s.primary);
     const info = !ap.autopilot_on
       ? "Autopilot chung đang TẮT (tab Kịch bản gửi tin)"
@@ -173,6 +175,14 @@ $("#account-list").addEventListener(
 $("#account-list").addEventListener(
   "click",
   run(async (e) => {
+    if (e.target.dataset.auto === "setup") {
+      const id = e.target.closest(".auto").dataset.id;
+      const nick = accounts.find((a) => String(a.id) === id)?.name || "";
+      if (!confirm(`Thiết lập tự gửi cho nick ${nick}?\n\nLộ trình làm ấm cho nick mới: 7 ngày đầu không gửi, sau đó 3 → 5 → 8 → tối đa 10 tin/ngày, 9h–17h, cách 45–60 phút, nghỉ Chủ nhật.\nSau khi thiết lập, anh tick loại tin rồi bật.`)) return;
+      await api("POST", `/api/autopilot/accounts/${id}/setup`);
+      toast(`Đã thiết lập lộ trình cho ${nick}. Tick loại tin rồi bật Tự gửi.`);
+      return loadAccounts();
+    }
     if (e.target.dataset.auto === "freq-save") {
       const box = e.target.closest(".auto");
       await api("POST", `/api/autopilot/accounts/${box.dataset.id}`, { freq: readFreq(box) });

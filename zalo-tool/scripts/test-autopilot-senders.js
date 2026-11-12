@@ -20,7 +20,12 @@ globalThis.Date = class extends RealDate {
 };
 
 const ap = await import("../src/autopilot.js");
-const cfg = ap.loadConfig();
+// Cấu hình thật anh Cường có thể đã bật/tắt khác: test dựng trạng thái gốc (nick phụ tắt, nick chính bộ cũ 50 tin).
+const live = ap.loadConfig();
+const cfg = {
+  ...live, daily_cap: 50, primary_sender: { ...live.primary_sender, send_on: true, types: ["legacy"] },
+  extra_senders: live.extra_senders.map((x) => ({ ...x, send_on: false })),
+};
 let errors = 0;
 const check = (name, ok) => { console.log((ok ? "OK   " : "LỖI  ") + name); if (!ok) errors++; };
 const at = (iso) => (fake = new RealDate(iso).getTime());
@@ -111,8 +116,25 @@ ap.setAccountSending(1, { freq: fp });
 const c1 = ap.loadConfig();
 check("lưu tần suất nick chính vào cấu hình chung", c1.daily_cap === 40 && c1.start_hour === 8 && c1.long_pause_every === 8 && ap.senders(c1)[0].cap === 40);
 
+// Nick mới: bấm "Thiết lập tự gửi" tạo lộ trình làm ấm, để tắt và chưa có loại tin
+const { db } = await import("../src/db.js");
+db.prepare("INSERT INTO accounts (id, name, status, created_at, updated_at) VALUES (7, 'Nguyễn Tiến', 'online', ?, ?)").run(Date.now(), Date.now());
+at("2026-11-12T10:00:00");
+const s7 = ap.setupSender(7);
+const x7 = ap.loadConfig().extra_senders.find((x) => x.account_id === 7);
+check("thiết lập nick mới: tắt, chưa loại tin, xưng 'Tiến', lộ trình 19/11→3, 26/11→5, 03/12→8, 12/12→10",
+  s7.send_on === false && s7.types.length === 0 && x7.short_name === "Tiến" && x7.ramp.map((r) => `${r.from}:${r.cap}`).join() === "2026-11-19:3,2026-11-26:5,2026-12-03:8,2026-12-12:10");
+let dup = false;
+try { ap.setupSender(7); } catch { dup = true; }
+check("không thiết lập trùng", dup);
+ap.setAccountSending(7, { types: ["cnv_miniapp"], send_on: true });
+check("nick mới bật được nhưng tuần đầu 0 tin", capOf(ap.loadConfig(), 7) === 0);
+at("2026-11-19T10:00:00");
+check("nick mới từ 19/11: 3 tin", capOf(ap.loadConfig(), 7) === 3);
+fake = null;
+
 const st = ap.accountSettings();
-check("tab Tài khoản thấy 3 nick và 4 lựa chọn loại tin", Object.keys(st.accounts).join() === "1,3,5" && st.types.map((t) => t.key).join() === "legacy,zalominiapp,cnv_miniapp,cnv_sukien");
+check("tab Tài khoản thấy 4 nick (gồm nick mới) và 4 lựa chọn loại tin", Object.keys(st.accounts).join() === "1,3,5,7" && st.types.map((t) => t.key).join() === "legacy,zalominiapp,cnv_miniapp,cnv_sukien");
 
 console.log(`\n${errors} lỗi`);
 process.exit(errors ? 1 : 0);

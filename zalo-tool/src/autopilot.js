@@ -474,6 +474,27 @@ export function setAccountSending(accountId, { send_on, types, freq }) {
   return accountSettings().accounts[id];
 }
 
+// Nick mới kết nối: tạo lộ trình làm ấm mặc định giống nick Hân (tuần đầu không gửi, rồi 3 → 5 → 8 → tối đa 10 tin/ngày,
+// 9h–17h, cách 45–60 phút, nghỉ Chủ nhật). Để TẮT, chưa chọn loại tin: anh tự tick loại tin rồi bật.
+export function setupSender(accountId) {
+  const cfg = loadConfig();
+  if (!cfg) throw new Error("Chưa có cấu hình chiến dịch");
+  const id = Number(accountId);
+  if (id === PRIMARY_ID || (cfg.extra_senders || []).some((x) => x.account_id === id)) throw new Error("Nick này đã có lộ trình");
+  const acc = db.prepare("SELECT name FROM accounts WHERE id = ?").get(id);
+  if (!acc) throw new Error("Không tìm thấy tài khoản");
+  const day = (n) => { const d = new Date(); d.setDate(d.getDate() + n); return ymd(d); };
+  const name = String(acc.name || `Nick ${id}`).trim();
+  (cfg.extra_senders ||= []).push({
+    account_id: id, name, short_name: name.split(/\s+/).pop(), send_on: false, types: [],
+    note: `Nick mới, thiết lập trên tool ngày ${day(0)}: đến ${day(6)} không gửi; ${day(7)} 3 tin/ngày; ${day(14)} 5; ${day(21)} 8; từ ${day(30)} tối đa 10. Bị chặn hoặc 2 lỗi/ngày là dừng hẳn.`,
+    ramp: [{ from: day(7), cap: 3 }, { from: day(14), cap: 5 }, { from: day(21), cap: 8 }, { from: day(30), cap: 10 }],
+    max_cap: 10, start_hour: 9, end_hour: 17, gap_min_sec: 2700, gap_max_sec: 3600, skip_weekdays: [0],
+  });
+  saveConfig(cfg);
+  return accountSettings().accounts[id];
+}
+
 // Nick phụ đã tự dừng vì an toàn (bị chặn / 2 lỗi): anh Cường xem xong thì cho chạy lại.
 export function resumeSender(accountId) {
   db.prepare("DELETE FROM autopilot_state WHERE key = ?").run(`acc${Number(accountId)}:stopped`);
