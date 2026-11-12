@@ -419,12 +419,40 @@ export function accountSettings() {
       primary: s.primary, send_on: s.primary ? s.send_on : s.send_on === true, types: s.types, cap: s.cap,
       ramp_cap: s.primary ? s.cap : s.ramp_cap, sent_today: sentTodayBy(s), hours: `${hhmm(s.start_hour)}–${hhmm(s.end_hour)}`,
       stopped: s.primary ? null : getState(s.key + "stopped"), note: s.primary ? null : s.note || null,
+      // Tần suất gửi của nick (chỉnh trên thẻ tài khoản). Nick phụ: trần tối đa, lộ trình làm ấm vẫn giới hạn bên dưới.
+      freq: {
+        cap: s.primary ? cfg.daily_cap : s.max_cap ?? 10, start_hour: s.start_hour, end_hour: s.end_hour,
+        gap_min_sec: s.gap_min_sec, gap_max_sec: s.gap_max_sec,
+        ...(s.primary ? { long_pause_every: s.long_pause_every, long_pause_min_sec: s.long_pause_min_sec, long_pause_max_sec: s.long_pause_max_sec } : {}),
+      },
     };
   }
   return { autopilot_on: !!cfg.enabled, types, accounts };
 }
 
-export function setAccountSending(accountId, { send_on, types }) {
+// Kiểm và ghi tần suất gửi: nick chính ghi vào cấu hình chung, nick phụ ghi vào mục của nick.
+function applyFreq(cfg, x, isPrimary, f) {
+  const t = isPrimary ? cfg : x;
+  const cap = Math.round(num(f.cap, "Số tin tối đa mỗi ngày", 1, 50));
+  if (isPrimary) t.daily_cap = cap;
+  else t.max_cap = cap;
+  const sh = num(f.start_hour, "Giờ bắt đầu", 0, 23.99);
+  const eh = num(f.end_hour, "Giờ kết thúc", 0.5, 24);
+  if (eh <= sh) throw new Error("Giờ kết thúc phải sau giờ bắt đầu");
+  const gmin = Math.round(num(f.gap_min_sec, "Giãn tin tối thiểu", 90, 14400)); // sàn an toàn 90 giây
+  const gmax = Math.round(num(f.gap_max_sec, "Giãn tin tối đa", 90, 14400));
+  if (gmax < gmin) throw new Error("Giãn tin tối đa phải lớn hơn hoặc bằng tối thiểu");
+  Object.assign(t, { start_hour: sh, end_hour: eh, gap_min_sec: gmin, gap_max_sec: gmax });
+  if (isPrimary) {
+    const every = Math.round(num(f.long_pause_every, "Nghỉ dài sau mỗi N tin", 1, 50));
+    const lmin = Math.round(num(f.long_pause_min_sec, "Nghỉ dài tối thiểu", 0, 7200));
+    const lmax = Math.round(num(f.long_pause_max_sec, "Nghỉ dài tối đa", 0, 7200));
+    if (lmax < lmin) throw new Error("Nghỉ dài tối đa phải lớn hơn hoặc bằng tối thiểu");
+    Object.assign(t, { long_pause_every: every, long_pause_min_sec: lmin, long_pause_max_sec: lmax });
+  }
+}
+
+export function setAccountSending(accountId, { send_on, types, freq }) {
   const cfg = loadConfig();
   if (!cfg) throw new Error("Chưa có cấu hình chiến dịch");
   const id = Number(accountId);
@@ -441,6 +469,7 @@ export function setAccountSending(accountId, { send_on, types }) {
     if (send_on && !(x.types || []).length) throw new Error("Chọn ít nhất 1 loại tin trước khi bật");
     x.send_on = !!send_on;
   }
+  if (freq !== undefined) applyFreq(cfg, x, isPrimary, freq || {});
   saveConfig(cfg);
   return accountSettings().accounts[id];
 }
@@ -527,18 +556,6 @@ export function saveEditable(p) {
   next.mix = {};
   for (const industry of Object.keys(cfg.mix)) next.mix[industry] = Math.round(num(p.mix?.[industry], `Số tin ngành ${industry}`, 0, 50));
   if (!Object.values(next.mix).some((v) => v > 0)) throw new Error("Cần ít nhất một ngành có số tin lớn hơn 0");
-
-  next.daily_cap = Math.round(num(p.daily_cap, "Trần tin mỗi ngày", 1, 50));
-  next.start_hour = num(p.start_hour, "Giờ bắt đầu", 0, 23.99);
-  next.end_hour = num(p.end_hour, "Giờ kết thúc", 0.5, 24);
-  if (next.end_hour <= next.start_hour) throw new Error("Giờ kết thúc phải sau giờ bắt đầu");
-  next.gap_min_sec = Math.round(num(p.gap_min_sec, "Giãn tin tối thiểu (giây)", 90, 7200)); // sàn an toàn 90 giây
-  next.gap_max_sec = Math.round(num(p.gap_max_sec, "Giãn tin tối đa (giây)", 90, 7200));
-  if (next.gap_max_sec < next.gap_min_sec) throw new Error("Giãn tin tối đa phải lớn hơn hoặc bằng tối thiểu");
-  next.long_pause_every = Math.round(num(p.long_pause_every, "Nghỉ dài sau mỗi N tin", 1, 50));
-  next.long_pause_min_sec = Math.round(num(p.long_pause_min_sec, "Nghỉ dài tối thiểu (giây)", 0, 7200));
-  next.long_pause_max_sec = Math.round(num(p.long_pause_max_sec, "Nghỉ dài tối đa (giây)", 0, 7200));
-  if (next.long_pause_max_sec < next.long_pause_min_sec) throw new Error("Nghỉ dài tối đa phải lớn hơn hoặc bằng tối thiểu");
 
   next.images = {};
   for (const industry of Object.keys(cfg.images)) {

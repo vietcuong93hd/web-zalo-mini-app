@@ -169,3 +169,7 @@ nav .count { background: var(--err); color: #fff; border-radius: 99px; padding: 
 .switch input:checked + span::before { transform: translateX(18px); }
 .auto-types label { justify-content: flex-start; text-align: left; font-weight: 400; margin: 0; }
 .auto-types input { width: auto; flex: none; margin: 3px 0 0; }
+.freq { margin-top: 10px; font-size: 13px; }
+.freq summary { cursor: pointer; color: var(--text); }
+.freq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.freq-grid label { margin: 0; font-size: 12px; }

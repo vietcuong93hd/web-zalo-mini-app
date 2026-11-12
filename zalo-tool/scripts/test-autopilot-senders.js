@@ -77,8 +77,9 @@ for (const [s, who] of [[chung, "Chung"], [han, "Hân"]]) {
       && !price.test(m.message) && m.img && cfg.images[m.ind].some((i) => i.file === m.img.file)
       && m.message.includes(cfg.content_types.cnv_miniapp.tracks[0].openers[m.ind][0].replace("{n}", NAME))));
   r = sample(s, "cnv_sukien");
-  check(`loại 3 (nick ${who}): game sự kiện, không link/giá/Mobifone/zalominiapp, ảnh vòng quay`,
-    r.every((m) => m.message.includes("CNV CDP") && m.message.includes("quét QR") && !/zalominiapp|http|Mobifone|Cường/i.test(m.message + m.friend_note)
+  check(`loại 3 (nick ${who}): tin gian hàng sự kiện, case MobiFone, ảnh flow ghi giả định, không link/giá/zalominiapp`,
+    r.every((m) => m.message.includes(`em là ${who} `) && m.message.includes("CNV CDP") && m.message.includes("QR Mini App") && m.message.includes("11.000 lượt chơi")
+      && m.message.includes("giả định") && !/zalominiapp|http|Cường/i.test(m.message + m.friend_note)
       && !price.test(m.message) && m.img && m.friend_note.length <= 150));
 }
 for (const def of Object.values(cfg.content_types))
@@ -93,6 +94,23 @@ try { ap.setAccountSending(9, { send_on: true }); } catch (e) { err = e.message;
 check("nick chưa có lộ trình thì không bật được", /lộ trình/.test(err || ""));
 const saved = ap.setAccountSending(5, { types: ["cnv_miniapp", "cnv_sukien"], send_on: true });
 check("lưu được bật + 2 loại tin cho nick Chung", saved.send_on === true && saved.types.join() === "cnv_miniapp,cnv_sukien" && ap.loadConfig().extra_senders.find((x) => x.account_id === 5).send_on === true);
+// Tần suất theo nick
+const f5 = { cap: 6, start_hour: 9.5, end_hour: 16, gap_min_sec: 3000, gap_max_sec: 4200 };
+ap.setAccountSending(5, { freq: f5 });
+let x5 = ap.loadConfig().extra_senders.find((x) => x.account_id === 5);
+check("lưu tần suất nick Chung (trần 6, 9h30–16h, cách 50–70 phút)", x5.max_cap === 6 && x5.start_hour === 9.5 && x5.end_hour === 16 && x5.gap_min_sec === 3000 && x5.gap_max_sec === 4200);
+at("2026-12-11T10:00:00");
+check("lộ trình vẫn giới hạn: 11/12 lộ trình 10 nhưng trần nick 6 → 6", capOf(ap.loadConfig(), 5) === 6);
+at("2026-11-18T10:00:00");
+check("18/11: lộ trình 3 nhỏ hơn trần 6 → 3", capOf(ap.loadConfig(), 5) === 3);
+fake = null;
+const bad = (f) => { try { ap.setAccountSending(5, { freq: { ...f5, ...f } }); return false; } catch { return true; } };
+check("chặn giãn tin dưới 90 giây, giờ ngược, trần > 50", bad({ gap_min_sec: 30 }) && bad({ start_hour: 17, end_hour: 9 }) && bad({ cap: 80 }));
+const fp = { cap: 40, start_hour: 8, end_hour: 20, gap_min_sec: 240, gap_max_sec: 360, long_pause_every: 8, long_pause_min_sec: 300, long_pause_max_sec: 600 };
+ap.setAccountSending(1, { freq: fp });
+const c1 = ap.loadConfig();
+check("lưu tần suất nick chính vào cấu hình chung", c1.daily_cap === 40 && c1.start_hour === 8 && c1.long_pause_every === 8 && ap.senders(c1)[0].cap === 40);
+
 const st = ap.accountSettings();
 check("tab Tài khoản thấy 3 nick và 4 lựa chọn loại tin", Object.keys(st.accounts).join() === "1,3,5" && st.types.map((t) => t.key).join() === "legacy,zalominiapp,cnv_miniapp,cnv_sukien");
 

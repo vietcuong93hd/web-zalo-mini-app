@@ -51,6 +51,42 @@ document.querySelectorAll("nav button").forEach((btn) =>
 // ------------------------------------------------------------- accounts
 let accounts = [];
 
+// Tần suất gửi của từng nick: giờ dạng 08:30, giãn tin tính bằng phút.
+const toTime = (h) => `${String(Math.floor(h)).padStart(2, "0")}:${String(Math.round((h % 1) * 60)).padStart(2, "0")}`;
+const fromTime = (v) => { const [h, m] = String(v || "0:0").split(":").map(Number); return h + (m || 0) / 60; };
+const minutes = (sec) => Math.round((sec / 60) * 10) / 10;
+function freqBlock(s) {
+  const f = s.freq;
+  const inp = (k, label, val, type = "number", extra = "") => `<label>${label}<input type="${type}" data-f="${k}" value="${val}" ${extra}></label>`;
+  return `
+    <details class="freq">
+      <summary>Tần suất gửi: ${f.cap} tin/ngày · ${toTime(f.start_hour)}–${toTime(f.end_hour)} · cách ${minutes(f.gap_min_sec)}–${minutes(f.gap_max_sec)} phút</summary>
+      <div class="freq-grid">
+        ${inp("cap", s.primary ? "Số tin mỗi ngày" : "Số tin tối đa mỗi ngày", f.cap, "number", 'min="1" max="50" step="1"')}
+        ${inp("start_hour", "Bắt đầu gửi", toTime(f.start_hour), "time")}
+        ${inp("end_hour", "Ngừng gửi", toTime(f.end_hour), "time")}
+        ${inp("gap_min", "Cách nhau tối thiểu (phút)", minutes(f.gap_min_sec), "number", 'min="1.5" step="0.5"')}
+        ${inp("gap_max", "Cách nhau tối đa (phút)", minutes(f.gap_max_sec), "number", 'min="1.5" step="0.5"')}
+        ${s.primary ? `
+        ${inp("lp_every", "Nghỉ dài sau mỗi (tin)", f.long_pause_every, "number", 'min="1" step="1"')}
+        ${inp("lp_min", "Nghỉ dài tối thiểu (phút)", minutes(f.long_pause_min_sec), "number", 'min="0" step="0.5"')}
+        ${inp("lp_max", "Nghỉ dài tối đa (phút)", minutes(f.long_pause_max_sec), "number", 'min="0" step="0.5"')}` : ""}
+      </div>
+      ${s.primary ? "" : `<div class="muted">Nick mới vẫn theo lộ trình làm ấm: hôm nay tối đa ${s.ramp_cap} tin (số nhỏ hơn giữa lộ trình và ô trên).</div>`}
+      <button class="small primary" data-auto="freq-save" style="margin-top:8px">Lưu tần suất</button>
+    </details>`;
+}
+function readFreq(box) {
+  const v = (k) => box.querySelector(`[data-f="${k}"]`)?.value;
+  const f = {
+    cap: Number(v("cap")), start_hour: fromTime(v("start_hour")), end_hour: fromTime(v("end_hour")),
+    gap_min_sec: Number(v("gap_min")) * 60, gap_max_sec: Number(v("gap_max")) * 60,
+  };
+  if (v("lp_every") !== undefined)
+    Object.assign(f, { long_pause_every: Number(v("lp_every")), long_pause_min_sec: Number(v("lp_min")) * 60, long_pause_max_sec: Number(v("lp_max")) * 60 });
+  return f;
+}
+
 async function loadAccounts() {
   accounts = await api("GET", "/api/accounts");
   const ap = await api("GET", "/api/autopilot/accounts").catch(() => ({ types: [], accounts: {} }));
@@ -80,6 +116,7 @@ async function loadAccounts() {
         <div class="auto-types">${types
           .map((t) => `<label><input type="checkbox" data-auto="type" value="${esc(t.key)}" ${s.types.includes(t.key) ? "checked" : ""}> ${esc(t.label)}</label>`)
           .join("")}</div>
+        ${freqBlock(s)}
       </div>`;
   };
   list.innerHTML = accounts
@@ -112,7 +149,7 @@ $("#account-list").addEventListener(
   run(async (e) => {
     const box = e.target.closest(".auto");
     const kind = e.target.dataset.auto;
-    if (!box || !kind) return;
+    if (!box || !kind || e.target.closest(".freq")) return; // ô tần suất chỉ lưu khi bấm nút
     const id = box.dataset.id;
     try {
       if (kind === "on") {
@@ -136,6 +173,12 @@ $("#account-list").addEventListener(
 $("#account-list").addEventListener(
   "click",
   run(async (e) => {
+    if (e.target.dataset.auto === "freq-save") {
+      const box = e.target.closest(".auto");
+      await api("POST", `/api/autopilot/accounts/${box.dataset.id}`, { freq: readFreq(box) });
+      toast("Đã lưu tần suất gửi, áp dụng từ tin kế tiếp");
+      return loadAccounts();
+    }
     if (e.target.dataset.auto === "resume") {
       const id = e.target.closest(".auto").dataset.id;
       if (confirm("Cho nick này chạy lại? Nên kiểm tra nick trên điện thoại trước.")) await api("POST", `/api/autopilot/accounts/${id}/resume`);
@@ -418,10 +461,8 @@ async function apSave() {
   const d = apState;
   const body = {
     compose: d.compose, mix: d.mix, images: d.images,
-    audit_prob: d.audit_prob, service_prob: d.service_prob, daily_cap: d.daily_cap, start_hour: d.start_hour, end_hour: d.end_hour,
-    gap_min_sec: d.gap_min_sec, gap_max_sec: d.gap_max_sec,
-    long_pause_every: d.long_pause_every, long_pause_min_sec: d.long_pause_min_sec, long_pause_max_sec: d.long_pause_max_sec,
-  };
+    audit_prob: d.audit_prob, service_prob: d.service_prob,
+  }; // tần suất gửi chỉnh theo từng nick ở tab Tài khoản
   await api("POST", "/api/autopilot/config", body);
   apDirty = false;
   toast("Đã lưu kịch bản. Autopilot dùng nội dung mới từ tin kế tiếp.");
@@ -451,7 +492,7 @@ async function loadAutopilot() {
         <button class="${s.enabled ? "danger" : "primary"}" id="ap-toggle">${s.enabled ? "Tắt autopilot" : "Bật autopilot"}</button>
       </div>
       <p class="muted" style="margin:6px 0 0">${esc(d.approved_note || "")}</p>
-      <p class="muted" style="margin:4px 0 0">Mỗi tin được ghép ngẫu nhiên từ các câu bên dưới nên gần như không trùng nhau. Anh sửa trực tiếp các ô chữ, thêm/xoá câu, thêm/xoá ảnh, rồi bấm <b>Lưu thay đổi</b> ở thanh dưới cùng.</p>
+      <p class="muted" style="margin:4px 0 0">Số tin/ngày, giờ gửi và giãn tin chỉnh theo từng nick ở tab <b>Tài khoản</b>. Mỗi tin được ghép ngẫu nhiên từ các câu bên dưới nên gần như không trùng nhau. Anh sửa trực tiếp các ô chữ, thêm/xoá câu, thêm/xoá ảnh, rồi bấm <b>Lưu thay đổi</b> ở thanh dưới cùng.</p>
       <div class="ap-settings" id="ap-settings"></div>
     </div>
     <div class="ap-section">Kịch bản theo ngành</div>
@@ -469,24 +510,8 @@ async function loadAutopilot() {
   $("#ap-save").onclick = run(apSave);
   $("#ap-revert").onclick = run(async () => { await loadAutopilot(); toast("Đã hoàn tác về bản đã lưu"); });
 
-  // Cài đặt chung
-  const fields = [
-    ["daily_cap", "Trần tin mỗi ngày (tối đa 50)", 1, 1],
-    ["start_hour", "Bắt đầu gửi (giờ, vd 8.5 = 8h30)", 0.5, 1],
-    ["end_hour", "Ngừng gửi (giờ, vd 20.5)", 0.5, 1],
-    ["gap_min_sec", "Giãn tin tối thiểu (phút)", 60, 0.1],
-    ["gap_max_sec", "Giãn tin tối đa (phút)", 60, 0.1],
-    ["long_pause_every", "Nghỉ dài sau mỗi (tin)", 1, 1],
-    ["long_pause_min_sec", "Nghỉ dài tối thiểu (phút)", 60, 0.1],
-    ["long_pause_max_sec", "Nghỉ dài tối đa (phút)", 60, 0.1],
-  ];
+  // Cài đặt chung (tần suất gửi đã chuyển sang từng nick ở tab Tài khoản)
   const st = $("#ap-settings");
-  for (const [key, label, div, step] of fields) {
-    const lab = document.createElement("label");
-    lab.innerHTML = `${esc(label)}<input type="number" step="${step}" min="0" value="${apState[key] / div}">`;
-    lab.querySelector("input").addEventListener("input", (e) => { apState[key] = Number(e.target.value) * div; apMarkDirty(); });
-    st.appendChild(lab);
-  }
   const lab = document.createElement("label");
   lab.innerHTML = `Tỉ lệ tin có link kiểm tra OA (%)<input type="number" step="5" min="0" max="100" value="${Math.round(apState.audit_prob * 100)}">`;
   lab.querySelector("input").addEventListener("input", (e) => { apState.audit_prob = Number(e.target.value) / 100; apMarkDirty(); });
