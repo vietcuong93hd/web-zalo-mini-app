@@ -20,12 +20,20 @@ globalThis.Date = class extends RealDate {
 };
 
 const ap = await import("../src/autopilot.js");
-// Cấu hình thật anh Cường có thể đã bật/tắt khác: test dựng trạng thái gốc (nick phụ tắt, nick chính bộ cũ 50 tin).
+// Cấu hình thật anh Cường có thể đã đổi: test dựng trạng thái gốc cố định (nick chính bộ cũ 50 tin;
+// nick 3 loại 1 và nick 5 loại 2, cùng lộ trình chuẩn, đang tắt; chưa có nick 7), ghi vào bản sao tạm.
 const live = ap.loadConfig();
+const RAMP = [{ from: "2026-11-18", cap: 3 }, { from: "2026-11-25", cap: 5 }, { from: "2026-12-02", cap: 8 }, { from: "2026-12-11", cap: 10 }];
+const STD = { send_on: false, ramp: RAMP, max_cap: 10, start_hour: 9, end_hour: 17, gap_min_sec: 2700, gap_max_sec: 3600, skip_weekdays: [0] };
 const cfg = {
-  ...live, daily_cap: 50, primary_sender: { ...live.primary_sender, send_on: true, types: ["legacy"] },
-  extra_senders: live.extra_senders.map((x) => ({ ...x, send_on: false })),
+  ...live, daily_cap: 50, start_hour: 8.5, end_hour: 20.5, audience_extra: [],
+  primary_sender: { ...live.primary_sender, send_on: true, types: ["legacy"] },
+  extra_senders: [
+    { account_id: 3, name: "Ngọc Hân", short_name: "Hân", types: ["zalominiapp"], ...STD },
+    { account_id: 5, name: "Hoàng Chung", short_name: "Chung", types: ["cnv_miniapp"], ...STD },
+  ],
 };
+ap.saveConfig(cfg);
 let errors = 0;
 const check = (name, ok) => { console.log((ok ? "OK   " : "LỖI  ") + name); if (!ok) errors++; };
 const at = (iso) => (fake = new RealDate(iso).getTime());
@@ -135,6 +143,14 @@ fake = null;
 
 const st = ap.accountSettings();
 check("tab Tài khoản thấy 4 nick (gồm nick mới) và 4 lựa chọn loại tin", Object.keys(st.accounts).join() === "1,3,5,7" && st.types.map((t) => t.key).join() === "legacy,zalominiapp,cnv_miniapp,cnv_sukien");
+
+// Nguồn khách thêm (Google Maps): đọc chung với danh sách CNV, thiếu file thì bỏ qua
+const MAPS = path.join(tmp, "khach-maps.csv");
+const { writeFileSync } = await import("node:fs");
+writeFileSync(MAPS, "﻿ma,ten,nganh,tinh,diem,sdt,trang_thai,ghi_chu\nGM_1_nha-khoa-ha-noi,Nha khoa Thử,Nha khoa,Hà Nội,90,0912000111,chua_lien_he,x\n");
+const base = ap.allCustomers(live).length;
+const withMaps = ap.allCustomers({ ...live, audience_extra: [MAPS, path.join(tmp, "khong-co.csv")] });
+check("đọc thêm khách Maps, file thiếu thì bỏ qua", withMaps.length === base + 1 && withMaps.at(-1).ma === "GM_1_nha-khoa-ha-noi");
 
 console.log(`\n${errors} lỗi`);
 process.exit(errors ? 1 : 0);

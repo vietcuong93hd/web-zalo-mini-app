@@ -92,11 +92,17 @@ function parseCsv(text) {
   return rows.map((r) => Object.fromEntries(head.map((h, i) => [h, (r[i] ?? "").trim()])));
 }
 
-let csvCache = { file: null, mtime: 0, rows: [] };
+const csvCache = new Map(); // file → { mtime, rows }
 function loadCustomers(file) {
+  if (!existsSync(file)) return [];
   const m = statSync(file).mtimeMs;
-  if (csvCache.file !== file || csvCache.mtime !== m) csvCache = { file, mtime: m, rows: parseCsv(readFileSync(file, "utf8")) };
-  return csvCache.rows;
+  if (csvCache.get(file)?.mtime !== m) csvCache.set(file, { mtime: m, rows: parseCsv(readFileSync(file, "utf8")) });
+  return csvCache.get(file).rows;
+}
+// Danh sách khách: danh sách CNV (audience_csv) + các nguồn thêm (audience_extra, ví dụ khách lấy từ Google Maps).
+// Mọi nick dùng chung, nên nick gửi nhiều (nick chính) tự nhận nhiều khách hơn.
+export function allCustomers(cfg) {
+  return [cfg.audience_csv, ...(cfg.audience_extra || [])].filter(Boolean).flatMap(loadCustomers);
 }
 
 export function cleanName(raw) {
@@ -208,7 +214,7 @@ export function senders(cfg) {
 }
 
 function pickCandidate(cfg) {
-  const rows = loadCustomers(cfg.audience_csv);
+  const rows = allCustomers(cfg);
   const mix = cfg.mix;
   const done = new Set([
     ...db.prepare("SELECT phone FROM direct_sends").all().map((r) => r.phone),
@@ -281,7 +287,8 @@ async function tickSender(cfg, s) {
   }
 
   const name = cleanName(cand.r.ten);
-  const code = "OD-" + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
+  // Mã khách: OD-… (danh sách Odoo CNV), GM-… (khách lấy từ Google Maps)
+  const code = (cand.r.ma.startsWith("GM_") ? "GM-" : "OD-") + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
   const ref = `${code} · ${name}`.slice(0, 90);
   const typeKey = rnd(usableTypes(cfg, s));
   const def = typeDef(cfg, typeKey);
