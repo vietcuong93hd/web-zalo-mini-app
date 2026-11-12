@@ -34,7 +34,7 @@ if (cmd === "on" || cmd === "off") {
     out.nick_phu = cfg.extra_senders.map((x) => {
       const r = db.prepare("SELECT status, COUNT(*) AS n FROM autopilot_log WHERE created_at >= ? AND account_id = ? GROUP BY status").all(start.getTime(), x.account_id);
       const stopped = db.prepare("SELECT value FROM autopilot_state WHERE key = ?").get(`acc${x.account_id}:stopped`)?.value;
-      return { account_id: x.account_id, ten: x.name, hom_nay: Object.fromEntries(r.map((y) => [y.status, y.n])), da_dung: stopped || null };
+      return { account_id: x.account_id, ten: x.name, bat: x.send_on === true, loai_tin: x.types || [], hom_nay: Object.fromEntries(r.map((y) => [y.status, y.n])), da_dung: stopped || null };
     });
   }
   console.log(JSON.stringify(out, null, 2));

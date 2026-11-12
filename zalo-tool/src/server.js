@@ -117,6 +117,10 @@ app.get("/api/autopilot/preview", route((req) => autopilot.previewFor(String(req
 app.post("/api/autopilot/config", route((req) => autopilot.saveEditable(req.body || {})));
 app.post("/api/autopilot/image", route((req) => autopilot.addImage(req.body || {})));
 app.post("/api/autopilot/toggle", route((req) => autopilot.setEnabled(req.body?.enabled)));
+// Bật/tắt tự gửi và loại tin của từng nick (tab Tài khoản)
+app.get("/api/autopilot/accounts", route(() => autopilot.accountSettings()));
+app.post("/api/autopilot/accounts/:id", route((req) => autopilot.setAccountSending(id(req), req.body || {})));
+app.post("/api/autopilot/accounts/:id/resume", route((req) => autopilot.resumeSender(id(req))));
 app.get("/api/autopilot/image/:file", (req, res) => {
   const p = autopilot.imagePath(req.params.file);
   if (!p) return res.status(404).json({ error: "Không có ảnh" });

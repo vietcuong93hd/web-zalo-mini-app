@@ -28,6 +28,9 @@ CREATE TABLE IF NOT EXISTS autopilot_state (key TEXT PRIMARY KEY, value TEXT);
 // Nick đã gửi (null = các dòng trước khi có nhiều nick, đều là nick chính).
 if (!db.prepare("PRAGMA table_info(autopilot_log)").all().some((c) => c.name === "account_id"))
   db.exec("ALTER TABLE autopilot_log ADD COLUMN account_id INTEGER");
+// Loại tin đã gửi (legacy / zalominiapp / cnv_miniapp / cnv_sukien).
+if (!db.prepare("PRAGMA table_info(autopilot_log)").all().some((c) => c.name === "content_type"))
+  db.exec("ALTER TABLE autopilot_log ADD COLUMN content_type TEXT");
 
 // Nick chính (DIRECT_ACCOUNT_ID). Nick phụ khai trong autopilot.json → extra_senders, có lộ trình làm ấm riêng.
 const PRIMARY_ID = Number(process.env.DIRECT_ACCOUNT_ID || 0) || null;
@@ -114,9 +117,17 @@ function pickImage(cfg, industry) {
   return { ...img, path: path.join(cfg.images_dir, img.file) };
 }
 
-// Nick có "tracks" (mạch nội dung riêng, ví dụ chỉ mời Audit / Khởi tạo OA / Vận hành): chọn mạch theo trọng số.
-function pickTrack(sender) {
-  const tracks = (sender?.tracks || []).filter((x) => (x.weight ?? 1) > 0);
+// Loại tin (content_types trong autopilot.json): mỗi loại có lời chào, lời mời kết bạn và các mạch nội dung riêng.
+// "legacy" = bộ 50 mẫu cũ của nick chính (cfg.compose). Mỗi nick tick chọn loại trên tab Tài khoản; tick nhiều thì mỗi khách nhận ngẫu nhiên 1 loại.
+export const LEGACY = "legacy";
+const typeDef = (cfg, key) => (key === LEGACY ? null : cfg.content_types?.[key] || null);
+// Loại dùng được cho nick: đã duyệt, còn tồn tại; bộ cũ chỉ cho nick chính.
+const usableTypes = (cfg, s) =>
+  (s.types || []).filter((k) => (k === LEGACY ? s.primary : typeDef(cfg, k)?.approved === true));
+
+// Chọn mạch nội dung theo trọng số.
+function pickTrack(def) {
+  const tracks = (def?.tracks || []).filter((x) => (x.weight ?? 1) > 0);
   if (!tracks.length) return null;
   let r = Math.random() * tracks.reduce((a, x) => a + (x.weight ?? 1), 0);
   for (const x of tracks) if ((r -= x.weight ?? 1) < 0) return x;
@@ -130,25 +141,35 @@ function pickTrackImage(cfg, track) {
   return { ...pool[0], path: path.join(cfg.images_dir, pool[0].file) };
 }
 
-function compose(cfg, industry, name, img, sender = null, track = null) {
-  const c = cfg.compose;
-  const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc);
-  if (track) {
-    // Tin theo mạch riêng: chào → mở đầu → lời mời → giới thiệu ảnh → câu kết. Không chèn câu theo ngành/giá.
-    return [
-      fill(rnd(sender.greetings)), fill(rnd(track.openers)), fill(rnd(track.offer_lines)),
-      fill(rnd(track.image_lines)), fill(rnd(track.closings?.length ? track.closings : c.closings)),
-    ].join("\n\n");
+// Ảnh cho một mạch: ảnh riêng của mạch, hoặc ảnh theo ngành của khách (images_by_industry).
+function imageFor(cfg, track, industry) {
+  return track?.images_by_industry ? pickImage(cfg, industry) : track ? pickTrackImage(cfg, track) : pickImage(cfg, industry);
+}
+
+// Tên xưng trong tin: {ten}. Nick chính dùng câu chào riêng (greetings_self) nếu loại tin có.
+const selfOr = (def, s, field) => (s?.primary && def[`${field}_self`]?.length ? def[`${field}_self`] : def[field]);
+
+function compose(cfg, industry, name, img, sender = null, def = null, track = null) {
+  const ten = sender?.short_name || "";
+  const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc).replaceAll("{ten}", ten);
+  if (def && track) {
+    // Tin theo loại: chào → mở đầu (theo ngành nếu có) → lời mời → giới thiệu ảnh → câu kết.
+    const openers = Array.isArray(track.openers) ? track.openers : track.openers?.[industry] || [];
+    return [selfOr(def, sender, "greetings"), openers, track.offer_lines, track.image_lines, track.closings?.length ? track.closings : def.closings]
+      .filter((a) => a?.length).map((a) => fill(rnd(a))).join("\n\n");
   }
-  const parts = [fill(rnd(sender?.greetings?.length ? sender.greetings : c.greetings)), fill(rnd(c.openers[industry])) + " " + fill(rnd(c.image_lines))];
+  // Bộ cũ của nick chính
+  const c = cfg.compose;
+  const parts = [fill(rnd(c.greetings)), fill(rnd(c.openers[industry])) + " " + fill(rnd(c.image_lines))];
   if (Math.random() < c.audit_prob) parts.push(rnd(c.audit_lines));
   if (c.service_lines?.length && Math.random() < (c.service_prob ?? 0)) parts.push(rnd(c.service_lines));
   parts.push(rnd(c.closings));
   return parts.join("\n\n");
 }
 
-function composeFriendNote(cfg, name, sender = null) {
-  return rnd(sender?.friend_notes?.length ? sender.friend_notes : cfg.compose.friend_notes).replaceAll("{n}", name.length > 40 ? "doanh nghiệp mình" : name);
+function composeFriendNote(cfg, name, sender = null, def = null) {
+  const notes = def ? selfOr(def, sender, "friend_notes") : cfg.compose.friend_notes;
+  return rnd(notes).replaceAll("{n}", name.length > 40 ? "doanh nghiệp mình" : name).replaceAll("{ten}", sender?.short_name || "");
 }
 
 const todayLog = (where = "", ...args) =>
@@ -162,22 +183,26 @@ const sentTodayBy = (s, extra = `AND status IN ${SENT_STATUSES}`) =>
 const ymd = (d = new Date()) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 
 // Danh sách nick gửi: nick chính theo cấu hình chung, nick phụ theo lộ trình làm ấm (ramp: [{from:"YYYY-MM-DD", cap}]).
+// Bật/tắt và loại tin của từng nick do anh Cường chọn trên tab Tài khoản (send_on, types). Nick chưa có loại tin nào thì không gửi.
 export function senders(cfg) {
-  const list = [{
-    primary: true, key: "", account_id: PRIMARY_ID, name: "nick chính", cap: Math.min(cfg.daily_cap, DIRECT_DAILY_LIMIT),
+  const p = cfg.primary_sender || { send_on: true, types: [LEGACY] };
+  const main = {
+    primary: true, key: "", account_id: PRIMARY_ID, name: "nick chính", short_name: p.short_name || "",
+    send_on: p.send_on !== false, types: p.types || [LEGACY],
     start_hour: cfg.start_hour, end_hour: cfg.end_hour, gap_min_sec: cfg.gap_min_sec, gap_max_sec: cfg.gap_max_sec,
     long_pause_every: cfg.long_pause_every, long_pause_min_sec: cfg.long_pause_min_sec, long_pause_max_sec: cfg.long_pause_max_sec,
-  }];
+  };
+  main.cap = main.send_on && usableTypes(cfg, main).length ? Math.min(cfg.daily_cap, DIRECT_DAILY_LIMIT) : 0;
+  const list = [main];
   for (const x of cfg.extra_senders || []) {
     if (!x.account_id) continue;
     const today = ymd();
     const step = [...(x.ramp || [])].sort((a, b) => a.from.localeCompare(b.from)).filter((r) => r.from <= today).pop();
     const offDay = (x.skip_weekdays || []).includes(new Date().getDay());
-    list.push({
-      ...x, primary: false, key: `acc${x.account_id}:`,
-      cap: x.enabled === false || x.approved !== true || offDay ? 0 : Math.min(step?.cap ?? 0, x.max_cap ?? 10, DIRECT_DAILY_LIMIT),
-      long_pause_every: 1000, long_pause_min_sec: 0, long_pause_max_sec: 0,
-    });
+    const s = { ...x, primary: false, key: `acc${x.account_id}:`, types: x.types || [], long_pause_every: 1000, long_pause_min_sec: 0, long_pause_max_sec: 0 };
+    s.ramp_cap = Math.min(step?.cap ?? 0, x.max_cap ?? 10, DIRECT_DAILY_LIMIT); // trần theo lộ trình làm ấm, chưa tính bật/tắt
+    s.cap = x.send_on !== true || !usableTypes(cfg, s).length || offDay ? 0 : s.ramp_cap;
+    list.push(s);
   }
   return list;
 }
@@ -258,11 +283,14 @@ async function tickSender(cfg, s) {
   const name = cleanName(cand.r.ten);
   const code = "OD-" + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
   const ref = `${code} · ${name}`.slice(0, 90);
-  const track = s.primary ? null : pickTrack(s);
-  const img = track ? pickTrackImage(cfg, track) : pickImage(cfg, cand.industry);
+  const typeKey = rnd(usableTypes(cfg, s));
+  const def = typeDef(cfg, typeKey);
+  const track = def ? pickTrack(def) : null;
+  if (def && !track) { set("next_at", t + 15 * 60_000); return; }
+  const img = imageFor(cfg, track, cand.industry);
   if (!img) {
     // Bắt buộc có ảnh: không có ảnh phù hợp thì không gửi.
-    const what = track ? `mạch ${track.key} của nick ${s.name}` : `ngành ${cand.industry}`;
+    const what = track ? `loại tin ${def.label}, mạch ${track.key}` : `ngành ${cand.industry}`;
     if (getState("noimg_notified") !== new Date().toDateString()) {
       setState("noimg_notified", new Date().toDateString());
       await notify(`⚠️ Autopilot: ${what} chưa có ảnh minh hoạ nên không gửi. Cần bổ sung ảnh.`);
@@ -270,8 +298,8 @@ async function tickSender(cfg, s) {
     set("next_at", t + 15 * 60_000);
     return;
   }
-  const message = compose(cfg, cand.industry, name, img, s.primary ? null : s, track);
-  const friend_note = composeFriendNote(cfg, name, s.primary ? null : s);
+  const message = compose(cfg, cand.industry, name, img, s, def, track);
+  const friend_note = composeFriendNote(cfg, name, s, def);
 
   let res;
   try {
@@ -284,8 +312,8 @@ async function tickSender(cfg, s) {
   }
 
   const status = res.status;
-  db.prepare("INSERT INTO autopilot_log (phone, ref, industry, status, error, created_at, account_id) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
-    cand.phone, ref, cand.industry, status, res.error || null, now(), s.account_id ?? null
+  db.prepare("INSERT INTO autopilot_log (phone, ref, industry, status, error, created_at, account_id, content_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
+    cand.phone, ref, cand.industry, status, res.error || null, now(), s.account_id ?? null, typeKey
   );
   const sentLike = ["message", "friend_request+message", "friend_request"].includes(status);
   if (sentLike) setState(`img:${img.file}`, now());
@@ -370,10 +398,58 @@ export function preview(industry = null) {
 }
 
 // Ghép tin cho một nick cụ thể (dùng trong scripts/test-autopilot-senders.js), không gửi gì.
-export function composeForTest(cfg, industry, name, img, sender, track = null) {
-  return { message: compose(cfg, industry, name, img, sender, track), friend_note: composeFriendNote(cfg, name, sender) };
+export function composeForTest(cfg, industry, name, img, sender, def = null, track = null) {
+  return { message: compose(cfg, industry, name, img, sender, def, track), friend_note: composeFriendNote(cfg, name, sender, def) };
 }
-export { pickTrack };
+export { pickTrack, usableTypes, imageFor };
+
+// ── Tab Tài khoản: bật/tắt và chọn loại tin cho từng nick ──
+const hhmm = (h) => `${Math.floor(h)}h${h % 1 ? String(Math.round((h % 1) * 60)).padStart(2, "0") : ""}`; // 8.5 → 8h30
+export function accountSettings() {
+  const cfg = loadConfig();
+  if (!cfg) return { types: [], accounts: {} };
+  const types = [
+    { key: LEGACY, label: "Bộ cũ đã duyệt (50 mẫu)", primary_only: true },
+    ...Object.entries(cfg.content_types || {}).filter(([, d]) => d.approved === true).map(([key, d]) => ({ key, label: d.label })),
+  ];
+  const accounts = {};
+  for (const s of senders(cfg)) {
+    if (!s.account_id) continue;
+    accounts[s.account_id] = {
+      primary: s.primary, send_on: s.primary ? s.send_on : s.send_on === true, types: s.types, cap: s.cap,
+      ramp_cap: s.primary ? s.cap : s.ramp_cap, sent_today: sentTodayBy(s), hours: `${hhmm(s.start_hour)}–${hhmm(s.end_hour)}`,
+      stopped: s.primary ? null : getState(s.key + "stopped"), note: s.primary ? null : s.note || null,
+    };
+  }
+  return { autopilot_on: !!cfg.enabled, types, accounts };
+}
+
+export function setAccountSending(accountId, { send_on, types }) {
+  const cfg = loadConfig();
+  if (!cfg) throw new Error("Chưa có cấu hình chiến dịch");
+  const id = Number(accountId);
+  const isPrimary = id === PRIMARY_ID;
+  const x = isPrimary ? (cfg.primary_sender ||= { send_on: true, types: [LEGACY] }) : (cfg.extra_senders || []).find((e) => e.account_id === id);
+  if (!x) throw new Error("Nick này chưa có lộ trình làm ấm nên chưa gửi tự động được. Nhờ Claude thiết lập trước.");
+  if (types !== undefined) {
+    if (!Array.isArray(types)) throw new Error("Loại tin không hợp lệ");
+    const ok = types.filter((k) => (k === LEGACY ? isPrimary : cfg.content_types?.[k]?.approved === true));
+    if (ok.length !== types.length) throw new Error("Có loại tin chưa được duyệt hoặc không dùng cho nick này");
+    x.types = [...new Set(ok)];
+  }
+  if (send_on !== undefined) {
+    if (send_on && !(x.types || []).length) throw new Error("Chọn ít nhất 1 loại tin trước khi bật");
+    x.send_on = !!send_on;
+  }
+  saveConfig(cfg);
+  return accountSettings().accounts[id];
+}
+
+// Nick phụ đã tự dừng vì an toàn (bị chặn / 2 lỗi): anh Cường xem xong thì cho chạy lại.
+export function resumeSender(accountId) {
+  db.prepare("DELETE FROM autopilot_state WHERE key = ?").run(`acc${Number(accountId)}:stopped`);
+  return { ok: true };
+}
 
 // ── Dữ liệu cho tab "Kịch bản gửi tin" của tool ──
 export function overview() {

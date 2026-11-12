@@ -53,11 +53,35 @@ let accounts = [];
 
 async function loadAccounts() {
   accounts = await api("GET", "/api/accounts");
+  const ap = await api("GET", "/api/autopilot/accounts").catch(() => ({ types: [], accounts: {} }));
   const list = $("#account-list");
   if (!accounts.length) {
     list.innerHTML = `<div class="empty">Chưa có tài khoản nào. Bấm "Thêm tài khoản" và quét QR bằng app Zalo.</div>`;
     return;
   }
+  // Khối tự gửi: nút bật/tắt + ô chọn loại tin của từng nick
+  const autoBlock = (a) => {
+    const s = ap.accounts?.[a.id];
+    if (!s) return `<div class="auto muted">Tự gửi: nick chưa có lộ trình làm ấm.</div>`;
+    const types = ap.types.filter((t) => !t.primary_only || s.primary);
+    const info = !ap.autopilot_on
+      ? "Autopilot chung đang TẮT (tab Kịch bản gửi tin)"
+      : s.send_on
+        ? `Hôm nay ${s.sent_today}/${s.cap} tin · ${s.hours}${!s.primary && s.cap === 0 && s.ramp_cap === 0 ? " · chưa tới ngày gửi theo lộ trình làm ấm" : ""}`
+        : `Đang tắt · trần hôm nay theo lộ trình: ${s.ramp_cap} tin`;
+    return `
+      <div class="auto" data-id="${a.id}">
+        <div class="auto-head">
+          <label class="switch"><input type="checkbox" data-auto="on" ${s.send_on ? "checked" : ""}><span></span></label>
+          <b>Tự gửi ${s.send_on ? "BẬT" : "TẮT"}</b>
+        </div>
+        <div class="muted small-text">${esc(info)}</div>
+        ${s.stopped ? `<div class="warn">⛔ Đã tự dừng vì an toàn (${esc(s.stopped)}). <button class="small" data-auto="resume">Cho chạy lại</button></div>` : ""}
+        <div class="auto-types">${types
+          .map((t) => `<label><input type="checkbox" data-auto="type" value="${esc(t.key)}" ${s.types.includes(t.key) ? "checked" : ""}> ${esc(t.label)}</label>`)
+          .join("")}</div>
+      </div>`;
+  };
   list.innerHTML = accounts
     .map(
       (a) => `
@@ -70,6 +94,7 @@ async function loadAccounts() {
         <div><b>${a.contact_count}</b>bạn bè</div>
         <div><b>${a.sent_today}</b>tin đã gửi hôm nay</div>
       </div>
+      ${autoBlock(a)}
       <div class="actions">
         <button class="small" data-act="sync">Đồng bộ bạn bè</button>
         <button class="small" data-act="reconnect">Kết nối lại</button>
@@ -81,6 +106,43 @@ async function loadAccounts() {
     .join("");
 }
 
+// Bật/tắt tự gửi, đổi loại tin, cho nick đã dừng chạy lại
+$("#account-list").addEventListener(
+  "change",
+  run(async (e) => {
+    const box = e.target.closest(".auto");
+    const kind = e.target.dataset.auto;
+    if (!box || !kind) return;
+    const id = box.dataset.id;
+    try {
+      if (kind === "on") {
+        const nick = accounts.find((a) => String(a.id) === id)?.name || "";
+        if (e.target.checked && !confirm(`Bật tự gửi tin cho nick ${nick}? Tool sẽ tự nhắn khách theo các loại tin đã tick.`)) {
+          e.target.checked = false;
+          return;
+        }
+        await api("POST", `/api/autopilot/accounts/${id}`, { send_on: e.target.checked });
+        toast(e.target.checked ? `Đã bật tự gửi cho ${nick}` : `Đã tắt tự gửi cho ${nick}`);
+      } else if (kind === "type") {
+        const types = [...box.querySelectorAll('input[data-auto="type"]:checked')].map((i) => i.value);
+        await api("POST", `/api/autopilot/accounts/${id}`, types.length ? { types } : { types, send_on: false });
+        toast(types.length ? "Đã lưu loại tin" : "Không còn loại tin nào nên đã tắt tự gửi");
+      }
+    } finally {
+      loadAccounts();
+    }
+  })
+);
+$("#account-list").addEventListener(
+  "click",
+  run(async (e) => {
+    if (e.target.dataset.auto === "resume") {
+      const id = e.target.closest(".auto").dataset.id;
+      if (confirm("Cho nick này chạy lại? Nên kiểm tra nick trên điện thoại trước.")) await api("POST", `/api/autopilot/accounts/${id}/resume`);
+      return loadAccounts();
+    }
+  })
+);
 $("#account-list").addEventListener(
   "click",
   run(async (e) => {
