@@ -235,17 +235,18 @@
     },
     {
       "target_date": "2026-11-14",
-      "slug": "ban-giao-van-hanh-zalo-oa-sau-setup",
-      "working_title": "Bàn giao vận hành Zalo OA sau setup: doanh nghiệp cần nhận những gì?",
-      "focus_keyword": "bàn giao setup zalo oa",
-      "status": "planned",
+      "slug": "phan-quyen-zalo-oa-khi-thue-setup",
+      "working_title": "Thuê setup Zalo OA: phân quyền và thu hồi quyền thế nào?",
+      "focus_keyword": "phân quyền zalo oa khi thuê setup",
+      "status": "published",
       "service_id": "oa_setup",
       "service_name": "Khởi Tạo Zalo OA",
       "service_url": "/#services",
-      "buyer_problem": "doanh nghiệp cần đội nội bộ tự vận hành sau thiết lập",
+      "buyer_problem": "Doanh nghiệp thuê setup OA cần kiểm soát quyền của bên ngoài và tự vận hành khi kết thúc",
       "cta": "Tư vấn setup và bàn giao OA",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Đề tài bàn giao chung trùng một phần ý định với bài dich-vu-khoi-tao-zalo-oa-ban-giao ngày 03/11. Chuyển sang quyết định cấp và kết thúc quyền của bên setup, có checklist riêng."
     },
     {
       "target_date": "2026-11-15",
