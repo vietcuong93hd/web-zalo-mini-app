@@ -148,9 +148,16 @@ check("tab Tài khoản thấy 4 nick (gồm nick mới) và 4 lựa chọn lo�
 const MAPS = path.join(tmp, "khach-maps.csv");
 const { writeFileSync } = await import("node:fs");
 writeFileSync(MAPS, "﻿ma,ten,nganh,tinh,diem,sdt,trang_thai,ghi_chu\nGM_1_nha-khoa-ha-noi,Nha khoa Thử,Nha khoa,Hà Nội,90,0912000111,chua_lien_he,x\n");
-const base = ap.allCustomers(live).length;
+const base = ap.allCustomers({ ...live, audience_extra: [] }).length;
 const withMaps = ap.allCustomers({ ...live, audience_extra: [MAPS, path.join(tmp, "khong-co.csv")] });
 check("đọc thêm khách Maps, file thiếu thì bỏ qua", withMaps.length === base + 1 && withMaps.at(-1).ma === "GM_1_nha-khoa-ha-noi");
+
+// Khách có cột loai_tin (danh sách chuỗi F&B): chỉ nick gửi được loại đó mới nhận
+const FNB = path.join(tmp, "khach-maps-fnb.csv");
+writeFileSync(FNB, "﻿ma,ten,nganh,tinh,diem,sdt,trang_thai,loai_tin,ghi_chu\nGM_1001_fnb-ha-noi,Lẩu Thử,F&B,Hà Nội,999,0912000222,chua_lien_he,cnv_miniapp,x\n");
+const fcfg = { ...live, audience_extra: [FNB] };
+check("khách F&B gắn cnv_miniapp không đến nick chỉ gửi zalominiapp", ap.pickCandidate(fcfg, ["zalominiapp"])?.r.ma !== "GM_1001_fnb-ha-noi");
+check("khách F&B gắn cnv_miniapp đến nick có loại cnv_miniapp", ap.pickCandidate(fcfg, ["cnv_sukien", "cnv_miniapp"])?.r.ma === "GM_1001_fnb-ha-noi");
 
 console.log(`\n${errors} lỗi`);
 process.exit(errors ? 1 : 0);

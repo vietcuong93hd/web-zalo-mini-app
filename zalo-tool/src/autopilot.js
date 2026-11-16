@@ -213,7 +213,8 @@ export function senders(cfg) {
   return list;
 }
 
-function pickCandidate(cfg) {
+// allowed: loại tin nick này gửi được. Khách có cột loai_tin (vd danh sách chuỗi F&B chỉ nhận tin Mini App CNV) chỉ đến nick có loại đó.
+function pickCandidate(cfg, allowed = null) {
   const rows = allCustomers(cfg);
   const mix = cfg.mix;
   const done = new Set([
@@ -229,6 +230,7 @@ function pickCandidate(cfg) {
     let best = null;
     for (const r of rows) {
       if (r.nganh !== industry || r.trang_thai !== "chua_lien_he") continue;
+      if (allowed && r.loai_tin && !allowed.includes(r.loai_tin)) continue;
       const phone = normalizePhone(r.sdt);
       if (!phone || done.has(phone) || !/^84(3|5|7|8|9)\d{8}$/.test(phone)) continue; // chỉ số di động VN
       const score = Number(r.diem || 0);
@@ -276,7 +278,8 @@ async function tickSender(cfg, s) {
   if (t < Number(st("next_at", 0)) || t < Number(st("paused_until", 0))) return;
   if (sentTodayBy(s) >= s.cap) return;
 
-  const cand = pickCandidate(cfg);
+  const allowed = usableTypes(cfg, s);
+  const cand = pickCandidate(cfg, allowed);
   if (!cand) {
     if (getState("empty_notified") !== String(new Date().toDateString())) {
       setState("empty_notified", new Date().toDateString());
@@ -290,7 +293,7 @@ async function tickSender(cfg, s) {
   // Mã khách: OD-… (danh sách Odoo CNV), GM-… (khách lấy từ Google Maps)
   const code = (cand.r.ma.startsWith("GM_") ? "GM-" : "OD-") + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
   const ref = `${code} · ${name}`.slice(0, 90);
-  const typeKey = rnd(usableTypes(cfg, s));
+  const typeKey = cand.r.loai_tin && allowed.includes(cand.r.loai_tin) ? cand.r.loai_tin : rnd(allowed);
   const def = typeDef(cfg, typeKey);
   const track = def ? pickTrack(def) : null;
   if (def && !track) { set("next_at", t + 15 * 60_000); return; }
@@ -408,7 +411,7 @@ export function preview(industry = null) {
 export function composeForTest(cfg, industry, name, img, sender, def = null, track = null) {
   return { message: compose(cfg, industry, name, img, sender, def, track), friend_note: composeFriendNote(cfg, name, sender, def) };
 }
-export { pickTrack, usableTypes, imageFor };
+export { pickTrack, usableTypes, imageFor, pickCandidate };
 
 // ── Tab Tài khoản: bật/tắt và chọn loại tin cho từng nick ──
 const hhmm = (h) => `${Math.floor(h)}h${h % 1 ? String(Math.round((h % 1) * 60)).padStart(2, "0") : ""}`; // 8.5 → 8h30
