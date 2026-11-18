@@ -293,16 +293,17 @@
     {
       "target_date": "2026-11-18",
       "slug": "soi-kham-zalo-oa-hay-mini-app",
-      "working_title": "Nên soi khám Zalo OA hay Mini App trước: chọn đúng phạm vi audit",
-      "focus_keyword": "soi khám zalo oa mini app",
-      "status": "planned",
+      "working_title": "Soi khám Zalo OA hay Mini App trước? Cách chọn phạm vi",
+      "focus_keyword": "soi khám Zalo OA hay Mini App",
+      "status": "published",
       "service_id": "audit_zalo",
       "service_name": "Soi Khám Zalo",
       "service_url": "/#services",
       "buyer_problem": "doanh nghiệp có cả OA và Mini App cần chọn nơi bắt đầu",
       "cta": "Tư vấn chọn phạm vi soi khám",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Giữ chủ đề trong lịch, tập trung quyết định chọn phạm vi OA, Mini App hay bước bàn giao CRM bằng một hành trình thử; khác bài audit OA tổng quát, audit đăng ký Mini App và cấu trúc báo cáo đã có."
     },
     {
       "target_date": "2026-11-19",
