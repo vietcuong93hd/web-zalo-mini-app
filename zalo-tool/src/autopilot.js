@@ -128,8 +128,13 @@ function pickImage(cfg, industry) {
 export const LEGACY = "legacy";
 const typeDef = (cfg, key) => (key === LEGACY ? null : cfg.content_types?.[key] || null);
 // Loại dùng được cho nick: đã duyệt, còn tồn tại; bộ cũ chỉ cho nick chính.
+// Loại có "until" (vd tin theo dịp Mega Fest) hết hạn sau ngày đó; loại "only_tagged" chỉ gửi cho khách có cột loai_tin trùng.
 const usableTypes = (cfg, s) =>
-  (s.types || []).filter((k) => (k === LEGACY ? s.primary : typeDef(cfg, k)?.approved === true));
+  (s.types || []).filter((k) => {
+    if (k === LEGACY) return s.primary;
+    const d = typeDef(cfg, k);
+    return d?.approved === true && !(d.until && ymd() > d.until);
+  });
 
 // Chọn mạch nội dung theo trọng số.
 function pickTrack(def) {
@@ -231,6 +236,7 @@ function pickCandidate(cfg, allowed = null) {
     for (const r of rows) {
       if (r.nganh !== industry || r.trang_thai !== "chua_lien_he") continue;
       if (allowed && r.loai_tin && !allowed.includes(r.loai_tin)) continue;
+      if (allowed && !r.loai_tin && !allowed.some((k) => !typeDef(cfg, k)?.only_tagged)) continue; // nick chỉ có loại theo dịp: không lấy khách chung
       const phone = normalizePhone(r.sdt);
       if (!phone || done.has(phone) || !/^84(3|5|7|8|9)\d{8}$/.test(phone)) continue; // chỉ số di động VN
       const score = Number(r.diem || 0);
@@ -293,7 +299,8 @@ async function tickSender(cfg, s) {
   // Mã khách: OD-… (danh sách Odoo CNV), GM-… (khách lấy từ Google Maps)
   const code = (cand.r.ma.startsWith("GM_") ? "GM-" : "OD-") + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
   const ref = `${code} · ${name}`.slice(0, 90);
-  const typeKey = cand.r.loai_tin && allowed.includes(cand.r.loai_tin) ? cand.r.loai_tin : rnd(allowed);
+  const general = allowed.filter((k) => !typeDef(cfg, k)?.only_tagged);
+  const typeKey = cand.r.loai_tin && allowed.includes(cand.r.loai_tin) ? cand.r.loai_tin : rnd(general);
   const def = typeDef(cfg, typeKey);
   const track = def ? pickTrack(def) : null;
   if (def && !track) { set("next_at", t + 15 * 60_000); return; }

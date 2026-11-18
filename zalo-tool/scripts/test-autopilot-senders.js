@@ -142,7 +142,7 @@ check("nick mới từ 19/11: 3 tin", capOf(ap.loadConfig(), 7) === 3);
 fake = null;
 
 const st = ap.accountSettings();
-check("tab Tài khoản thấy 4 nick (gồm nick mới) và 4 lựa chọn loại tin", Object.keys(st.accounts).join() === "1,3,5,7" && st.types.map((t) => t.key).join() === "legacy,zalominiapp,cnv_miniapp,cnv_sukien");
+check("tab Tài khoản thấy 4 nick (gồm nick mới) và đủ các loại tin chính", Object.keys(st.accounts).join() === "1,3,5,7" && st.types.map((t) => t.key).slice(0, 4).join() === "legacy,zalominiapp,cnv_miniapp,cnv_sukien");
 
 // Nguồn khách thêm (Google Maps): đọc chung với danh sách CNV, thiếu file thì bỏ qua
 const MAPS = path.join(tmp, "khach-maps.csv");
@@ -158,6 +158,15 @@ writeFileSync(FNB, "﻿ma,ten,nganh,tinh,diem,sdt,trang_thai,loai_tin,ghi_chu\nG
 const fcfg = { ...live, audience_extra: [FNB] };
 check("khách F&B gắn cnv_miniapp không đến nick chỉ gửi zalominiapp", ap.pickCandidate(fcfg, ["zalominiapp"])?.r.ma !== "GM_1001_fnb-ha-noi");
 check("khách F&B gắn cnv_miniapp đến nick có loại cnv_miniapp", ap.pickCandidate(fcfg, ["cnv_sukien", "cnv_miniapp"])?.r.ma === "GM_1001_fnb-ha-noi");
+
+// Loại tin theo dịp (only_tagged + until): chỉ cho khách gắn đúng loại, hết hạn thì thôi gửi
+const HP = path.join(tmp, "khach-hp.csv");
+writeFileSync(HP, "﻿ma,ten,nganh,tinh,diem,sdt,trang_thai,loai_tin,ghi_chu\nGM_2001_fnb-hai-phong,Quán Thử HP,F&B,Hải Phòng,998,0912000333,chua_lien_he,dip_thu,x\n");
+const dip = { ...live.content_types.cnv_miniapp, only_tagged: true, until: "2099-12-31" };
+const hcfg = { ...live, audience_extra: [HP], content_types: { ...live.content_types, dip_thu: dip } };
+check("khách gắn loại theo dịp đến nick có loại đó", ap.pickCandidate(hcfg, ["cnv_miniapp", "dip_thu"])?.r.ma === "GM_2001_fnb-hai-phong");
+check("nick chỉ có loại theo dịp không lấy khách chung", (() => { const c = ap.pickCandidate(hcfg, ["dip_thu"]); return !c || c.r.loai_tin === "dip_thu"; })());
+check("loại theo dịp hết hạn thì không dùng được", ap.usableTypes({ ...hcfg, content_types: { ...hcfg.content_types, dip_thu: { ...dip, until: "2000-01-01" } } }, { types: ["dip_thu"] }).length === 0);
 
 console.log(`\n${errors} lỗi`);
 process.exit(errors ? 1 : 0);
