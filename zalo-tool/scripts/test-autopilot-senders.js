@@ -166,6 +166,11 @@ const dip = { ...live.content_types.cnv_miniapp, only_tagged: true, until: "2099
 const hcfg = { ...live, audience_extra: [HP], content_types: { ...live.content_types, dip_thu: dip } };
 check("khách gắn loại theo dịp đến nick có loại đó", ap.pickCandidate(hcfg, ["cnv_miniapp", "dip_thu"])?.r.ma === "GM_2001_fnb-hai-phong");
 check("nick chỉ có loại theo dịp không lấy khách chung", (() => { const c = ap.pickCandidate(hcfg, ["dip_thu"]); return !c || c.r.loai_tin === "dip_thu"; })());
+// Loại tin riêng ngành (industries): khách đúng ngành ưu tiên loại riêng, khách ngành khác không nhận
+const nganh = { ...live.content_types.cnv_miniapp, industries: ["F&B"] };
+const icfg = { ...live, audience_extra: [], content_types: { ...live.content_types, rieng_fnb: nganh }, mix: { "Bán lẻ": 1 } };
+check("nick chỉ có loại riêng F&B không lấy khách Bán lẻ", !ap.pickCandidate(icfg, ["rieng_fnb"]));
+check("nick có loại chung vẫn lấy khách Bán lẻ", !!ap.pickCandidate(icfg, ["rieng_fnb", "cnv_miniapp"]));
 check("loại theo dịp hết hạn thì không dùng được", ap.usableTypes({ ...hcfg, content_types: { ...hcfg.content_types, dip_thu: { ...dip, until: "2000-01-01" } } }, { types: ["dip_thu"] }).length === 0);
 
 console.log(`\n${errors} lỗi`);

@@ -136,6 +136,17 @@ const usableTypes = (cfg, s) =>
     return d?.approved === true && !(d.until && ymd() > d.until);
   });
 
+// Loại tin cho khách chưa gắn loai_tin: bỏ loại only_tagged; loại có "industries" (vd bộ kịch bản riêng F&B) chỉ dùng cho ngành đó
+// và được ưu tiên hơn loại chung khi khách đúng ngành.
+function typesForIndustry(cfg, allowed, industry) {
+  const ok = allowed.filter((k) => {
+    const d = typeDef(cfg, k);
+    return !d?.only_tagged && (!d?.industries || d.industries.includes(industry));
+  });
+  const dedicated = ok.filter((k) => typeDef(cfg, k)?.industries?.includes(industry));
+  return dedicated.length ? dedicated : ok;
+}
+
 // Chọn mạch nội dung theo trọng số.
 function pickTrack(def) {
   const tracks = (def?.tracks || []).filter((x) => (x.weight ?? 1) > 0);
@@ -236,7 +247,7 @@ function pickCandidate(cfg, allowed = null) {
     for (const r of rows) {
       if (r.nganh !== industry || r.trang_thai !== "chua_lien_he") continue;
       if (allowed && r.loai_tin && !allowed.includes(r.loai_tin)) continue;
-      if (allowed && !r.loai_tin && !allowed.some((k) => !typeDef(cfg, k)?.only_tagged)) continue; // nick chỉ có loại theo dịp: không lấy khách chung
+      if (allowed && !r.loai_tin && !typesForIndustry(cfg, allowed, industry).length) continue; // nick không có loại tin nào hợp khách này
       const phone = normalizePhone(r.sdt);
       if (!phone || done.has(phone) || !/^84(3|5|7|8|9)\d{8}$/.test(phone)) continue; // chỉ số di động VN
       const score = Number(r.diem || 0);
@@ -299,8 +310,7 @@ async function tickSender(cfg, s) {
   // Mã khách: OD-… (danh sách Odoo CNV), GM-… (khách lấy từ Google Maps)
   const code = (cand.r.ma.startsWith("GM_") ? "GM-" : "OD-") + ((cand.r.ma.match(/_(\d+)_/) || cand.r.ma.match(/(\d+)/) || [])[1] || cand.r.ma);
   const ref = `${code} · ${name}`.slice(0, 90);
-  const general = allowed.filter((k) => !typeDef(cfg, k)?.only_tagged);
-  const typeKey = cand.r.loai_tin && allowed.includes(cand.r.loai_tin) ? cand.r.loai_tin : rnd(general);
+  const typeKey = cand.r.loai_tin && allowed.includes(cand.r.loai_tin) ? cand.r.loai_tin : rnd(typesForIndustry(cfg, allowed, cand.industry));
   const def = typeDef(cfg, typeKey);
   const track = def ? pickTrack(def) : null;
   if (def && !track) { set("next_at", t + 15 * 60_000); return; }
