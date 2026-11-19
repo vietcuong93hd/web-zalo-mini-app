@@ -308,16 +308,17 @@
     {
       "target_date": "2026-11-19",
       "slug": "tu-van-ke-hoach-tich-hop-pos-mini-app",
-      "working_title": "Tư vấn kế hoạch tích hợp POS–Mini App trước khi chốt phạm vi dự án",
+      "working_title": "Tư vấn tích hợp POS Mini App: kiểm chứng trước đầu tư",
       "focus_keyword": "tư vấn tích hợp pos mini app",
-      "status": "planned",
+      "status": "published",
       "service_id": "miniapp_plan",
       "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
       "service_url": "/#services",
       "buyer_problem": "doanh nghiệp cần đánh giá phụ thuộc kết nối trước đầu tư",
       "cta": "Tư vấn phạm vi tích hợp trong kế hoạch Mini App",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Giữ đề tài trong lịch nhưng tập trung quyết định trước đầu tư bằng bằng chứng khả thi và sổ phụ thuộc; không lặp lại hướng dẫn đồng bộ dữ liệu POS hoặc review proposal tổng quát đã có."
     },
     {
       "target_date": "2026-11-20",
