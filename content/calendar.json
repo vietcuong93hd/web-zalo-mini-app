@@ -323,16 +323,17 @@
     {
       "target_date": "2026-11-20",
       "slug": "setup-zalo-oa-kich-ban-cham-soc-sau-mua",
-      "working_title": "Thuê setup Zalo OA chăm sóc sau mua: chuẩn bị dữ liệu và người vận hành",
+      "working_title": "Setup Zalo OA chăm sóc sau mua: tránh bỏ sót yêu cầu",
       "focus_keyword": "dịch vụ setup zalo oa chăm sóc khách hàng",
-      "status": "planned",
+      "status": "published",
       "service_id": "oa_setup",
       "service_name": "Khởi Tạo Zalo OA",
       "service_url": "/#services",
       "buyer_problem": "doanh nghiệp cần thuê thiết lập quy trình sau mua",
       "cta": "Tư vấn setup OA chăm sóc sau mua",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Giữ chủ đề setup sau mua, tập trung một khách nhiều đơn/nhiều yêu cầu và giới hạn nhãn quy trình theo khách; khác bài menu–tag–auto-reply và lịch hẹn đã có."
     },
     {
       "target_date": "2026-11-21",
