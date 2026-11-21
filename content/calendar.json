@@ -338,16 +338,17 @@
     {
       "target_date": "2026-11-21",
       "slug": "audit-zalo-oa-truoc-chien-dich-cao-diem",
-      "working_title": "Soi khám Zalo OA trước chiến dịch cao điểm: ưu tiên vấn đề nào?",
+      "working_title": "Soi khám Zalo OA trước chiến dịch: chạy, sửa hay hoãn?",
       "focus_keyword": "soi khám zalo oa trước chiến dịch",
-      "status": "planned",
+      "status": "published",
       "service_id": "audit_zalo",
       "service_name": "Soi Khám Zalo",
       "service_url": "/#services",
       "buyer_problem": "doanh nghiệp đã có OA sắp chạy chiến dịch mới",
       "cta": "Đăng ký soi khám OA trước chiến dịch",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Giữ đề tài trong lịch, tập trung quyết định mức sẵn sàng trước giờ chạy và kiểm tra lại khi đổi ưu đãi; khác bài audit trước tăng ngân sách và audit OA tổng quát."
     },
     {
       "target_date": "2026-11-22",
