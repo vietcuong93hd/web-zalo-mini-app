@@ -353,16 +353,17 @@
     {
       "target_date": "2026-11-22",
       "slug": "tu-van-review-wireframe-demo-mini-app",
-      "working_title": "Tư vấn review wireframe và demo Mini App trước khi xây chính thức",
+      "working_title": "Review wireframe Mini App: kiểm tra gì trước khi xây?",
       "focus_keyword": "review wireframe mini app",
-      "status": "planned",
+      "status": "published",
       "service_id": "miniapp_plan",
       "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
       "service_url": "/#services",
       "buyer_problem": "doanh nghiệp đã có demo cần rà sự phù hợp nghiệp vụ",
       "cta": "Tư vấn review demo trong kế hoạch Mini App",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Giữ chủ đề trong lịch, tập trung review theo trạng thái khách mới/quay lại và lựa chọn đã lưu, chuyển nhận xét thành tiêu chí; khác bài review proposal tổng quát và kế hoạch đặt bàn đã có."
     },
     {
       "target_date": "2026-11-23",
