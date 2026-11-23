@@ -368,16 +368,17 @@
     {
       "target_date": "2026-11-23",
       "slug": "tu-setup-hay-thue-khoi-tao-zalo-oa",
-      "working_title": "Tự setup hay thuê khởi tạo Zalo OA: so sánh theo nguồn lực vận hành",
+      "working_title": "Tự setup hay thuê Zalo OA: chọn theo nguồn lực nào?",
       "focus_keyword": "tự setup hay thuê zalo oa",
-      "status": "planned",
+      "status": "published",
       "service_id": "oa_setup",
       "service_name": "Khởi Tạo Zalo OA",
       "service_url": "/#services",
       "buyer_problem": "doanh nghiệp cân nhắc tự làm và thuê dịch vụ setup",
       "cta": "Tư vấn lựa chọn phạm vi khởi tạo OA",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Giữ chủ đề trong lịch, so sánh tự làm/thuê một phần/thuê theo phạm vi bằng phép thử nguồn lực và tổng công việc; khác bài mô tả dịch vụ, phân quyền và kiểm tra bàn giao đã có."
     },
     {
       "target_date": "2026-11-24",
