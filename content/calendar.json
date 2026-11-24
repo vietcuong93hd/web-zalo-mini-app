@@ -383,16 +383,17 @@
     {
       "target_date": "2026-11-24",
       "slug": "tu-van-mini-app-mvp-truoc-dau-tu",
-      "working_title": "Tư vấn Mini App theo giai đoạn: chọn phạm vi MVP trước khi đầu tư",
+      "working_title": "Tư vấn Mini App MVP: chốt phạm vi trước khi đầu tư",
       "focus_keyword": "tư vấn kế hoạch mini app mvp",
-      "status": "planned",
+      "status": "published",
       "service_id": "miniapp_plan",
       "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
       "service_url": "/#services",
       "buyer_problem": "doanh nghiệp cần kiểm soát phạm vi đầu tư phiên bản đầu",
       "cta": "Tư vấn kế hoạch Mini App theo giai đoạn",
       "intent": "commercial_investigation",
-      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case."
+      "editorial_goal": "Giúp khách xác định có phù hợp thuê dịch vụ, phạm vi cần trao đổi và đăng ký tư vấn; nội dung thực dụng, không bịa cam kết hoặc case.",
+      "selection_reason": "Giữ đề tài đã lên lịch, đi sâu quyết định ranh giới MVP bằng ba nhóm giữ, thủ công có kiểm soát và hoãn có điều kiện. Ví dụ yêu cầu tư vấn sản phẩm phân biệt với lộ trình 90 ngày, checklist yêu cầu, review proposal và bài loyalty theo ngành đã có."
     },
     {
       "target_date": "2026-11-25",
