@@ -409,6 +409,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người duyệt dự án xác định phạm vi tư vấn, dữ liệu cần đối chiếu và tiêu chí nghiệm thu. Phân biệt tư vấn trước đầu tư với phạm vi xây dựng CDP. Không dùng vị trí và impressions đơn lẻ làm dự báo traffic.",
       "selection_reason": "Giữ đề tài lịch, tập trung hợp đồng dữ liệu và quan hệ người–tổ chức khi liên kết CDP, OA, Mini App; có nghiệm thu ghép sai, gửi lại và đổi người đại diện, khác bài phạm vi MVP, POS và setup OA với data cũ."
+    },
+    {
+      "target_date": "2026-11-26",
+      "slug": "tu-van-mini-app-bao-hanh-dien-tu",
+      "working_title": "Tư vấn Mini App bảo hành điện tử trước khi đầu tư",
+      "focus_keyword": "tư vấn mini app bảo hành điện tử",
+      "status": "published",
+      "service_id": "miniapp_plan",
+      "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
+      "service_url": "/#services",
+      "buyer_problem": "Nhà sản xuất và thương hiệu cần chốt căn cứ sản phẩm, trạng thái và trách nhiệm bảo hành trước khi thuê phát triển Mini App",
+      "cta": "Tư vấn kế hoạch Mini App bảo hành điện tử",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người duyệt dự án chốt phạm vi tư vấn, đầu vào và tiêu chí nghiệm thu cho luồng đăng ký sản phẩm; không bịa chính sách bảo hành.",
+      "selection_reason": "Lịch đã hết ngày 25/11. Bổ sung ý định mua tư vấn kế hoạch bảo hành điện tử chưa có bài riêng; khác setup OA sau mua, audit đăng ký và kết nối CDP nhờ trọng tâm mã sản phẩm, mốc thời gian, phân biệt đăng ký với phê duyệt và trách nhiệm hãng–đại lý."
     }
   ],
   "strategy_updated_on": "2026-10-30",
