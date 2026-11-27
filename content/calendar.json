@@ -424,6 +424,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người duyệt dự án chốt phạm vi tư vấn, đầu vào và tiêu chí nghiệm thu cho luồng đăng ký sản phẩm; không bịa chính sách bảo hành.",
       "selection_reason": "Lịch đã hết ngày 25/11. Bổ sung ý định mua tư vấn kế hoạch bảo hành điện tử chưa có bài riêng; khác setup OA sau mua, audit đăng ký và kết nối CDP nhờ trọng tâm mã sản phẩm, mốc thời gian, phân biệt đăng ký với phê duyệt và trách nhiệm hãng–đại lý."
+    },
+    {
+      "target_date": "2026-11-27",
+      "slug": "setup-zalo-oa-ngoai-gio",
+      "working_title": "Setup Zalo OA ngoài giờ: nhận yêu cầu rồi ai xử lý?",
+      "focus_keyword": "setup zalo oa ngoài giờ",
+      "status": "published",
+      "service_id": "oa_setup",
+      "service_name": "Khởi Tạo Zalo OA",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp cần tiếp nhận khách khi không có người trực và phân trách nhiệm xử lý khi mở ca",
+      "cta": "Tư vấn setup Zalo OA tiếp nhận ngoài giờ",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua dịch vụ chốt lịch, lời hẹn, bàn giao đầu ca và bộ kiểm thử; không hứa có nhân viên trực liên tục.",
+      "selection_reason": "Lịch đã kết thúc ngày 26/11. Thêm ý định thuê setup ngoài giờ chưa có bài riêng, tập trung ranh giới lịch phục vụ, cuối tuần, khách nhắn bổ sung và nhận lại việc đầu ca; khác menu–tag–auto-reply tổng quát, setup sau mua và luồng đặt bàn theo ngành."
     }
   ],
   "strategy_updated_on": "2026-10-30",
