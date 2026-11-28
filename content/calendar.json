@@ -439,6 +439,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua dịch vụ chốt lịch, lời hẹn, bàn giao đầu ca và bộ kiểm thử; không hứa có nhân viên trực liên tục.",
       "selection_reason": "Lịch đã kết thúc ngày 26/11. Thêm ý định thuê setup ngoài giờ chưa có bài riêng, tập trung ranh giới lịch phục vụ, cuối tuần, khách nhắn bổ sung và nhận lại việc đầu ca; khác menu–tag–auto-reply tổng quát, setup sau mua và luồng đặt bàn theo ngành."
+    },
+    {
+      "target_date": "2026-11-28",
+      "slug": "soi-kham-qr-vao-zalo-mini-app",
+      "working_title": "Soi khám QR vào Zalo Mini App: mở đúng app đã đủ chưa?",
+      "focus_keyword": "soi khám qr vào zalo mini app",
+      "status": "published",
+      "service_id": "audit_zalo",
+      "service_name": "Soi Khám Zalo",
+      "service_url": "/#services",
+      "buyer_problem": "Thương hiệu đang dùng QR nhưng chưa biết lỗi ở vật phẩm, đích mở, ngữ cảnh hay tác vụ trong Mini App",
+      "cta": "Đăng ký soi khám luồng QR vào Mini App",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua dịch vụ khoanh vùng kiểm tra QR đang lưu hành và chốt bằng chứng, giới hạn, đầu ra audit; không bịa tỷ lệ lỗi hoặc cam kết tăng trưởng.",
+      "selection_reason": "Lịch đã kết thúc ngày 27/11. Bổ sung ý định chẩn đoán QR đang dùng, khác bài thiết kế QR FMCG và audit đăng ký nhờ lấy mẫu vật phẩm lưu hành, đối chiếu đích thực, bản công khai và nội dung được hứa."
     }
   ],
   "strategy_updated_on": "2026-10-30",
