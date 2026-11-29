@@ -454,6 +454,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua dịch vụ khoanh vùng kiểm tra QR đang lưu hành và chốt bằng chứng, giới hạn, đầu ra audit; không bịa tỷ lệ lỗi hoặc cam kết tăng trưởng.",
       "selection_reason": "Lịch đã kết thúc ngày 27/11. Bổ sung ý định chẩn đoán QR đang dùng, khác bài thiết kế QR FMCG và audit đăng ký nhờ lấy mẫu vật phẩm lưu hành, đối chiếu đích thực, bản công khai và nội dung được hứa."
+    },
+    {
+      "target_date": "2026-11-29",
+      "slug": "audit-chatbot-zalo-oa",
+      "working_title": "Audit chatbot Zalo OA: sửa quy tắc hay chuyển nhân viên?",
+      "focus_keyword": "audit chatbot zalo oa",
+      "status": "published",
+      "service_id": "audit_zalo",
+      "service_name": "Soi Khám Zalo",
+      "service_url": "/#services",
+      "buyer_problem": "OA đã có chatbot phản hồi nhưng doanh nghiệp chưa rõ lỗi điều hướng, nội dung hay bàn giao và cần khoanh vùng trước khi sửa",
+      "cta": "Đăng ký soi khám chatbot Zalo OA",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua dịch vụ chuẩn bị bộ tình huống có đáp án nghiệp vụ, bằng chứng và tiêu chí nghiệm thu; không đánh đồng có phản hồi với giải quyết đúng nhu cầu.",
+      "selection_reason": "Lịch đã kết thúc ngày 28/11. Bổ sung ý định chẩn đoán chatbot đang hoạt động, phân biệt sửa quy tắc, sửa nội dung và chuyển nhân viên bằng phép thử hội thoại mới/đang dở; khác bài thiết kế menu–tag–auto-reply và setup ngoài giờ."
     }
   ],
   "strategy_updated_on": "2026-10-30",
