@@ -469,6 +469,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua dịch vụ chuẩn bị bộ tình huống có đáp án nghiệp vụ, bằng chứng và tiêu chí nghiệm thu; không đánh đồng có phản hồi với giải quyết đúng nhu cầu.",
       "selection_reason": "Lịch đã kết thúc ngày 28/11. Bổ sung ý định chẩn đoán chatbot đang hoạt động, phân biệt sửa quy tắc, sửa nội dung và chuyển nhân viên bằng phép thử hội thoại mới/đang dở; khác bài thiết kế menu–tag–auto-reply và setup ngoài giờ."
+    },
+    {
+      "target_date": "2026-11-30",
+      "slug": "tu-van-mini-app-doi-qua",
+      "working_title": "Tư vấn Mini App đổi quà: chốt tồn quà trước khi đầu tư",
+      "focus_keyword": "tư vấn mini app đổi quà",
+      "status": "published",
+      "service_id": "miniapp_plan",
+      "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp muốn đổi quà vật lý trên Mini App nhưng chưa chốt tồn khả dụng, giữ quà, thời điểm trừ điểm và trách nhiệm bàn giao",
+      "cta": "Tư vấn kế hoạch Mini App đổi quà",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua tư vấn chốt mô hình cấp quà, trạng thái và phép thử cấp trùng trước khi đặt hàng phát triển; không coi quản lý kho là tính năng mặc định.",
+      "selection_reason": "Lịch đã kết thúc ngày 29/11. Bổ sung ý định tư vấn trước đầu tư cho cấp quà vật lý, tập trung giữ quà, hai người đổi phần cuối, hủy và giao không thành công; khác audit loyalty đang chạy và bài quyền lợi liên chi nhánh."
     }
   ],
   "strategy_updated_on": "2026-10-30",
