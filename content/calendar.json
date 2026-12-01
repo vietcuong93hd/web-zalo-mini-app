@@ -484,6 +484,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua tư vấn chốt mô hình cấp quà, trạng thái và phép thử cấp trùng trước khi đặt hàng phát triển; không coi quản lý kho là tính năng mặc định.",
       "selection_reason": "Lịch đã kết thúc ngày 29/11. Bổ sung ý định tư vấn trước đầu tư cho cấp quà vật lý, tập trung giữ quà, hai người đổi phần cuối, hủy và giao không thành công; khác audit loyalty đang chạy và bài quyền lợi liên chi nhánh."
+    },
+    {
+      "target_date": "2026-12-01",
+      "slug": "setup-zalo-oa-yeu-cau-bao-gia",
+      "working_title": "Setup Zalo OA nhận yêu cầu báo giá: sales cần thông tin gì?",
+      "focus_keyword": "setup zalo oa nhận yêu cầu báo giá",
+      "status": "published",
+      "service_id": "oa_setup",
+      "service_name": "Khởi Tạo Zalo OA",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp B2B nhận tin xin giá nhưng thiếu quy cách, số lượng và người nhận việc; cần chuẩn hóa tiếp nhận trước khi báo giá",
+      "cta": "Tư vấn setup Zalo OA nhận yêu cầu báo giá",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua dịch vụ chốt bộ câu hỏi theo quyết định mua, giới hạn tự động phản hồi và điều kiện sales xác nhận cơ hội; không đánh đồng người tương tác với lead đủ điều kiện.",
+      "selection_reason": "Lịch đã kết thúc 30/11. Bổ sung ý định setup tiếp nhận báo giá B2B chưa có bài riêng; tập trung dữ kiện đủ tiếp nhận so với đủ báo giá, thay đổi yêu cầu và ranh giới duyệt giá, khác bài menu–tag chung và xử lý data cũ."
     }
   ],
   "strategy_updated_on": "2026-10-30",
