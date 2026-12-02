@@ -499,6 +499,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua dịch vụ chốt bộ câu hỏi theo quyết định mua, giới hạn tự động phản hồi và điều kiện sales xác nhận cơ hội; không đánh đồng người tương tác với lead đủ điều kiện.",
       "selection_reason": "Lịch đã kết thúc 30/11. Bổ sung ý định setup tiếp nhận báo giá B2B chưa có bài riêng; tập trung dữ kiện đủ tiếp nhận so với đủ báo giá, thay đổi yêu cầu và ranh giới duyệt giá, khác bài menu–tag chung và xử lý data cũ."
+    },
+    {
+      "target_date": "2026-12-02",
+      "slug": "tu-van-mini-app-gioi-thieu-khach-hang",
+      "working_title": "Tư vấn Mini App giới thiệu khách hàng: khi nào tính thưởng?",
+      "focus_keyword": "tư vấn mini app giới thiệu khách hàng",
+      "status": "published",
+      "service_id": "miniapp_plan",
+      "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp muốn làm chương trình khách giới thiệu khách nhưng chưa chốt nguồn ghi nhận, định nghĩa khách mới và điều kiện thưởng",
+      "cta": "Tư vấn kế hoạch Mini App giới thiệu khách hàng",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua tư vấn chốt quy tắc referral trước đầu tư, phân biệt chia sẻ, truy cập, hành vi hợp lệ và duyệt thưởng; không suy doanh thu tăng thêm từ số lượt giới thiệu.",
+      "selection_reason": "Lịch đã kết thúc 01/12. Bổ sung ý định tư vấn kế hoạch referral chưa có bài riêng, đi sâu hai người cùng mời một khách, mốc chốt nguồn và hủy/hoàn; khác loyalty thầu thợ và audit dữ liệu minigame đang chạy."
     }
   ],
   "strategy_updated_on": "2026-10-30",
