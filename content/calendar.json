@@ -514,6 +514,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua tư vấn chốt quy tắc referral trước đầu tư, phân biệt chia sẻ, truy cập, hành vi hợp lệ và duyệt thưởng; không suy doanh thu tăng thêm từ số lượt giới thiệu.",
       "selection_reason": "Lịch đã kết thúc 01/12. Bổ sung ý định tư vấn kế hoạch referral chưa có bài riêng, đi sâu hai người cùng mời một khách, mốc chốt nguồn và hủy/hoàn; khác loyalty thầu thợ và audit dữ liệu minigame đang chạy."
+    },
+    {
+      "target_date": "2026-12-03",
+      "slug": "chuyen-nha-cung-cap-zalo-mini-app",
+      "working_title": "Chuyển nhà cung cấp Zalo Mini App: cần kiểm tra gì trước?",
+      "focus_keyword": "chuyển nhà cung cấp zalo mini app",
+      "status": "published",
+      "service_id": "miniapp_plan",
+      "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp đã có Mini App muốn đổi bên hỗ trợ hoặc làm lại nhưng chưa rõ khả năng bàn giao tài khoản, dữ liệu và quyền lợi khách còn hiệu lực",
+      "cta": "Tư vấn kế hoạch chuyển nhà cung cấp Mini App",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua lập kế hoạch trước khi đầu tư chuyển đổi bằng danh mục tài sản, đối chiếu dữ liệu và điều kiện bắt đầu/hoãn; không hứa chuyển quyền tự động hay không gián đoạn.",
+      "selection_reason": "Lịch đã kết thúc 02/12. Bổ sung ý định chuyển nhà cung cấp chưa có bài riêng; khác review proposal tổng quát nhờ trọng tâm dữ liệu phát sinh lúc chuyển, quyền lợi đang mở, phạm vi định danh và điều kiện quay lại."
     }
   ],
   "strategy_updated_on": "2026-10-30",
