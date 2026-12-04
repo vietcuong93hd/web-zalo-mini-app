@@ -529,6 +529,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua lập kế hoạch trước khi đầu tư chuyển đổi bằng danh mục tài sản, đối chiếu dữ liệu và điều kiện bắt đầu/hoãn; không hứa chuyển quyền tự động hay không gián đoạn.",
       "selection_reason": "Lịch đã kết thúc 02/12. Bổ sung ý định chuyển nhà cung cấp chưa có bài riêng; khác review proposal tổng quát nhờ trọng tâm dữ liệu phát sinh lúc chuyển, quyền lợi đang mở, phạm vi định danh và điều kiện quay lại."
+    },
+    {
+      "target_date": "2026-12-04",
+      "slug": "audit-zalo-mini-app-tai-cham",
+      "working_title": "Audit Zalo Mini App tải chậm: tìm đúng bước khách đang chờ",
+      "focus_keyword": "audit zalo mini app tải chậm",
+      "status": "published",
+      "service_id": "audit_zalo",
+      "service_name": "Soi Khám Zalo",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp có Mini App bị phản ánh tải chậm nhưng chưa phân biệt chờ giao diện, dữ liệu hay tác vụ và chưa có điều kiện thử để chọn cách sửa",
+      "cta": "Đăng ký soi khám Mini App tải chậm",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua audit chuẩn bị bằng chứng theo tác vụ, so sánh điều kiện thử và chốt cách kiểm tra lại; không suy nguyên nhân hoặc hứa tốc độ trước khảo sát.",
+      "selection_reason": "Lịch đã kết thúc 03/12. Bổ sung ý định soi khám hiện tượng tải chậm chưa có bài riêng, tập trung mốc thời gian và môi trường tái hiện; khác audit tỷ lệ đăng ký và audit QR nhờ ma trận mở đầu/mở lại, mạng, thiết bị và kết quả tác vụ."
     }
   ],
   "strategy_updated_on": "2026-10-30",
