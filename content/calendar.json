@@ -544,6 +544,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua audit chuẩn bị bằng chứng theo tác vụ, so sánh điều kiện thử và chốt cách kiểm tra lại; không suy nguyên nhân hoặc hứa tốc độ trước khảo sát.",
       "selection_reason": "Lịch đã kết thúc 03/12. Bổ sung ý định soi khám hiện tượng tải chậm chưa có bài riêng, tập trung mốc thời gian và môi trường tái hiện; khác audit tỷ lệ đăng ký và audit QR nhờ ma trận mở đầu/mở lại, mạng, thiết bị và kết quả tác vụ."
+    },
+    {
+      "target_date": "2026-12-05",
+      "slug": "tu-van-mini-app-khao-sat-khach-hang",
+      "working_title": "Tư vấn Mini App khảo sát khách hàng: chốt gì trước khi xây?",
+      "focus_keyword": "tư vấn mini app khảo sát khách hàng",
+      "status": "published",
+      "service_id": "miniapp_plan",
+      "service_name": "Tư vấn kế hoạch triển khai Mini App trước khi đầu tư",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp muốn khảo sát khách trên Mini App nhưng chưa chốt câu hỏi phục vụ quyết định nào, đối tượng, gửi lại và phiên bản báo cáo",
+      "cta": "Tư vấn kế hoạch Mini App khảo sát khách hàng",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua tư vấn chốt phạm vi bảng hỏi, nhánh, phiên bản và tiêu chí nghiệm thu; không đánh đồng dữ liệu khảo sát với lead hoặc mẫu đại diện thị trường.",
+      "selection_reason": "Lịch đã kết thúc 04/12. Bổ sung ý định tư vấn trước đầu tư cho khảo sát chưa có bài riêng; khác bài thu data tổng quát và audit đăng ký nhờ trọng tâm quyết định sau khảo sát, phiên bản câu hỏi, gửi lại và cách tổng hợp chọn nhiều."
     }
   ],
   "strategy_updated_on": "2026-10-30",
