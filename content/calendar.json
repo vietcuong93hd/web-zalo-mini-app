@@ -559,6 +559,21 @@
       "intent": "commercial_investigation",
       "editorial_goal": "Giúp người mua tư vấn chốt phạm vi bảng hỏi, nhánh, phiên bản và tiêu chí nghiệm thu; không đánh đồng dữ liệu khảo sát với lead hoặc mẫu đại diện thị trường.",
       "selection_reason": "Lịch đã kết thúc 04/12. Bổ sung ý định tư vấn trước đầu tư cho khảo sát chưa có bài riêng; khác bài thu data tổng quát và audit đăng ký nhờ trọng tâm quyết định sau khảo sát, phiên bản câu hỏi, gửi lại và cách tổng hợp chọn nhiều."
+    },
+    {
+      "target_date": "2026-12-06",
+      "slug": "audit-broadcast-zalo-oa",
+      "working_title": "Audit Broadcast Zalo OA: vì sao ít người nhận tin?",
+      "focus_keyword": "audit broadcast zalo oa",
+      "status": "published",
+      "service_id": "audit_zalo",
+      "service_name": "Soi Khám Zalo",
+      "service_url": "/#services",
+      "buyer_problem": "Doanh nghiệp đã gửi Broadcast nhưng số người nhận thấp hơn followers và chưa phân biệt điều kiện phân phối với chất lượng nội dung, yêu cầu hoặc lead",
+      "cta": "Đăng ký soi khám Broadcast Zalo OA",
+      "intent": "commercial_investigation",
+      "editorial_goal": "Giúp người mua audit chốt đợt gửi, bằng chứng, định nghĩa báo cáo và phạm vi cần kiểm tra; không hứa tiếp cận mọi follower hay tăng traffic, lead.",
+      "selection_reason": "Lịch đã kết thúc 05/12. Bổ sung ý định chẩn đoán Broadcast đã gửi ít người nhận, tập trung điều kiện tệp, chu kỳ hạn mức, thời điểm chụp báo cáo và khác biệt cơ cấu người nhận giữa các đợt; khác hướng dẫn gửi Broadcast tổng quát, kiểm tra sẵn sàng trước chiến dịch và duyệt tăng ngân sách. Bài hướng dẫn cũ có tuyên bố tiếp cận mọi follower chưa phù hợp nguồn hiện hành; không dùng lại làm bằng chứng."
     }
   ],
   "strategy_updated_on": "2026-10-30",
