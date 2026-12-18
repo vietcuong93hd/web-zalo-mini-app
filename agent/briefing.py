@@ -8,13 +8,16 @@ def build_brief(state):
     counts = Counter(a.get('status') for a in outreach)
     ids = lambda status: [a['id'] for a in outreach if a.get('status') == status]
     actions = []
-    if counts['approved']:
+    if state.get('crm', {}).get('work_queue'):
+        actions.extend(state['crm']['work_queue'])
+    has_crm = 'crm' in state
+    if counts['approved'] and not has_crm:
         actions.append({'action': 'send_approved', 'ids': ids('approved'),
                         'instruction': 'Kiểm tra giới hạn kênh và trạng thái mới nhất; chỉ gửi nguyên văn tin đã duyệt. Bị chặn thì bàn giao anh Cường, không thử lặp.'})
-    if counts['failed']:
+    if counts['failed'] and not has_crm:
         actions.append({'action': 'resolve_failed', 'ids': ids('failed'),
                         'instruction': 'Đọc nguyên nhân lỗi, gom báo cáo điểm nghẽn. Chờ anh đưa về duyệt lại; không gửi lại thẻ failed.'})
-    if counts['pending']:
+    if counts['pending'] and not has_crm:
         actions.append({'action': 'review_pending', 'ids': ids('pending'),
                         'instruction': 'Để anh Cường duyệt. Không tạo thêm thẻ trùng khách/nội dung đang chờ.'})
     actions.append({'action': 'check_website_leads',

@@ -173,3 +173,32 @@ nav .count { background: var(--err); color: #fff; border-radius: 99px; padding: 
 .freq summary { cursor: pointer; color: var(--text); }
 .freq-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .freq-grid label { margin: 0; font-size: 12px; }
+.bubble .att-img { display: block; max-width: 280px; max-height: 320px; border-radius: 8px; }
+.bubble .att-img.sticker { max-width: 130px; background: transparent; }
+.bubble audio { max-width: 260px; }
+.msg.out .bubble a { color: #fff; }
+
+/* Câu trả lời mẫu: bấm để chèn vào ô soạn tin, anh sửa chỗ [ ] rồi gửi */
+.quick-replies { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 12px 0; border-top: 1px solid var(--border); }
+.quick-replies[hidden] { display: none; }
+.quick-replies button { font-size: 12px; padding: 4px 10px; border-radius: 99px; }
+.thread .wait { background: var(--err); color: #fff; border-radius: 99px; padding: 0 7px; font-size: 11px; margin-left: 4px; }
+
+/* Ảnh đính kèm khi chat tay: xem trước, bấm × để bỏ */
+.chat-compose { flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.chat-files { display: flex; flex-wrap: wrap; gap: 6px; }
+.chat-files[hidden] { display: none; }
+.chat-files .f { position: relative; }
+.chat-files img { width: 64px; height: 64px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); display: block; }
+.chat-files button { position: absolute; top: -6px; right: -6px; width: 20px; height: 20px; padding: 0; border-radius: 50%; font-size: 12px; line-height: 18px; }
+
+/* Cảnh báo của chế độ gửi tự động */
+#alerts { max-width: 1200px; margin: 16px auto 0; padding: 0 24px; display: grid; gap: 8px; }
+#alerts .alert { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); }
+#alerts .alert-warn { border-left: 4px solid var(--warn); }
+#alerts .alert-info { border-left: 4px solid var(--primary); }
+#alerts .alert-text { line-height: 1.5; font-size: 14px; }
+#alerts .alert-text b { color: var(--muted); font-weight: 600; margin-right: 6px; }
+#alerts .alert button { flex-shrink: 0; }
+#alerts .alert-all { text-align: right; }
+#alerts[hidden] { display: none; }

@@ -1,5 +1,5 @@
 import { Zalo, LoginQRCallbackEventType, ThreadType } from "zca-js";
-import { rememberThread } from "./inbox.js";
+import { rememberThread, attachmentLabel, lastToolImageSend } from "./inbox.js";
 import { imageMetadataGetter } from "./image-meta.js";
 import { randomUUID } from "node:crypto";
 import { db, now, normalizePhone } from "./db.js";
@@ -37,7 +37,7 @@ export function listAccounts() {
       `SELECT a.id, a.zalo_uid, a.name, a.avatar, a.phone, a.status, a.created_at,
         (SELECT COUNT(*) FROM contacts c WHERE c.account_id = a.id) AS contact_count,
         (SELECT COUNT(*) FROM message_logs l WHERE l.account_id = a.id AND l.direction = 'out'
-           AND l.status = 'ok' AND l.created_at >= ?) AS sent_today
+           AND l.status = 'ok' AND l.attachment IS NULL AND l.created_at >= ?) AS sent_today
        FROM accounts a ORDER BY a.id`
     )
     .all(startOfToday());
@@ -151,10 +151,19 @@ function attach(accountId, api) {
   listener.start({ retryOnClose: true });
 }
 
+// Ảnh tool vừa gửi kèm tin chữ quay về dưới dạng tin riêng: không ghi là "từ điện thoại".
+const toolSentRecently = (accountId, userId, ts) =>
+  (lastToolImageSend.get(`${accountId}:${userId}`) || 0) >= ts - 120_000 ||
+  !!db
+    .prepare("SELECT 1 FROM message_logs WHERE account_id = ? AND user_id = ? AND direction = 'out' AND status = 'ok' AND attachment IS NULL AND created_at >= ?")
+    .get(accountId, userId, ts - 120_000);
+
 function onIncoming(accountId, msg) {
   if (msg.type !== ThreadType.User) return;
   const userId = msg.threadId;
-  const text = typeof msg.data.content === "string" ? msg.data.content : "[đính kèm]";
+  const isText = typeof msg.data.content === "string";
+  const attachment = isText ? null : JSON.stringify({ msgType: msg.data.msgType, content: msg.data.content });
+  const text = isText ? msg.data.content : attachmentLabel(msg.data.msgType, msg.data.content);
   const ts = now();
   if (msg.isSelf) {
     // Tin anh tự gửi từ điện thoại: lưu để hộp thư đủ cả 2 chiều (bỏ qua bản sao của tin tool vừa gửi).
@@ -163,16 +172,16 @@ function onIncoming(accountId, msg) {
       .get(accountId, userId, text, ts - 60_000);
     if (!echo) {
       db.prepare(
-        "INSERT INTO message_logs (account_id, user_id, direction, content, status, created_at) VALUES (?, ?, 'out', ?, 'phone', ?)"
-      ).run(accountId, userId, text, ts);
+        "INSERT INTO message_logs (account_id, user_id, direction, content, status, created_at, attachment) VALUES (?, ?, 'out', ?, ?, ?, ?)"
+      ).run(accountId, userId, text, attachment && toolSentRecently(accountId, userId, ts) ? "ok" : "phone", ts, attachment);
       broadcast("incoming", { accountId, userId, ts });
     }
     return;
   }
   rememberThread(accountId, userId, { name: msg.data.dName });
   db.prepare(
-    "INSERT INTO message_logs (account_id, user_id, direction, content, status, created_at) VALUES (?, ?, 'in', ?, 'ok', ?)"
-  ).run(accountId, userId, text, ts);
+    "INSERT INTO message_logs (account_id, user_id, direction, content, status, created_at, attachment) VALUES (?, ?, 'in', ?, 'ok', ?, ?)"
+  ).run(accountId, userId, text, ts, attachment);
   bus.emit("reply", { accountId, userId, name: msg.data.dName, text });
 
   if (OPT_OUT_KEYWORDS.has(normalize(text))) {

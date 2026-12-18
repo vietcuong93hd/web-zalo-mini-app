@@ -18,6 +18,8 @@
     </nav>
   </header>
 
+  <div id="alerts" hidden></div>
+
   <main>
     <!-- Accounts -->
     <section id="tab-accounts" class="tab active">
@@ -56,6 +58,7 @@
       <div class="toolbar">
         <h2>Hộp thư</h2>
         <select id="inbox-filter" style="width:auto">
+          <option value="waiting">Khách đang chờ trả lời</option>
           <option value="replied">Khách đã trả lời</option>
           <option value="all">Tất cả cuộc chat</option>
         </select>
@@ -66,8 +69,14 @@
         <div class="chat">
           <div id="chat-head" class="chat-head muted">Chọn 1 cuộc chat bên trái</div>
           <div id="chat-body" class="chat-body"></div>
+          <div id="quick-replies" class="quick-replies" hidden></div>
           <form id="chat-form" class="chat-form" hidden>
-            <textarea id="chat-input" placeholder="Nhập tin trả lời… (Enter để gửi, Shift+Enter xuống dòng)"></textarea>
+            <div class="chat-compose">
+              <div id="chat-files" class="chat-files" hidden></div>
+              <textarea id="chat-input" placeholder="Nhập tin trả lời… (Enter để gửi, Shift+Enter xuống dòng, Ctrl+V để dán ảnh)"></textarea>
+            </div>
+            <input id="chat-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple hidden>
+            <button id="btn-chat-file" type="button" title="Đính kèm ảnh (tối đa 10 ảnh)">🖼 Ảnh</button>
             <button class="primary" type="submit">Gửi</button>
           </form>
         </div>

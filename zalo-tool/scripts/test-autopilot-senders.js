@@ -59,15 +59,19 @@ fake = null;
 
 // Nội dung từng loại tin
 const NAME = "Tên Doanh Nghiệp";
-const price = /\d[\d.,]*\s*(đ|đồng|triệu|tr\b|k\b|nghìn)/i; // "3.000 doanh nghiệp" không phải giá
+const price = /\d[\d.,]*\s*(đ(?![a-zà-ỹ])|đồng|triệu|tr\b|k\b|nghìn)/i; // "3.000 doanh nghiệp", "320 đánh giá" không phải giá
+// Khách mẫu: một nửa có số sao Google (được nhận cách A), một nửa không (chỉ cách B).
+const ROWS = [{ sao: "4.8", danh_gia: "320" }, {}];
 const sample = (s, key, n = 200) => {
   const def = cfg.content_types[key];
   const out = [];
   for (let i = 0; i < n; i++) {
-    const ind = Object.keys(cfg.mix)[i % Object.keys(cfg.mix).length];
-    const tr = ap.pickTrack(def);
+    const inds = Object.keys(cfg.mix).filter((k) => k !== "Chưa rõ"); // "Chưa rõ" chỉ đi loại cnv_chua_ro, kiểm riêng
+    const ind = inds[i % inds.length];
+    const row = ROWS[i % 2];
+    const tr = ap.pickTrack(def, row);
     const img = ap.imageFor(cfg, tr, ind);
-    out.push({ ind, tr, img, ...ap.composeForTest(cfg, ind, NAME, img || { desc: "?" }, s, def, tr) });
+    out.push({ ind, tr, row, img, ...ap.composeForTest(cfg, ind, NAME, img || { desc: "?" }, s, def, tr, row) });
   }
   return out;
 };
@@ -76,19 +80,25 @@ const chung = ap.senders(cfg).find((s) => s.account_id === 5);
 const main = ap.senders(cfg)[0];
 
 let r = sample(han, "zalominiapp");
-check("loại 1 (nick Hân): chào 'em là Hân', có link zalominiapp, không giá, đủ 3 mạch",
-  r.every((m) => /[eE]m là Hân/.test(m.message) && /zalominiapp\.com\/(audit|#services)/.test(m.message) && !price.test(m.message) && m.img && !m.message.includes("{"))
-  && [...new Set(r.map((m) => m.tr.key))].sort().join() === "audit,setup_oa,van_hanh");
+check("loại 1 (nick Hân): chào 'em là Hân, tư vấn viên… zalominiapp.com', có câu 'Em xin phép hỏi', ≤420 ký tự, không link, không giá, có ảnh",
+  r.every((m) => /[eE]m là Hân, tư vấn viên Zalo OA bên zalominiapp\.com/.test(m.message) && m.message.includes("Em xin phép hỏi") && !/http/.test(m.message) && !price.test(m.message) && m.img
+    && !m.message.includes("{") && m.message.length <= 420));
+check("cách A chỉ gửi cho khách có số sao, có ghi số sao; khách không có số sao chỉ nhận cách B",
+  r.every((m) => (m.tr.key === "a_danh_gia_google" ? !!m.row.sao && m.message.includes("4,8 sao với 320 đánh giá") : !m.message.includes("sao với"))));
+check("khách có số sao: cả cách A và B đều được chọn", ["a_danh_gia_google", "b_tinh_huong"].every((k) => r.some((m) => m.row.sao && m.tr.key === k)));
 check("loại 1: lời mời kết bạn có tên Hân, ≤150 ký tự", r.every((m) => m.friend_note.includes("Hân") && m.friend_note.length <= 150));
 r = sample(main, "zalominiapp", 20);
-check("loại 1 trên nick chính: xưng 'trợ lý của anh Cường'", r.every((m) => m.message.includes("trợ lý của anh Cường") && !m.message.includes("{ten}")));
+r = sample(han, "cnv_chua_ro", 10);
+check("loại Chưa rõ: hỏi đã có Zalo OA chưa, không link, có ảnh", r.every((m) => m.message.includes("đã có Zalo OA") && !/http/.test(m.message) && m.img));
+check("cấu hình thật: Hân, Tiến, nick chính có loại Chưa rõ; nick chính bỏ bộ cũ", [3, 7].every((id) => live.extra_senders.find((s) => s.account_id === id).types.includes("cnv_chua_ro")) && live.primary_sender.types.includes("cnv_chua_ro") && !live.primary_sender.types.includes("legacy"));
+check("loại 1 trên nick chính: xưng tên nick, không nói trợ lý", r.every((m) => !m.message.includes("trợ lý") && !m.message.includes("{ten}")));
 
 for (const [s, who] of [[chung, "Chung"], [han, "Hân"]]) {
   r = sample(s, "cnv_miniapp");
   check(`loại 2 (nick ${who}): CNV CDP, không link/zalominiapp/anh Cường/giá, mở đầu đúng ngành, có ảnh`,
     r.every((m) => m.message.includes("CNV CDP") && m.message.includes(`em là ${who}`) && !/zalominiapp|http|Cường/.test(m.message + m.friend_note)
       && !price.test(m.message) && m.img && cfg.images[m.ind].some((i) => i.file === m.img.file)
-      && m.message.includes(cfg.content_types.cnv_miniapp.tracks[0].openers[m.ind][0].replace("{n}", NAME))));
+      && m.message.includes(m.tr.openers[m.ind][0].split("{n}")[0].replace("{sao}", "4,8").replace("{danhgia}", "320"))));
   r = sample(s, "cnv_sukien");
   check(`loại 3 (nick ${who}): tin gian hàng sự kiện, case MobiFone, ảnh flow ghi giả định, không link/giá/zalominiapp`,
     r.every((m) => m.message.includes(`em là ${who} `) && m.message.includes("CNV CDP") && m.message.includes("QR Mini App") && m.message.includes("11.000 lượt chơi")

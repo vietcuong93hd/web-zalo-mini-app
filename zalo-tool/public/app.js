@@ -311,12 +311,12 @@ let inboxAccount = null; // hộp thư đang xem của nick nào
 // Hàng tab: mỗi nick một hộp thư riêng, kèm số cuộc chat chưa đọc.
 async function renderInboxAccounts() {
   accounts = await api("GET", "/api/accounts");
-  const replied = await api("GET", "/api/inbox?filter=replied");
+  const waiting = await api("GET", "/api/inbox?filter=waiting");
   if (!accounts.some((a) => a.id === inboxAccount)) inboxAccount = accounts[0]?.id ?? null;
   $("#inbox-accounts").innerHTML = accounts
     .map((a) => {
-      const n = replied.filter((t) => t.unread && t.account_id === a.id).length;
-      return `<button class="${a.id === inboxAccount ? "active" : ""}" data-id="${a.id}">${esc(a.name)}${n ? ` <span class="count">${n}</span>` : ""}</button>`;
+      const n = waiting.filter((t) => t.account_id === a.id).length;
+      return `<button class="${a.id === inboxAccount ? "active" : ""}" data-id="${a.id}" title="Số khách đang chờ trả lời">${esc(a.name)}${n ? ` <span class="count">${n}</span>` : ""}</button>`;
     })
     .join("");
 }
@@ -329,6 +329,7 @@ async function loadInbox() {
     $("#chat-head").textContent = "Chọn 1 cuộc chat bên trái";
     $("#chat-body").innerHTML = "";
     $("#chat-form").hidden = true;
+    $("#quick-replies").hidden = true;
   }
   const params = new URLSearchParams({ filter: $("#inbox-filter").value });
   if (inboxAccount) params.set("account_id", inboxAccount);
@@ -340,11 +341,11 @@ async function loadInbox() {
         (t) => `<div class="thread ${t.unread ? "unread" : ""} ${isOpen(t) ? "active" : ""}" data-account="${t.account_id}" data-user="${esc(t.user_id)}">
         <img class="avatar" src="${esc(t.avatar)}" alt="" onerror="this.style.visibility='hidden'">
         <div class="thread-main">
-          <div class="thread-top"><b>${esc(t.name)}</b><span class="muted">${fmtTime(t.last_at)}</span></div>
+          <div class="thread-top"><b>${esc(t.name)}${t.waiting ? `<span class="wait">chờ ${waitAge(t.last_human_at)}</span>` : ""}</b><span class="muted">${fmtTime(t.last_at)}</span></div>
           ${t.ref ? `<span class="badge">${esc(t.ref)}</span> ` : ""}<span class="muted">${t.last_dir === "out" ? "Bạn: " : ""}${esc((t.last_text || "").slice(0, 60))}</span>
         </div></div>`
       )
-      .join("") || `<div class="empty">Chưa có khách nào trả lời.</div>`;
+      .join("") || `<div class="empty">${$("#inbox-filter").value === "waiting" ? "Không còn khách nào đang chờ trả lời." : "Chưa có khách nào trả lời."}</div>`;
   if (openThread) await loadChat();
   await updateUnread();
 }
@@ -357,23 +358,117 @@ async function updateUnread() {
   el.hidden = !n;
 }
 
+// Hiện tin đính kèm: ảnh/nhãn dán xem trực tiếp, ghi âm/video phát được, tệp/liên kết bấm mở.
+function attachHtml(a, label) {
+  const u = esc(a.url || ""), link = (inner) => (u ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${inner}</a>` : inner);
+  const kb = a.size ? ` (${a.size > 1048576 ? (a.size / 1048576).toFixed(1) + " MB" : Math.ceil(a.size / 1024) + " KB"})` : "";
+  if ((a.kind === "image" || a.kind === "sticker") && u)
+    return link(`<img class="att-img ${a.kind}" src="${u}" referrerpolicy="no-referrer" alt="${esc(label)}" onerror="this.replaceWith(document.createTextNode('${esc(label)} (ảnh không tải được)'))">`);
+  if (a.kind === "voice" && u) return `<audio controls preload="none" src="${u}"></audio>`;
+  if (a.kind === "video" && u) return `<video class="att-img" controls preload="none" src="${u}" poster="${esc(a.thumb || "")}"></video>`;
+  if (u) return link(`📎 ${esc(a.title || label)}${kb}`);
+  return esc(label);
+}
+
 async function loadChat() {
   const { account_id, user_id } = openThread;
   const t = await api("GET", `/api/inbox/${account_id}/${encodeURIComponent(user_id)}`);
   $("#chat-head").classList.remove("muted");
   const nick = accounts.find((a) => a.id === account_id)?.name;
   $("#chat-head").innerHTML = `<b>${esc(t.name || user_id)}</b>${nick ? ` <span class="badge">trả lời bằng nick ${esc(nick)}</span>` : ""} ${t.ref ? `<span class="badge">${esc(t.ref)}</span>` : ""}
-    ${t.opted_out ? `<span class="badge opted_out">Khách đã từ chối nhận tin</span>` : ""}`;
+    ${t.opted_out ? `<span class="badge opted_out">Khách đã từ chối nhận tin</span>` : ""}
+    <button id="btn-thread-done" type="button" style="float:right;font-size:12px" title="Bỏ cuộc chat này khỏi danh sách đang chờ (không cần trả lời)">Đánh dấu đã xử lý</button>`;
   const body = $("#chat-body");
   body.innerHTML = t.messages
     .map(
-      (m) => `<div class="msg ${m.direction}"><div class="bubble">${esc(m.content)}</div>
+      (m) => `<div class="msg ${m.direction}"><div class="bubble">${m.attach ? attachHtml(m.attach, m.content) : esc(m.content)}</div>
       <div class="meta">${fmtTime(m.created_at)}${m.status === "phone" ? " · từ điện thoại" : ""}${m.status === "error" ? ` · lỗi: ${esc(m.error)}` : ""}</div></div>`
     )
     .join("");
   body.scrollTop = body.scrollHeight;
   $("#chat-form").hidden = false;
+  $("#quick-replies").hidden = false;
+  const ans = findAuditAnswer(t.messages);
+  auditText = ans ? auditResult(ans) : null;
+  renderQuickReplies();
 }
+
+// Khách chờ bao lâu rồi (tính từ tin chữ mới nhất của khách).
+function waitAge(ts) {
+  const h = (Date.now() - ts) / 3600e3;
+  return h < 1 ? `${Math.max(1, Math.round(h * 60))} phút` : h < 24 ? `${Math.round(h)} giờ` : `${Math.round(h / 24)} ngày`;
+}
+
+// Câu trả lời mẫu theo cách bán hàng "khách tự tìm đến": trả lời đúng câu khách hỏi, cho giá trị trước,
+// hỏi về tình hình của khách; không xin số điện thoại khi chưa giúp được gì (đang nhắn trên Zalo là đã có số).
+// Bấm để chèn vào ô soạn tin, anh sửa chỗ trong [ ] rồi mới gửi.
+// Bài kiểm tra OA dạng ảnh (8 câu giống zalominiapp.com/audit), để khách ngại bấm đường dẫn vẫn làm được.
+const AUDIT_IMAGES = ["kiem-tra-oa-1.jpg", "kiem-tra-oa-2.jpg", "kiem-tra-oa-3.jpg"];
+const AUDIT_SCORES = [[0, 5, 10, 15], [0, 3, 7, 10], [0, 4, 9, 15], [0, 5, 10, 15], [0, 5, 10, 15], [0, 3, 6, 10], [0, 3, 7, 10], [0, 3, 7, 10]];
+const AUDIT_ADVICE = [
+  "Giao một người phụ trách OA và lên lịch nội dung, gửi tin định kỳ cho khách đã quan tâm.",
+  "Đặt mã QR quan tâm OA tại quầy hoặc trên hoá đơn, kèm một ưu đãi nhỏ khi khách quan tâm.",
+  "Bật tin ZNS tự động cho 1–2 việc trước: xác nhận đơn và nhắc lịch.",
+  "Chia khách thành vài nhóm (khách mới, khách quen, lâu chưa quay lại) và gửi nội dung riêng cho từng nhóm.",
+  "Dựng chuỗi chăm sóc sau mua: cảm ơn, hỏi thăm sau vài ngày, mời quay lại.",
+  "Đưa danh sách khách từ phần mềm bán hàng hoặc Excel về chung với Zalo OA để gửi đúng người.",
+  "Cài trả lời tự động ngoài giờ và quy định thời gian trả lời trong giờ làm việc.",
+  "Theo dõi số đơn và số khách quay lại sau mỗi đợt gửi tin Zalo.",
+];
+// Tìm đáp án khách nhắn kiểu "1B 2A 3C ..." (đủ 8 câu) trong các tin gần nhất của khách.
+function findAuditAnswer(messages) {
+  for (const m of [...messages].reverse()) {
+    if (m.direction !== "in" || m.attach) continue;
+    const ans = {};
+    for (const [, n, c] of String(m.content).matchAll(/\b([1-8])\s*[.:\-)]?\s*([a-dA-D])\b/g)) ans[n] = c.toUpperCase();
+    if (Object.keys(ans).length === 8) return ans;
+  }
+  return null;
+}
+function auditResult(ans) {
+  const pts = AUDIT_SCORES.map((s, i) => s["ABCD".indexOf(ans[i + 1])]);
+  const score = pts.reduce((a, b) => a + b, 0);
+  const level = score >= 70 ? "Tốt, đang khai thác hiệu quả" : score >= 40 ? "Trung bình, còn nhiều chỗ chưa khai thác" : "Yếu, đang bỏ phí kênh Zalo";
+  // 3 việc nên làm trước: những câu bị trừ nhiều điểm nhất.
+  const weak = pts.map((p, i) => ({ i, lost: AUDIT_SCORES[i][3] - p })).filter((x) => x.lost > 0).sort((a, b) => b.lost - a.lost).slice(0, 3);
+  const todo = weak.map((x, k) => `${k + 1}. ${AUDIT_ADVICE[x.i]}`).join("\n");
+  return {
+    score,
+    text: `Dạ em đã chấm bài của anh/chị: Zalo OA bên mình đạt ${score}/100, mức ${level}.\n\n${todo ? `3 việc em gợi ý làm trước:\n${todo}\n\n` : ""}Anh/chị muốn em nói kỹ hơn việc nào trước ạ?`,
+  };
+}
+
+const QUICK_REPLIES = [
+  ["Gửi mẫu", "Dạ em gửi anh/chị mẫu ạ. Đây là tin Zalo gửi tự động cho khách của [ngành]: [mô tả ngắn mẫu]. Khách bấm là xem và làm tiếp được ngay trong Zalo.\nHiện bên mình đang [làm việc này] bằng cách nào ạ?"],
+  ["Đã có OA (gửi bài kiểm tra)", "Dạ vâng ạ. Em gửi anh/chị bài tự kiểm tra Zalo OA miễn phí trong 3 ảnh dưới, không cần mở đường dẫn nào. Anh/chị chọn A, B, C hoặc D cho 8 câu rồi nhắn lại một dòng, ví dụ: 1B 2A 3C 4B 5A 6C 7B 8A. Em chấm điểm và gửi lại 3 việc nên làm trước cho OA của mình ạ.", AUDIT_IMAGES],
+  ["Chưa có OA", "Dạ vâng ạ. Mở Zalo OA cho doanh nghiệp mất khoảng 1–2 ngày, bên em hỗ trợ xác minh. Em gửi anh/chị mẫu OA của [ngành] để xem trước.\nHiện bên mình đang chăm khách cũ bằng cách nào ạ: Zalo cá nhân, nhóm Zalo hay gọi điện?"],
+  ["Hỏi cách làm", "Dạ, ví dụ với [ngành] của mình: khách mua xong được mời quan tâm Zalo OA, sau đó hệ thống tự gửi tin cảm ơn, tích điểm, báo hàng mới hoặc ưu đãi, khách nhắn hỏi luôn trên Zalo. Không cần nhắn tay từng người ạ.\nBên mình đã có Zalo OA chưa ạ?"],
+  ["Hỏi giá", "Dạ chi phí tuỳ việc mình muốn chạy tự động. Gói cơ bản (Mini App + tự động hoá tin nhắn) từ khoảng 20 triệu/năm, chưa gồm phí gửi tin trả cho Zalo.\nEm gọi anh/chị khoảng 15 phút để hỏi 2–3 câu rồi báo giá sát nhất được không ạ? Khung giờ nào tiện cho mình ạ?"],
+  ["Hẹn gọi", "Dạ em cảm ơn anh/chị. Em gọi lại khoảng [giờ] [ngày] được không ạ? Em hỏi nhanh 2–3 câu để đề xuất đúng việc bên mình cần."],
+  ["Không có nhu cầu", "Dạ em cảm ơn anh/chị đã trả lời. Thỉnh thoảng em gửi anh/chị vài mẹo dùng Zalo chăm khách, nếu không tiện anh/chị cứ nhắn em dừng nhé. Chúc bên mình buôn bán thuận lợi ạ."],
+  ["Khách CNV phàn nàn", "Dạ em xin lỗi anh/chị vì đã để chờ lâu. Em đã chuyển thông tin cho bộ phận hỗ trợ CNV, trong hôm nay sẽ có người liên hệ trực tiếp. Em theo dõi đến khi xử lý xong ạ."],
+];
+let pendingImages = []; // ảnh sẽ gửi kèm tin đang soạn (từ câu mẫu có ảnh)
+let auditText = null; // kết quả chấm bài kiểm tra OA của cuộc chat đang mở
+function renderQuickReplies() {
+  const extra = auditText ? `<button type="button" data-audit="1" class="primary">Chấm bài: ${auditText.score}/100</button>` : "";
+  const note = pendingImages.length ? `<span class="muted" style="font-size:12px;align-self:center">· kèm ${pendingImages.length} ảnh <a href="#" data-clear-img="1">bỏ ảnh</a></span>` : "";
+  $("#quick-replies").innerHTML = extra + QUICK_REPLIES.map(([label, , imgs], i) => `<button type="button" data-i="${i}">${esc(label)}${imgs ? " 🖼" : ""}</button>`).join("") + note;
+}
+renderQuickReplies();
+$("#quick-replies").addEventListener("click", (e) => {
+  const input = $("#chat-input");
+  if (e.target.closest("[data-clear-img]")) { e.preventDefault(); pendingImages = []; return renderQuickReplies(); }
+  if (e.target.closest("[data-audit]")) { input.value = auditText.text; pendingImages = []; renderQuickReplies(); return input.focus(); }
+  const b = e.target.closest("button[data-i]");
+  if (!b) return;
+  pendingImages = QUICK_REPLIES[b.dataset.i][2] || [];
+  renderQuickReplies();
+  input.value = QUICK_REPLIES[b.dataset.i][1];
+  input.focus();
+  const at = input.value.indexOf("[");
+  if (at >= 0) input.setSelectionRange(at, input.value.indexOf("]", at) + 1); // bôi đen chỗ cần sửa
+});
 
 $("#thread-list").addEventListener(
   "click",
@@ -381,6 +476,8 @@ $("#thread-list").addEventListener(
     const el = e.target.closest(".thread");
     if (!el) return;
     openThread = { account_id: Number(el.dataset.account), user_id: el.dataset.user };
+    chatFiles = []; // ảnh đang chọn không mang sang cuộc chat khác
+    renderChatFiles();
     document.querySelectorAll(".thread").forEach((t) => t.classList.toggle("active", t === el));
     el.classList.remove("unread");
     await loadChat();
@@ -388,6 +485,15 @@ $("#thread-list").addEventListener(
   })
 );
 $("#inbox-filter").addEventListener("change", run(loadInbox));
+$("#chat-head").addEventListener(
+  "click",
+  run(async (e) => {
+    if (!e.target.closest("#btn-thread-done") || !openThread) return;
+    await api("POST", `/api/inbox/${openThread.account_id}/${encodeURIComponent(openThread.user_id)}/done`);
+    toast("Đã bỏ khỏi danh sách đang chờ");
+    await loadInbox();
+  })
+);
 $("#inbox-accounts").addEventListener("click", (e) => {
   const b = e.target.closest("button[data-id]");
   if (!b) return;
@@ -400,17 +506,49 @@ $("#chat-input").addEventListener("keydown", (e) => {
     $("#chat-form").requestSubmit();
   }
 });
+// Ảnh anh tự chọn hoặc dán (Ctrl+V) khi chat tay: xem trước, bấm × để bỏ, gửi cùng tin.
+let chatFiles = []; // [{ name, data }] data = data URL
+const MAX_IMG = 8 * 1024 * 1024;
+function renderChatFiles() {
+  const box = $("#chat-files");
+  box.hidden = !chatFiles.length;
+  box.innerHTML = chatFiles.map((f, i) => `<div class="f"><img src="${f.data}" alt="${esc(f.name)}" title="${esc(f.name)}"><button type="button" data-rm="${i}" title="Bỏ ảnh">×</button></div>`).join("");
+}
+function addChatFiles(files) {
+  for (const file of files) {
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) { toast(`Bỏ qua ${file.name || "tệp"}: chỉ nhận ảnh jpg, png, webp, gif`); continue; }
+    if (file.size > MAX_IMG) { toast(`Bỏ qua ${file.name}: ảnh quá 8 MB`); continue; }
+    if (chatFiles.length >= 10) { toast("Tối đa 10 ảnh mỗi lần gửi"); break; }
+    const r = new FileReader();
+    r.onload = () => { chatFiles.push({ name: file.name || "anh-dan.png", data: r.result }); renderChatFiles(); };
+    r.readAsDataURL(file);
+  }
+}
+$("#btn-chat-file").addEventListener("click", () => $("#chat-file").click());
+$("#chat-file").addEventListener("change", (e) => { addChatFiles([...e.target.files]); e.target.value = ""; });
+$("#chat-files").addEventListener("click", (e) => {
+  const b = e.target.closest("[data-rm]");
+  if (b) { chatFiles.splice(Number(b.dataset.rm), 1); renderChatFiles(); }
+});
+$("#chat-input").addEventListener("paste", (e) => {
+  const imgs = [...(e.clipboardData?.files || [])].filter((f) => f.type.startsWith("image/"));
+  if (imgs.length) { e.preventDefault(); addChatFiles(imgs); }
+});
+
 $("#chat-form").addEventListener(
   "submit",
   run(async (e) => {
     e.preventDefault();
     const input = $("#chat-input");
     const text = input.value.trim();
-    if (!text || !openThread) return;
+    if ((!text && !chatFiles.length && !pendingImages.length) || !openThread) return;
     input.disabled = true;
     try {
-      await api("POST", `/api/inbox/${openThread.account_id}/${encodeURIComponent(openThread.user_id)}`, { text });
+      await api("POST", `/api/inbox/${openThread.account_id}/${encodeURIComponent(openThread.user_id)}`, { text, images: pendingImages, uploads: chatFiles });
       input.value = "";
+      chatFiles = [];
+      renderChatFiles();
+      pendingImages = [];
       await loadChat();
     } finally {
       input.disabled = false;
@@ -610,3 +748,27 @@ async function loadAutopilot() {
     shared.appendChild(apListEditor(c[key]));
   }
 }
+
+// ── Cảnh báo của chế độ gửi tự động (hết khách, nick bị dừng, thiếu ảnh, tổng kết ngày) ──
+async function loadAlerts() {
+  const box = $("#alerts");
+  let list = [];
+  try { list = await api("GET", "/api/autopilot/alerts"); } catch { return; }
+  const open = list.filter((a) => !a.seen);
+  box.hidden = !open.length;
+  if (!open.length) { box.innerHTML = ""; return; }
+  const when = (t) => new Date(t).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" });
+  box.innerHTML = open.slice(0, 5).map((a) => `
+    <div class="alert alert-${a.level === "info" ? "info" : "warn"}">
+      <div class="alert-text"><b>${esc(when(a.at))}</b> ${esc(a.text).replace(/\n/g, "<br>")}</div>
+      <button class="small" data-alert="${a.id}">Đã xem</button>
+    </div>`).join("") + (open.length > 1 ? `<div class="alert-all"><button class="small" data-alert="all">Đã xem tất cả (${open.length})</button></div>` : "");
+}
+$("#alerts").addEventListener("click", run(async (e) => {
+  const id = e.target.dataset.alert;
+  if (!id) return;
+  await api("POST", "/api/autopilot/alerts/seen", id === "all" ? {} : { id: Number(id) });
+  loadAlerts();
+}));
+loadAlerts();
+setInterval(loadAlerts, 60_000);
