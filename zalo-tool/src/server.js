@@ -17,7 +17,7 @@ if (!PASSWORD) {
 }
 
 const app = express();
-app.use(express.json({ limit: "10mb" }));
+app.use(express.json({ limit: "60mb" })); // ảnh đính kèm khi chat tay gửi dạng base64
 
 // Internal tool: HTTP Basic auth for the whole app (dashboard, API and event stream).
 const safeEqual = (a, b) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
@@ -94,6 +94,7 @@ app.get("/api/inbox", route((req) => {
   return inbox.listThreads(req.query);
 }));
 app.get("/api/inbox/:accountId/:userId", route((req) => inbox.getThread(Number(req.params.accountId), req.params.userId)));
+app.post("/api/inbox/:accountId/:userId/done", route((req) => inbox.markDone(Number(req.params.accountId), req.params.userId)));
 app.post("/api/inbox/:accountId/:userId", route((req) => inbox.reply(Number(req.params.accountId), req.params.userId, req.body)));
 
 // ---- logs
@@ -118,6 +119,8 @@ app.post("/api/autopilot/config", route((req) => autopilot.saveEditable(req.body
 app.post("/api/autopilot/image", route((req) => autopilot.addImage(req.body || {})));
 app.post("/api/autopilot/toggle", route((req) => autopilot.setEnabled(req.body?.enabled)));
 // Bật/tắt tự gửi và loại tin của từng nick (tab Tài khoản)
+app.get("/api/autopilot/alerts", route(() => autopilot.alerts()));
+app.post("/api/autopilot/alerts/seen", route((req) => autopilot.markAlertsSeen(req.body?.id ?? null)));
 app.get("/api/autopilot/accounts", route(() => autopilot.accountSettings()));
 app.post("/api/autopilot/accounts/:id", route((req) => autopilot.setAccountSending(id(req), req.body || {})));
 app.post("/api/autopilot/accounts/:id/setup", route((req) => autopilot.setupSender(id(req))));

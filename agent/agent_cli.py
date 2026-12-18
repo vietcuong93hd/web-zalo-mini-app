@@ -79,6 +79,15 @@ def main():
 
     sub.add_parser('state')
     sub.add_parser('brief')
+    sub.add_parser('customers')
+    s = sub.add_parser('customer-add')
+    s.add_argument('key'); s.add_argument('name')
+    s.add_argument('--source', choices=['public','website','facebook','cnv'], default='public')
+    s.add_argument('--intent', choices=['unknown','exploring','buying'], default='unknown')
+    s.add_argument('--evidence-file'); s.add_argument('--next-action', default='')
+    s = sub.add_parser('customer-link'); s.add_argument('id', type=int); s.add_argument('approval_id', type=int)
+    s = sub.add_parser('customer-update'); s.add_argument('id', type=int)
+    s.add_argument('--evidence-file'); s.add_argument('--next-action'); s.add_argument('--intent', choices=['unknown','exploring','buying'])
     sub.add_parser('leads')
     sub.add_parser('ledger-list')
 
@@ -95,6 +104,7 @@ def main():
     s.add_argument('amount', type=int); s.add_argument('note', nargs='?', default='')
 
     s = sub.add_parser('approval-add')
+    s.add_argument('--customer-id', type=int)
     s.add_argument('--kind', default='message', choices=['message', 'comment', 'post', 'deploy', 'other'])
     s.add_argument('--channel', default=''); s.add_argument('--name', default=''); s.add_argument('--url', default='')
     s.add_argument('--content', default=''); s.add_argument('--content-file')
@@ -119,6 +129,18 @@ def main():
         out = call('/api/agent/state')
     elif c == 'brief':
         out = build_brief(call('/api/agent/state'))
+    elif c == 'customers':
+        out = call('/api/agent/customers')
+    elif c == 'customer-add':
+        out = call('/api/agent/customers', 'POST', {'customer_key':a.key, 'name':a.name, 'source':a.source, 'intent':a.intent, 'evidence':_read(a.evidence_file) if a.evidence_file else '', 'next_action':a.next_action})
+    elif c == 'customer-link':
+        out = call(f'/api/agent/customers/{a.id}/approvals', 'POST', {'approval_id':a.approval_id})
+    elif c == 'customer-update':
+        body = {}
+        if a.evidence_file is not None: body['evidence'] = _read(a.evidence_file)
+        if a.next_action is not None: body['next_action'] = a.next_action
+        if a.intent is not None: body['intent'] = a.intent
+        out = call(f'/api/agent/customers/{a.id}', 'PUT', body)
     elif c == 'leads':
         out = call('/api/agent/leads')
     elif c == 'ledger-list':
@@ -141,7 +163,7 @@ def main():
         content = _read(a.content_file) if a.content_file else a.content
         context = _read(a.context_file) if a.context_file else a.context
         out = call('/api/agent/approvals', 'POST', {'kind': a.kind, 'channel': a.channel, 'target_name': a.name,
-                                                    'target_url': a.url, 'content': content, 'context': context})
+                                                    'target_url': a.url, 'content': content, 'context': context, 'customer_id': a.customer_id})
     elif c == 'approvals':
         out = call('/api/agent/approvals' + (f'?status={a.status}' if a.status else ''))
     elif c == 'approval-sent':

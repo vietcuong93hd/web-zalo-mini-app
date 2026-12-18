@@ -56,6 +56,8 @@ CREATE TABLE IF NOT EXISTS message_logs (
 );
 CREATE INDEX IF NOT EXISTS idx_logs_account_time ON message_logs (account_id, direction, created_at);
 `);
+// Dữ liệu gốc của tin đính kèm (ảnh, tệp, nhãn dán...) để hộp thư hiện được.
+try { db.exec("ALTER TABLE message_logs ADD COLUMN attachment TEXT"); } catch {}
 
 /** Normalizes Vietnamese phone numbers to 84xxxxxxxxx. Returns null when it does not look like a phone number. */
 export function normalizePhone(raw) {

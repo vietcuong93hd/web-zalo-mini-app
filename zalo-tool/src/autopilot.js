@@ -7,7 +7,7 @@ import { bus } from "./events.js";
 
 // Chạy liên tục không cần phiên AI: mỗi ~30 giây xét xem đã đến lượt gửi 1 khách chưa.
 // Anh Cường duyệt theo CHIẾN DỊCH: mẫu tin từng ngành, danh sách khách, trần/ngày, giãn tin (data/autopilot.json).
-// Mỗi khách chỉ nhắn một lần; khách trả lời thì báo về Telegram để anh tự trả lời.
+// Mỗi khách chỉ nhắn một lần; khách trả lời thì hiện ở tab Hộp thư để anh tự trả lời.
 
 const CONFIG_FILE = path.join(DATA_DIR, "autopilot.json");
 const TICK_MS = 30_000;
@@ -31,6 +31,9 @@ if (!db.prepare("PRAGMA table_info(autopilot_log)").all().some((c) => c.name ===
 // Loại tin đã gửi (legacy / zalominiapp / cnv_miniapp / cnv_sukien).
 if (!db.prepare("PRAGMA table_info(autopilot_log)").all().some((c) => c.name === "content_type"))
   db.exec("ALTER TABLE autopilot_log ADD COLUMN content_type TEXT");
+// Mạch nội dung đã gửi (để so sánh cách viết A và B theo số khách trả lời).
+if (!db.prepare("PRAGMA table_info(autopilot_log)").all().some((c) => c.name === "track"))
+  db.exec("ALTER TABLE autopilot_log ADD COLUMN track TEXT");
 
 // Nick chính (DIRECT_ACCOUNT_ID). Nick phụ khai trong autopilot.json → extra_senders, có lộ trình làm ấm riêng.
 const PRIMARY_ID = Number(process.env.DIRECT_ACCOUNT_ID || 0) || null;
@@ -42,7 +45,13 @@ const setState = (k, v) => db.prepare("INSERT INTO autopilot_state (key, value) 
 export function loadConfig() {
   if (!existsSync(CONFIG_FILE)) return null;
   try {
-    return JSON.parse(readFileSync(CONFIG_FILE, "utf8").replace(/^﻿/, ""));
+    const cfg = JSON.parse(readFileSync(CONFIG_FILE, "utf8").replace(/^﻿/, ""));
+    // Đường dẫn tương đối (gói chuyển máy: "khach/...csv", "hinh-anh") tính từ thư mục data/ của tool.
+    const abs = (p) => (p ? path.resolve(DATA_DIR, p) : p);
+    if (cfg.audience_csv) cfg.audience_csv = abs(cfg.audience_csv);
+    if (Array.isArray(cfg.audience_extra)) cfg.audience_extra = cfg.audience_extra.map(abs);
+    if (cfg.images_dir) cfg.images_dir = abs(cfg.images_dir);
+    return cfg;
   } catch {
     return null;
   }
@@ -51,21 +60,21 @@ export function saveConfig(cfg) {
   writeFileSync(CONFIG_FILE, JSON.stringify(cfg, null, 2), "utf8");
 }
 
-// ── Báo về Telegram qua web (cần AGENT_API_BASE và AGENT_TOKEN trong .env) ──
-export async function notify(text) {
-  const base = (process.env.AGENT_API_BASE || "").replace(/\/$/, "");
-  const token = process.env.AGENT_TOKEN || "";
-  if (!base || !token) return;
-  try {
-    await fetch(`${base}/api/agent/notify`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "X-Agent-Token": token },
-      body: JSON.stringify({ text }),
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch (e) {
-    console.error("[autopilot] báo Telegram lỗi:", e?.message || e);
-  }
+// ── Cảnh báo hiện ngay trên trang công cụ (không gửi Telegram nữa) ──
+// Lưu tối đa 30 cảnh báo gần nhất; giao diện hiện dải cảnh báo cho các mục chưa bấm "Đã xem".
+export function notify(text, level = "warn") {
+  const list = alerts();
+  list.unshift({ id: Date.now() + Math.floor(Math.random() * 1000), at: Date.now(), level, text: String(text), seen: false });
+  setState("alerts", JSON.stringify(list.slice(0, 30)));
+  console.log("[autopilot] cảnh báo:", String(text).split("\n")[0]);
+}
+export function alerts() {
+  try { return JSON.parse(getState("alerts", "[]")) || []; } catch { return []; }
+}
+export function markAlertsSeen(id = null) {
+  const list = alerts().map((x) => (id == null || x.id === Number(id) ? { ...x, seen: true } : x));
+  setState("alerts", JSON.stringify(list));
+  return { ok: true };
 }
 
 // ── Đọc danh sách khách (CSV) ──
@@ -106,7 +115,11 @@ export function allCustomers(cfg) {
 }
 
 export function cleanName(raw) {
-  let n = String(raw || "").normalize("NFC").replace(/\s+/g, " ").trim();
+  // Tên trong danh sách đôi khi dính ghi chú: "… HĐ về Email a@b.com", "… - 0965666123", hoặc cả địa chỉ sau dấu tab.
+  let n = String(raw || "").normalize("NFC").split("\t")[0];
+  n = n.replace(/\s*[-–,]?\s*(HĐ(?=\s|$)|Email\b|xuất hoá đơn|xuất hóa đơn).*$/i, "");
+  n = n.replace(/\S+@\S+/g, "").replace(/\+?\d[\d .]{7,}\d/g, "");
+  n = n.replace(/\s+/g, " ").replace(/[\s\-–,:]+$/, "").trim();
   n = n.replace(/^(CÔNG TY|CTY)\s+(TNHH|CỔ PHẦN|CP)(\s+(MỘT THÀNH VIÊN|MTV))?\s+/i, "").trim();
   if (n === n.toUpperCase()) n = n.split(" ").map((w) => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase()).join(" ");
   return n;
@@ -147,9 +160,10 @@ function typesForIndustry(cfg, allowed, industry) {
   return dedicated.length ? dedicated : ok;
 }
 
-// Chọn mạch nội dung theo trọng số.
-function pickTrack(def) {
-  const tracks = (def?.tracks || []).filter((x) => (x.weight ?? 1) > 0);
+// Chọn mạch nội dung theo trọng số. Mạch có "requires" (vd ["sao","danh_gia"]) chỉ dùng khi khách có đủ các cột đó.
+function pickTrack(def, row = null) {
+  const has = (f) => row && String(row[f] ?? "").trim() !== "";
+  const tracks = (def?.tracks || []).filter((x) => (x.weight ?? 1) > 0 && (!x.requires?.length || x.requires.every(has)));
   if (!tracks.length) return null;
   let r = Math.random() * tracks.reduce((a, x) => a + (x.weight ?? 1), 0);
   for (const x of tracks) if ((r -= x.weight ?? 1) < 0) return x;
@@ -171,9 +185,11 @@ function imageFor(cfg, track, industry) {
 // Tên xưng trong tin: {ten}. Nick chính dùng câu chào riêng (greetings_self) nếu loại tin có.
 const selfOr = (def, s, field) => (s?.primary && def[`${field}_self`]?.length ? def[`${field}_self`] : def[field]);
 
-function compose(cfg, industry, name, img, sender = null, def = null, track = null) {
+function compose(cfg, industry, name, img, sender = null, def = null, track = null, row = null) {
   const ten = sender?.short_name || "";
-  const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc).replaceAll("{ten}", ten);
+  // {sao}, {danhgia}: số sao và số đánh giá Google của khách lấy từ Google Maps (vd 4,8 và 320).
+  const sao = String(row?.sao ?? "").replace(".", ","), danhgia = Number(row?.danh_gia || 0).toLocaleString("vi-VN");
+  const fill = (s) => s.replaceAll("{n}", name).replaceAll("{desc}", img.desc).replaceAll("{ten}", ten).replaceAll("{sao}", sao).replaceAll("{danhgia}", danhgia);
   if (def && track) {
     // Tin theo loại: chào → mở đầu (theo ngành nếu có) → lời mời → giới thiệu ảnh → câu kết.
     const openers = Array.isArray(track.openers) ? track.openers : track.openers?.[industry] || [];
@@ -300,7 +316,7 @@ async function tickSender(cfg, s) {
   if (!cand) {
     if (getState("empty_notified") !== String(new Date().toDateString())) {
       setState("empty_notified", new Date().toDateString());
-      await notify("⚠️ Autopilot: hết khách phù hợp trong danh sách, cần bổ sung danh sách.");
+      notify("⚠️ Gửi tự động: đã hết khách phù hợp trong danh sách, cần nạp thêm danh sách khách.");
     }
     set("next_at", t + 3600_000);
     return;
@@ -312,7 +328,7 @@ async function tickSender(cfg, s) {
   const ref = `${code} · ${name}`.slice(0, 90);
   const typeKey = cand.r.loai_tin && allowed.includes(cand.r.loai_tin) ? cand.r.loai_tin : rnd(typesForIndustry(cfg, allowed, cand.industry));
   const def = typeDef(cfg, typeKey);
-  const track = def ? pickTrack(def) : null;
+  const track = def ? pickTrack(def, cand.r) : null;
   if (def && !track) { set("next_at", t + 15 * 60_000); return; }
   const img = imageFor(cfg, track, cand.industry);
   if (!img) {
@@ -320,12 +336,12 @@ async function tickSender(cfg, s) {
     const what = track ? `loại tin ${def.label}, mạch ${track.key}` : `ngành ${cand.industry}`;
     if (getState("noimg_notified") !== new Date().toDateString()) {
       setState("noimg_notified", new Date().toDateString());
-      await notify(`⚠️ Autopilot: ${what} chưa có ảnh minh hoạ nên không gửi. Cần bổ sung ảnh.`);
+      notify(`⚠️ Gửi tự động: ${what} chưa có ảnh minh hoạ nên không gửi. Cần bổ sung ảnh.`);
     }
     set("next_at", t + 15 * 60_000);
     return;
   }
-  const message = compose(cfg, cand.industry, name, img, s, def, track);
+  const message = compose(cfg, cand.industry, name, img, s, def, track, cand.r);
   const friend_note = composeFriendNote(cfg, name, s, def);
 
   let res;
@@ -339,8 +355,8 @@ async function tickSender(cfg, s) {
   }
 
   const status = res.status;
-  db.prepare("INSERT INTO autopilot_log (phone, ref, industry, status, error, created_at, account_id, content_type) VALUES (?, ?, ?, ?, ?, ?, ?, ?)").run(
-    cand.phone, ref, cand.industry, status, res.error || null, now(), s.account_id ?? null, typeKey
+  db.prepare("INSERT INTO autopilot_log (phone, ref, industry, status, error, created_at, account_id, content_type, track) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)").run(
+    cand.phone, ref, cand.industry, status, res.error || null, now(), s.account_id ?? null, typeKey, track?.key ?? null
   );
   const sentLike = ["message", "friend_request+message", "friend_request"].includes(status);
   if (sentLike) setState(`img:${img.file}`, now());
@@ -351,7 +367,7 @@ async function tickSender(cfg, s) {
     const errsToday = sentTodayBy(s, "AND status = 'error'");
     if (status === "blocked" || errsToday >= 2) {
       set("stopped", new Date().toLocaleString("vi-VN"));
-      await notify(`⛔ Autopilot dừng hẳn nick ${s.name}: ${status === "blocked" ? "bị Zalo chặn" : "2 lỗi gửi trong ngày"} (${String(res.error || "").slice(0, 120)}). Xem lại nick rồi bật lại: node scripts/autopilot.js resume ${s.account_id}`);
+      notify(`⛔ Gửi tự động dừng hẳn nick ${s.name}: ${status === "blocked" ? "bị Zalo chặn" : "2 lỗi gửi trong ngày"} (${String(res.error || "").slice(0, 120)}). Xem lại nick rồi bấm "Cho chạy lại" trên thẻ nick ở tab Tài khoản.`);
       return;
     }
   } else if (status === "error") {
@@ -360,7 +376,7 @@ async function tickSender(cfg, s) {
     if (errs >= 3) {
       set("paused_until", now() + 3600_000);
       set("consecutive_errors", 0);
-      await notify(`⚠️ Autopilot tạm dừng 1 giờ: 3 lần gửi lỗi liên tiếp (${String(res.error || "").slice(0, 120)}).`);
+      notify(`⚠️ Gửi tự động tạm dừng 1 giờ: 3 lần gửi lỗi liên tiếp (${String(res.error || "").slice(0, 120)}).`);
     }
   } else {
     set("consecutive_errors", 0);
@@ -376,8 +392,8 @@ async function dailySummary(cfg) {
   const replies = db.prepare("SELECT COUNT(DISTINCT user_id) AS n FROM message_logs WHERE direction = 'in' AND created_at >= ?").get(startOfToday()).n;
   const extra = senders(cfg).filter((s) => !s.primary)
     .map((s) => `\nNick ${s.name}: ${sentTodayBy(s)}/${s.cap} tin${getState(s.key + "stopped") ? " — ĐÃ DỪNG, cần anh xem" : ""}`).join("");
-  await notify(
-    `📊 Autopilot hôm nay\nĐã gửi tin tới nơi: ${c("message") + c("friend_request+message")}\n` +
+  notify(
+    `📊 Gửi tự động hôm nay\nĐã gửi tin tới nơi: ${c("message") + c("friend_request+message")}\n` +
       `Chỉ gửi được lời mời kết bạn (tin chưa tới): ${c("friend_request")}\nKhông dùng Zalo / chặn / từ chối: ${c("no_zalo") + c("blocked") + c("opted_out")}\n` +
       `Lỗi kỹ thuật: ${c("error")}\nKhách trả lời trong ngày: ${replies}` + extra
   );
@@ -402,13 +418,6 @@ export function status() {
 }
 
 export function startAutopilot() {
-  // Khách trả lời: báo ngay về Telegram để anh tự trả lời (không có tin tự động nào gửi tiếp).
-  bus.on("reply", ({ accountId, userId, name, text }) => {
-    const ref = db.prepare("SELECT ref FROM thread_info WHERE account_id = ? AND user_id = ?").get(accountId, userId)?.ref;
-    const who = ref || name || "Khách";
-    const nick = db.prepare("SELECT name FROM accounts WHERE id = ?").get(accountId)?.name;
-    notify(`💬 ${who} trả lời${nick ? ` (nick ${nick})` : ""}:\n"${String(text).slice(0, 400)}"\n(Mở http://localhost:3005 tab Hộp thư → ${nick || "nick tương ứng"} để trả lời)`);
-  });
   setInterval(() => tick().catch((e) => console.error("[autopilot] lỗi:", e?.message || e)), TICK_MS);
   console.log("[autopilot] sẵn sàng (bật/tắt: node scripts/autopilot.js on|off|status)");
 }
@@ -425,8 +434,8 @@ export function preview(industry = null) {
 }
 
 // Ghép tin cho một nick cụ thể (dùng trong scripts/test-autopilot-senders.js), không gửi gì.
-export function composeForTest(cfg, industry, name, img, sender, def = null, track = null) {
-  return { message: compose(cfg, industry, name, img, sender, def, track), friend_note: composeFriendNote(cfg, name, sender, def) };
+export function composeForTest(cfg, industry, name, img, sender, def = null, track = null, row = null) {
+  return { message: compose(cfg, industry, name, img, sender, def, track, row), friend_note: composeFriendNote(cfg, name, sender, def) };
 }
 export { pickTrack, usableTypes, imageFor, pickCandidate };
 

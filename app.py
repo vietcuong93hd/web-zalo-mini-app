@@ -384,6 +384,8 @@ def init_db():
         "ALTER TABLE keywords ADD COLUMN impressions INTEGER DEFAULT 0",
         "ALTER TABLE keywords ADD COLUMN ctr REAL DEFAULT 0",
         "ALTER TABLE keywords ADD COLUMN updated_at TEXT",
+        "ALTER TABLE keywords ADD COLUMN gsc_start TEXT",
+        "ALTER TABLE keywords ADD COLUMN gsc_end TEXT",
         "ALTER TABLE posts ADD COLUMN faq_data TEXT",
         "ALTER TABLE posts ADD COLUMN schema_type TEXT DEFAULT 'Article'",
         "ALTER TABLE leads ADD COLUMN landing_page TEXT",
@@ -1360,38 +1362,52 @@ def gsc_sync():
         if not creds:
             return jsonify({'error': 'Khong lay duoc credentials'}), 500
         service = googleapiclient.discovery.build('searchconsole', 'v1', credentials=creds, cache_discovery=False)
-        body = {
-            'startDate': (datetime.now() - timedelta(days=28)).strftime('%Y-%m-%d'),
-            'endDate': datetime.now().strftime('%Y-%m-%d'),
-            'dimensions': ['query'], 'rowLimit': 50
-        }
-        resp = service.searchanalytics().query(siteUrl=GSC_SITE_URL, body=body).execute()
-        rows = resp.get('rows', [])
-        if not rows:
-            return jsonify({'ok': True, 'updated': 0, 'inserted': 0, 'message': 'GSC chua co data'})
+        end = datetime.now().date() - timedelta(days=3)
+        start = end - timedelta(days=27)
+
+        def fetch_period(first, last):
+            result = []
+            while True:
+                batch = service.searchanalytics().query(siteUrl=GSC_SITE_URL, body={
+                    'startDate': first.isoformat(), 'endDate': last.isoformat(),
+                    'dimensions': ['query'], 'type': 'web', 'dataState': 'final',
+                    'rowLimit': 25000, 'startRow': len(result)
+                }).execute().get('rows', [])
+                result.extend(batch)
+                if len(batch) < 25000:
+                    return result
+
+        rows = fetch_period(start, end)
+        previous = {r['keys'][0]: r for r in fetch_period(
+            start - timedelta(days=28), start - timedelta(days=1))}
         conn = get_db()
         updated, inserted = 0, 0
-        for row in rows:
-            kw   = row['keys'][0]
-            pos  = round(row.get('position', 0))
-            clicks = row.get('clicks', 0)
-            imps   = row.get('impressions', 0)
-            ctr    = round(row.get('ctr', 0) * 100, 1)
-            existing = conn.execute("SELECT id, position FROM keywords WHERE keyword=?", (kw,)).fetchone()
-            if existing:
-                prev_pos = existing['position'] or pos
-                conn.execute(
-                    "UPDATE keywords SET position=?, prev_position=?, clicks=?, impressions=?, ctr=?, updated_at=? WHERE id=?",
-                    (pos, prev_pos, clicks, imps, ctr, datetime.now().isoformat(), existing['id']))
-                updated += 1
-            else:
-                conn.execute(
-                    "INSERT INTO keywords (keyword,position,prev_position,clicks,impressions,ctr,search_volume,difficulty) VALUES (?,?,?,?,?,?,?,?)",
-                    (kw, pos, pos, clicks, imps, ctr, 0, 'medium'))
-                inserted += 1
-        conn.commit()
-        conn.close()
+        stamp = datetime.now().isoformat()
+        try:
+            conn.execute("UPDATE keywords SET position=NULL, prev_position=NULL, clicks=0, impressions=0, ctr=0, updated_at=?, gsc_start=?, gsc_end=? WHERE gsc_start IS NOT NULL",
+                         (stamp, start.isoformat(), end.isoformat()))
+            for row in rows:
+                kw = row['keys'][0]
+                prior = previous.get(kw, {})
+                pos = round(row.get('position', 0), 1) or None
+                prev = round(prior['position'], 1) if prior.get('impressions', 0) > 0 else None
+                values = (pos, prev, int(row.get('clicks', 0)), int(row.get('impressions', 0)),
+                          round(row.get('ctr', 0) * 100, 2), stamp, start.isoformat(), end.isoformat())
+                existing = conn.execute("SELECT id FROM keywords WHERE keyword=?", (kw,)).fetchone()
+                if existing:
+                    conn.execute("UPDATE keywords SET position=?, prev_position=?, clicks=?, impressions=?, ctr=?, updated_at=?, gsc_start=?, gsc_end=? WHERE id=?", values + (existing['id'],))
+                    updated += 1
+                else:
+                    conn.execute("INSERT INTO keywords (position,prev_position,clicks,impressions,ctr,updated_at,gsc_start,gsc_end,keyword) VALUES (?,?,?,?,?,?,?,?,?)", values + (kw,))
+                    inserted += 1
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
         return jsonify({'ok': True, 'updated': updated, 'inserted': inserted, 'total_rows': len(rows)})
+
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
@@ -1763,6 +1779,9 @@ def robots():
 AGENT_TOKEN = os.environ.get('AGENT_TOKEN', '').strip().strip('"\'').strip()
 
 _AGENT_TABLES = {
+    'agent_customers': "customer_key TEXT UNIQUE NOT NULL, name TEXT NOT NULL, source TEXT, intent TEXT DEFAULT 'unknown', evidence TEXT, next_action TEXT, stage TEXT DEFAULT 'new', created_at TEXT, updated_at TEXT",
+    'agent_customer_approvals': "customer_id INTEGER NOT NULL, approval_id INTEGER UNIQUE NOT NULL",
+    'agent_customer_events': "customer_id INTEGER NOT NULL, stage TEXT, note TEXT, created_at TEXT",
     'agent_tasks': "title TEXT NOT NULL, detail TEXT, status TEXT DEFAULT 'todo', priority INTEGER DEFAULT 50, "
                    "result TEXT, created_at TEXT, started_at TEXT, done_at TEXT, assignee TEXT, created_by TEXT",
     'agent_runs': "desk TEXT NOT NULL, status TEXT DEFAULT 'running', note TEXT, started_at TEXT, ended_at TEXT, "
@@ -1942,6 +1961,7 @@ def agent_state():
     try:
         since = (_vn_now() - timedelta(days=7)).strftime('%Y-%m-%d')
         data = {
+            'crm': _crm_snapshot(conn),
             'now': _vn_iso(),
             'kv': _kv_all(conn),
             'money': _ledger_totals(conn),
@@ -2111,13 +2131,29 @@ def agent_add_approval():
         return jsonify({'error': 'Thiếu content'}), 400
     conn = get_db()
     try:
+        customer_id = d.get('customer_id')
+        if customer_id is not None:
+            if not isinstance(customer_id, int) or isinstance(customer_id, bool):
+                return jsonify({'error': 'customer_id không hợp lệ'}), 400
+            customer = conn.execute('SELECT * FROM agent_customers WHERE id=?', (customer_id,)).fetchone()
+            if not customer:
+                return jsonify({'error': 'Không có hồ sơ khách'}), 404
+            if customer['stage'] in ('declined', 'won'):
+                return jsonify({'error': 'Khách đã đóng; không tạo tin chủ động'}), 409
+            if d.get('kind', 'message') not in ('message', 'comment'):
+                return jsonify({'error': 'Chỉ gắn tin nhắn hoặc bình luận cho khách'}), 400
+            duplicate = conn.execute("SELECT a.id FROM agent_approvals a JOIN agent_customer_approvals l ON l.approval_id=a.id WHERE l.customer_id=? AND a.status IN ('pending','approved','failed')", (customer_id,)).fetchone()
+            if duplicate:
+                return jsonify({'error': 'Khách đã có thẻ đang xử lý', 'approval_id': duplicate['id']}), 409
         cur = conn.execute(
             "INSERT INTO agent_approvals (kind, channel, target_name, target_url, content, context, status, created_at) "
             "VALUES (?,?,?,?,?,?,?,?)",
             (d.get('kind') or 'message', d.get('channel') or '', d.get('target_name') or '',
              d.get('target_url') or '', content, d.get('context') or '', 'pending', _vn_iso()))
-        conn.commit()
         new_id = cur.lastrowid
+        if customer_id is not None:
+            conn.execute('INSERT INTO agent_customer_approvals (customer_id,approval_id) VALUES (?,?)', (customer_id, new_id))
+        conn.commit()
     finally:
         conn.close()
     _tg.notify_new_approval(new_id)
@@ -2139,6 +2175,9 @@ def agent_update_approval(item_id):
         if not row:
             return jsonify({'error': 'Not found'}), 404
         a = dict(row)
+        customer = conn.execute('SELECT c.* FROM agent_customers c JOIN agent_customer_approvals l ON l.customer_id=c.id WHERE l.approval_id=?', (item_id,)).fetchone()
+        if customer and status in ('approved', 'sent') and customer['stage'] in ('declined', 'won'):
+            return jsonify({'error': 'Khách đã đóng; không tiếp tục gửi tin'}), 409
         if status in ('approved', 'rejected', 'pending') and not is_admin:
             return jsonify({'error': 'Chỉ anh Cường mới duyệt được'}), 403
         if status in ('sent', 'failed') and a['status'] != 'approved':
@@ -2517,8 +2556,10 @@ def _init_agent():
 
 
 # Khoi tao DB khi module load (cho gunicorn/Railway)
+from agent_crm import register_crm
+_crm_snapshot = register_crm(app, get_db, require_agent, require_admin, _vn_now, _vn_iso)
 from agent_office import register_office
-register_office(app, get_db, require_agent, require_admin, _vn_now, _vn_iso, _ledger_totals)
+register_office(app, get_db, require_agent, require_admin, _vn_now, _vn_iso, _ledger_totals, _crm_snapshot)
 init_db()
 from repository_posts import sync_repository_posts
 _repository_post_sync = sync_repository_posts(get_db, app.root_path, pg_mode=PG_MODE)
